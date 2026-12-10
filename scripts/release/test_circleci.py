@@ -38,10 +38,24 @@ class CircleCITests(unittest.TestCase):
         self.verify()
         self.https.assert_called_once_with("circleci.com", timeout=10)
         self.connection.request.assert_called_once_with(
-            "GET", "/api/v1.1/project/github/plaid/plaid-go/tree/sdk-generation%2Fcandidate%2B1?limit=1",
+            "GET", "/api/v1.1/project/github/plaid/plaid-go/tree/sdk-generation%2Fcandidate%2B1?limit=20",
             headers={"Accept": "application/json", "Cache-Control": "no-cache"},
         )
         self.connection.close.assert_called_once_with()
+
+    def test_selects_newest_build_job_and_accepts_rerun_of_vcs_build(self):
+        lint_job = self.job | {"build_num": 12, "workflows": {"workflow_name": "build", "job_name": "lint"}}
+        rerun_job = self.job | {"build_num": 11, "why": "retry", "retry_of": 10}
+        orig_job = self.job | {"build_num": 10, "why": "github", "status": "failed", "outcome": "failed"}
+        self.response.read.return_value = json.dumps([lint_job, rerun_job, orig_job]).encode()
+        self.verify()
+
+    def test_rejects_rerun_without_valid_github_ancestor(self):
+        bad_rerun = self.job | {"build_num": 11, "why": "retry", "retry_of": 10}
+        api_parent = self.job | {"build_num": 10, "why": "api"}
+        self.response.read.return_value = json.dumps([bad_rerun, api_parent]).encode()
+        with self.assertRaisesRegex(ReleaseError, "VCS-triggered"):
+            self.verify()
 
     def test_rejects_jobs_without_matching_successful_build_evidence(self):
         cases = [
@@ -64,11 +78,16 @@ class CircleCITests(unittest.TestCase):
                 with self.assertRaisesRegex(ReleaseError, error):
                     self.verify()
 
-    def test_requires_exactly_one_latest_job(self):
-        for jobs in ([], {}, [None], [self.job | {"status": "failed"}, self.job]):
+    def test_rejects_empty_malformed_or_newer_failed_build_jobs(self):
+        for jobs, error in (
+            ([], "no confirmed latest job"),
+            ({}, "no confirmed latest job"),
+            ([None], "no confirmed latest job"),
+            ([self.job | {"status": "failed"}, self.job], "has not succeeded"),
+        ):
             with self.subTest(jobs=jobs):
                 self.response.read.return_value = json.dumps(jobs).encode()
-                with self.assertRaisesRegex(ReleaseError, "no confirmed latest job"):
+                with self.assertRaisesRegex(ReleaseError, error):
                     self.verify()
 
     def test_rejects_http_and_payload_errors(self):
