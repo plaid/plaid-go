@@ -1,0 +1,41 @@
+name: Auto-merge a verified Go SDK candidate
+on:
+  status:
+  schedule:
+    - cron: '47 * * * *'
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Optional candidate PR number (blank discovers the open ready candidate)
+        required: false
+        type: string
+      merge:
+        description: Merge the verified non-breaking candidate when SDK_AUTOMERGE_ENABLED is true
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: merge-go-sdk-candidate
+  cancel-in-progress: false
+jobs:
+  merge:
+    if: >-
+      github.repository == 'plaid/plaid-go' && github.ref == 'refs/heads/master' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (vars.SDK_AUTOMERGE_ENABLED == 'true' &&
+        (github.event_name == 'schedule' ||
+         (github.event_name == 'status' && github.event.context == 'ci/circleci: build' && github.event.state == 'success'))))
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: read
+      attestations: read
+    uses: plaid/plaid-openapi/.github/workflows/merge-sdk-candidate.yml@5f9054ce8ff3d519cf3354842a63b3d482c608d2
+    secrets:
+      SDK_CIRCLECI_READ_TOKEN: ${{ secrets.SDK_CIRCLECI_READ_TOKEN }}
+      SDK_MERGE_APP_PRIVATE_KEY: ${{ secrets.SDK_MERGE_APP_PRIVATE_KEY }}
+    with:
+      language: go
+      controls_commit: 5f9054ce8ff3d519cf3354842a63b3d482c608d2
+      pr: ${{ inputs.pr || '' }}
+      merge: ${{ github.event_name != 'workflow_dispatch' || inputs.merge }}
