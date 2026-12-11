@@ -1,5 +1,13 @@
 This library is generated from an OpenAPI schema (OAS). See full changelog [here](https://github.com/plaid/plaid-openapi/blob/master/CHANGELOG.md) for schema changes.
 
+# 51.1.0
+- Update both clients to [OpenAPI 2020-09-14_1.822.3](https://github.com/plaid/plaid-openapi/blob/2b0e5ab8f644f99b95c99bbbf941d7a3c85b2ad7/CHANGELOG.md).
+
+## OpenAPI Schema Changes
+### 2020-09-14_1.822.3
+
+- Add `PENDING_EXPIRATION` to the webhooks `/sandbox/item/fire_webhook` can fire.
+
 # 51.0.0
 - Updating to OAS 2020-09-14_1.822.2
 
