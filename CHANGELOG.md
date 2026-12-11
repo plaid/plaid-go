@@ -1,5 +1,8 @@
 This library is generated from an OpenAPI schema (OAS). See full changelog [here](https://github.com/plaid/plaid-openapi/blob/master/CHANGELOG.md) for schema changes.
 
+# 51.2.0
+- Update both clients to [OpenAPI 2020-09-14_1.822.3](https://github.com/plaid/plaid-openapi/blob/2da9016c964c788e25c3ca8e0e5e5dbe9b7f5679/CHANGELOG.md).
+
 # 51.1.0
 - Update both clients to [OpenAPI 2020-09-14_1.822.3](https://github.com/plaid/plaid-openapi/blob/2b0e5ab8f644f99b95c99bbbf941d7a3c85b2ad7/CHANGELOG.md).
 
