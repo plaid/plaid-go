@@ -61,7 +61,7 @@ type TransferAuthorizationCreateRequest struct {
 	TestClockId NullableString `json:"test_clock_id,omitempty"`
 	// The key of the Ruleset for the transaction. If not provided, Signal will use the `default` ruleset.
 	RulesetKey NullableString `json:"ruleset_key,omitempty"`
-	// A free-form map of client-supplied risk-relevant context for this authorization. Plaid may use these attributes to inform future versions of our risk models.  The following limitations apply: Keys must match the regular expression `^[A-Za-z0-9_.-]{1,40}$` Values must be strings (no nested objects, arrays, numbers, or booleans allowed; stringify non-string values client-side) Maximum of 50 key/value pairs Maximum value length of 500 characters  Do not include personally identifiable information or other sensitive data. 
+	// A free-form map of client-supplied risk-relevant context for this authorization. For guarantee requests, Plaid uses these attributes when evaluating the guarantee. Plaid may also use them to inform future versions of its risk models.  The following limitations apply: Keys must match the regular expression `^[A-Za-z0-9_.-]{1,40}$` Values must be strings (no nested objects, arrays, numbers, or booleans allowed; stringify non-string values client-side) Maximum of 50 key/value pairs Maximum value length of 500 characters  Do not include personally identifiable information or other sensitive data. 
 	CustomAttributes map[string]string `json:"custom_attributes,omitempty"`
 	UserAttributes *TransferAuthorizationUserAttributes `json:"user_attributes,omitempty"`
 }

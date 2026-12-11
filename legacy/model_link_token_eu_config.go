@@ -14,9 +14,9 @@ import (
 	"encoding/json"
 )
 
-// LinkTokenEUConfig Configuration parameters for EU flows
+// LinkTokenEUConfig Deprecated. Configured Modular Link, which is no longer supported.
 type LinkTokenEUConfig struct {
-	// If `true`, open Link without an initial UI. Defaults to `false`.
+	// Deprecated. Opened Link in Modular Link mode, without an initial UI. Modular Link is no longer supported.
 	Headless *bool `json:"headless,omitempty"`
 }
 

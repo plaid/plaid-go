@@ -6471,7 +6471,7 @@ type LinkTokenCreateRequestCraReportParameter struct {
 	DecisionStage CraReportDecisionStage                        `json:"decision_stage" url:"decision_stage"`
 	// Client-generated identifier, which can be used by lenders to track loan applications.
 	ClientReportID *string `json:"client_report_id,omitempty" url:"client_report_id,omitempty"`
-	// The number of days of history to include in Plaid Check products. Maximum is 731. If a value lower than 180 is provided, a minimum of 180 days of history will be requested.
+	// The number of days of history to include in Plaid Check products. Maximum is 731. If a value lower than 180 is provided, a minimum of 180 days of history will be requested. Required when `consumer_report_permissible_purpose` is set, unless the only Plaid Check product is `cra_network_insights` or the Link token is for update mode.
 	DaysRequested *int `json:"days_requested,omitempty" url:"days_requested,omitempty"`
 	// The minimum number of days of data required for the report to be successfully generated.
 	DaysRequired *int `json:"days_required,omitempty" url:"days_required,omitempty"`
@@ -9197,9 +9197,9 @@ var (
 	linkTokenEuConfigFieldHeadless = big.NewInt(1 << 0)
 )
 
-// Configuration parameters for EU flows
+// Deprecated. Configured Modular Link, which is no longer supported.
 type LinkTokenEuConfig struct {
-	// If `true`, open Link without an initial UI. Defaults to `false`.
+	// Deprecated. Opened Link in Modular Link mode, without an initial UI. Modular Link is no longer supported.
 	Headless *bool `json:"headless,omitempty" url:"headless,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted

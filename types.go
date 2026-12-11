@@ -19122,7 +19122,7 @@ type Cause struct {
 	RequestID *string `json:"request_id,omitempty" url:"request_id,omitempty"`
 	// In this product, a request can pertain to more than one Item. If an error is returned for such a request, `causes` will return an array of errors containing a breakdown of these errors on the individual Item level, if any can be identified.
 	//
-	// `causes` will be provided for the `error_type` `ASSET_REPORT_ERROR` or `CHECK_REPORT_ERROR`, and for the `USER_ERROR` codes `USER_ITEM_ASSOCIATION_FAILED` and `USER_ITEM_REMOVAL_FAILED`. `causes` will also not be populated inside an error nested within a `warning` object.
+	// `causes` will be provided for the `error_type` `ASSET_REPORT_ERROR`, `CHECK_REPORT_ERROR`, or `CRA_REPORT_ERROR`, and for the `USER_ERROR` codes `USER_ITEM_ASSOCIATION_FAILED` and `USER_ITEM_REMOVAL_FAILED`. `causes` will also not be populated inside an error nested within a `warning` object.
 	Causes []any `json:"causes,omitempty" url:"causes,omitempty"`
 	// The HTTP status code associated with the error. This will only be returned in the response body when the error information is provided via a webhook.
 	Status *int `json:"status,omitempty" url:"status,omitempty"`
@@ -70843,7 +70843,7 @@ type PlaidError struct {
 	RequestID *string `json:"request_id,omitempty" url:"request_id,omitempty"`
 	// In this product, a request can pertain to more than one Item. If an error is returned for such a request, `causes` will return an array of errors containing a breakdown of these errors on the individual Item level, if any can be identified.
 	//
-	// `causes` will be provided for the `error_type` `ASSET_REPORT_ERROR` or `CHECK_REPORT_ERROR`, and for the `USER_ERROR` codes `USER_ITEM_ASSOCIATION_FAILED` and `USER_ITEM_REMOVAL_FAILED`. `causes` will also not be populated inside an error nested within a `warning` object.
+	// `causes` will be provided for the `error_type` `ASSET_REPORT_ERROR`, `CHECK_REPORT_ERROR`, or `CRA_REPORT_ERROR`, and for the `USER_ERROR` codes `USER_ITEM_ASSOCIATION_FAILED` and `USER_ITEM_REMOVAL_FAILED`. `causes` will also not be populated inside an error nested within a `warning` object.
 	Causes []any `json:"causes,omitempty" url:"causes,omitempty"`
 	// The HTTP status code associated with the error. This will only be returned in the response body when the error information is provided via a webhook.
 	Status *int `json:"status,omitempty" url:"status,omitempty"`
@@ -94811,7 +94811,7 @@ func (t *TransferAuthorizationCreateResponse) String() string {
 	return fmt.Sprintf("%#v", t)
 }
 
-// A free-form map of client-supplied risk-relevant context for this authorization. Plaid may use these attributes to inform future versions of our risk models.
+// A free-form map of client-supplied risk-relevant context for this authorization. For guarantee requests, Plaid uses these attributes when evaluating the guarantee. Plaid may also use them to inform future versions of its risk models.
 //
 // The following limitations apply:
 // Keys must match the regular expression `^[A-Za-z0-9_.-]{1,40}$`
@@ -95045,7 +95045,7 @@ var (
 	transferAuthorizationDeviceFieldUserAgent = big.NewInt(1 << 1)
 )
 
-// Information about the device being used to initiate the authorization. These fields are not currently incorporated into the risk check.
+// Information about the device being used to initiate the authorization. Plaid sends these fields to its risk evaluation for the authorization, including guarantee decisions.
 type TransferAuthorizationDevice struct {
 	// The IP address of the device being used to initiate the authorization.
 	IPAddress *string `json:"ip_address,omitempty" url:"ip_address,omitempty"`
@@ -95864,7 +95864,7 @@ var transferAuthorizationUserAttributesNullableFields = map[string]*big.Int{
 	"successful_payment_count": transferAuthorizationUserAttributesFieldSuccessfulPaymentCount,
 }
 
-// Typed attributes of the end user that Plaid models directly in transfer authorization decisioning. Use `custom_attributes` for any other risk-relevant context.
+// Typed attributes of the end user that Plaid uses when evaluating a guarantee request. Use `custom_attributes` for any other risk-relevant context.
 type TransferAuthorizationUserAttributes struct {
 	// The date and time the end user created their account on your platform, in ISO 8601 format (`YYYY-MM-DDTHH:mm:ssZ`). This is the user's account with you, not a Plaid `account_id`.
 	AccountCreatedTime *time.Time `json:"account_created_time,omitempty" url:"account_created_time,omitempty"`
