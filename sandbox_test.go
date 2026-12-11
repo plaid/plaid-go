@@ -12040,6 +12040,13 @@ func TestEnumSandboxItemFireWebhookRequestWebhookCode(t *testing.T) {
 		assert.Equal(t, SandboxItemFireWebhookRequestWebhookCode("CONSENT_UPDATED"), val, "enum value should match expected wire value")
 	})
 
+	t.Run("NewFromString_PENDING_EXPIRATION", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewSandboxItemFireWebhookRequestWebhookCodeFromString("PENDING_EXPIRATION")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, SandboxItemFireWebhookRequestWebhookCode("PENDING_EXPIRATION"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_RECURRING_TRANSACTIONS_UPDATE", func(t *testing.T) {
 		t.Parallel()
 		val, err := NewSandboxItemFireWebhookRequestWebhookCodeFromString("RECURRING_TRANSACTIONS_UPDATE")

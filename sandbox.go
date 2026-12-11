@@ -6941,6 +6941,7 @@ const (
 	SandboxItemFireWebhookRequestWebhookCodeUserAccountRevoked           SandboxItemFireWebhookRequestWebhookCode = "USER_ACCOUNT_REVOKED"
 	SandboxItemFireWebhookRequestWebhookCodePendingDisconnect            SandboxItemFireWebhookRequestWebhookCode = "PENDING_DISCONNECT"
 	SandboxItemFireWebhookRequestWebhookCodeConsentUpdated               SandboxItemFireWebhookRequestWebhookCode = "CONSENT_UPDATED"
+	SandboxItemFireWebhookRequestWebhookCodePendingExpiration            SandboxItemFireWebhookRequestWebhookCode = "PENDING_EXPIRATION"
 	SandboxItemFireWebhookRequestWebhookCodeRecurringTransactionsUpdate  SandboxItemFireWebhookRequestWebhookCode = "RECURRING_TRANSACTIONS_UPDATE"
 	SandboxItemFireWebhookRequestWebhookCodeLoginRepaired                SandboxItemFireWebhookRequestWebhookCode = "LOGIN_REPAIRED"
 	SandboxItemFireWebhookRequestWebhookCodeSyncUpdatesAvailable         SandboxItemFireWebhookRequestWebhookCode = "SYNC_UPDATES_AVAILABLE"
@@ -6966,6 +6967,8 @@ func NewSandboxItemFireWebhookRequestWebhookCodeFromString(s string) (SandboxIte
 		return SandboxItemFireWebhookRequestWebhookCodePendingDisconnect, nil
 	case "CONSENT_UPDATED":
 		return SandboxItemFireWebhookRequestWebhookCodeConsentUpdated, nil
+	case "PENDING_EXPIRATION":
+		return SandboxItemFireWebhookRequestWebhookCodePendingExpiration, nil
 	case "RECURRING_TRANSACTIONS_UPDATE":
 		return SandboxItemFireWebhookRequestWebhookCodeRecurringTransactionsUpdate, nil
 	case "LOGIN_REPAIRED":

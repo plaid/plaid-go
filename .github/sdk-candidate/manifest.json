@@ -1,0 +1,12 @@
+{
+  "breaking": true,
+  "language": "go",
+  "package_name": "plaid-go-v51.1.0.tar.gz",
+  "package_sha256": "aaaae0c12bc291acd8570bd82ba42aeb166b32965f9f5cd6c737ebc3fa6743f0",
+  "patch_sha256": "a6991173b340ff9488c87019c123cf0b03f0751e5c8c8e913a650e94f4fd1d5c",
+  "schema_version": 2,
+  "sdk_base": "c62617a395aab4c2f95d203dcafbedf933de0050",
+  "sdk_tree": "9ead2a50dd3b7be2a3d3666157bbb87a311c2d93",
+  "source_commit": "2b0e5ab8f644f99b95c99bbbf941d7a3c85b2ad7",
+  "version": "51.1.0"
+}
