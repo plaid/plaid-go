@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -10482,7 +10482,7 @@ type CreditDocumentMetadata struct {
 	//
 	// For Document Income, this field will not be `null`, and the file type of the underlying document(s) will be the original file type uploaded by the user. For more details on available file types, see the [Document Income](https://plaid.com/docs/income/document-income) documentation.
 	//
-	// This download URL can only be used once and expires after two minutes. To generate a new download URL, call `/credit/payroll_income/get` again.
+	// This download URL can only be used once and expires after 10 minutes. To generate a new download URL, call `/credit/payroll_income/get` again.
 	DownloadURL *string `json:"download_url,omitempty" url:"download_url,omitempty"`
 	// The processing status of the document.
 	//
@@ -10669,6 +10669,8 @@ func (c *CreditDocumentMetadata) String() string {
 // `US_TAX_1099_MISC`: A 1099-MISC tax form reporting miscellaneous income.
 //
 // `US_TAX_1099_K`: A 1099-K tax form reporting payment card and third-party network transactions.
+//
+// `US_TAX_1099_NEC`: A Form 1099-NEC reporting nonemployee compensation.
 //
 // `US_STUDENT_I20`: A Certificate of Eligibility for Nonimmigrant Student Status (Form I-20) issued by a US school.
 //
@@ -18359,6 +18361,7 @@ const (
 	Form1099TypeForm1099TypeUnknown Form1099Type = "FORM_1099_TYPE_UNKNOWN"
 	Form1099TypeForm1099TypeMisc    Form1099Type = "FORM_1099_TYPE_MISC"
 	Form1099TypeForm1099TypeK       Form1099Type = "FORM_1099_TYPE_K"
+	Form1099TypeForm1099TypeNec     Form1099Type = "FORM_1099_TYPE_NEC"
 )
 
 func NewForm1099TypeFromString(s string) (Form1099Type, error) {
@@ -18369,6 +18372,8 @@ func NewForm1099TypeFromString(s string) (Form1099Type, error) {
 		return Form1099TypeForm1099TypeMisc, nil
 	case "FORM_1099_TYPE_K":
 		return Form1099TypeForm1099TypeK, nil
+	case "FORM_1099_TYPE_NEC":
+		return Form1099TypeForm1099TypeNec, nil
 	}
 	var t Form1099Type
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -23722,7 +23727,7 @@ var (
 type CreditAuditCopyTokenUpdateRequest struct {
 	// The `audit_copy_token` you would like to update.
 	AuditCopyToken string `json:"audit_copy_token" url:"-"`
-	// Array of tokens which the specified Audit Copy Token will be updated with. The types of token supported are asset report token and employment report token. There can be at most 1 of each token type in the array.
+	// Asset Report tokens used to update the specified Audit Copy Token. You can provide at most one standard (VOA) Asset Report token and one VOE Asset Report token.
 	ReportTokens []AssetReportToken `json:"report_tokens" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted

@@ -3,7 +3,7 @@ package internal
 import (
 	"context"
 
-	"github.com/plaid/plaid-go/v51/core"
+	"github.com/plaid/plaid-go/v52/core"
 )
 
 // PagerMode represents the different types of pagination modes.

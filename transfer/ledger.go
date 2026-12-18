@@ -4,8 +4,8 @@ package transfer
 
 import (
 	json "encoding/json"
-	v51 "github.com/plaid/plaid-go/v51"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	v52 "github.com/plaid/plaid-go/v52"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -21,15 +21,15 @@ var (
 )
 
 type TransferLedgerDepositRequest struct {
-	OriginatorClientID v51.TransferOriginatorClientID            `json:"originator_client_id,omitempty" url:"-"`
-	FundingAccountID   v51.TransferLedgerFundingAccountIDRequest `json:"funding_account_id,omitempty" url:"-"`
+	OriginatorClientID v52.TransferOriginatorClientID            `json:"originator_client_id,omitempty" url:"-"`
+	FundingAccountID   v52.TransferLedgerFundingAccountIDRequest `json:"funding_account_id,omitempty" url:"-"`
 	// Specify which ledger balance to deposit to. Customers can find a list of `ledger_id`s in the Accounts page of your Plaid Dashboard. If this field is left blank, this will default to the id of the default ledger balance.
 	LedgerID *string `json:"ledger_id,omitempty" url:"-"`
 	// A positive amount of how much will be deposited into ledger (decimal string with two digits of precision e.g. "5.50").
 	Amount         string                          `json:"amount" url:"-"`
-	Description    v51.SweepDescription            `json:"description,omitempty" url:"-"`
-	IdempotencyKey v51.LedgerDepositIdempotencyKey `json:"idempotency_key" url:"-"`
-	Network        v51.TransferAchNetwork          `json:"network" url:"-"`
+	Description    v52.SweepDescription            `json:"description,omitempty" url:"-"`
+	IdempotencyKey v52.LedgerDepositIdempotencyKey `json:"idempotency_key" url:"-"`
+	Network        v52.TransferAchNetwork          `json:"network" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -46,14 +46,14 @@ func (t *TransferLedgerDepositRequest) require(field *big.Int) {
 
 // SetOriginatorClientID sets the OriginatorClientID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferLedgerDepositRequest) SetOriginatorClientID(originatorClientID v51.TransferOriginatorClientID) {
+func (t *TransferLedgerDepositRequest) SetOriginatorClientID(originatorClientID v52.TransferOriginatorClientID) {
 	t.OriginatorClientID = originatorClientID
 	t.require(transferLedgerDepositRequestFieldOriginatorClientID)
 }
 
 // SetFundingAccountID sets the FundingAccountID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferLedgerDepositRequest) SetFundingAccountID(fundingAccountID v51.TransferLedgerFundingAccountIDRequest) {
+func (t *TransferLedgerDepositRequest) SetFundingAccountID(fundingAccountID v52.TransferLedgerFundingAccountIDRequest) {
 	t.FundingAccountID = fundingAccountID
 	t.require(transferLedgerDepositRequestFieldFundingAccountID)
 }
@@ -74,21 +74,21 @@ func (t *TransferLedgerDepositRequest) SetAmount(amount string) {
 
 // SetDescription sets the Description field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferLedgerDepositRequest) SetDescription(description v51.SweepDescription) {
+func (t *TransferLedgerDepositRequest) SetDescription(description v52.SweepDescription) {
 	t.Description = description
 	t.require(transferLedgerDepositRequestFieldDescription)
 }
 
 // SetIdempotencyKey sets the IdempotencyKey field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferLedgerDepositRequest) SetIdempotencyKey(idempotencyKey v51.LedgerDepositIdempotencyKey) {
+func (t *TransferLedgerDepositRequest) SetIdempotencyKey(idempotencyKey v52.LedgerDepositIdempotencyKey) {
 	t.IdempotencyKey = idempotencyKey
 	t.require(transferLedgerDepositRequestFieldIdempotencyKey)
 }
 
 // SetNetwork sets the Network field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferLedgerDepositRequest) SetNetwork(network v51.TransferAchNetwork) {
+func (t *TransferLedgerDepositRequest) SetNetwork(network v52.TransferAchNetwork) {
 	t.Network = network
 	t.require(transferLedgerDepositRequestFieldNetwork)
 }
@@ -129,7 +129,7 @@ type TransferLedgerDistributeRequest struct {
 	ToLedgerID string `json:"to_ledger_id" url:"-"`
 	// The amount to move (decimal string with two digits of precision e.g. "10.00"). Amount must be positive.
 	Amount         string                             `json:"amount" url:"-"`
-	IdempotencyKey v51.LedgerDistributeIdempotencyKey `json:"idempotency_key" url:"-"`
+	IdempotencyKey v52.LedgerDistributeIdempotencyKey `json:"idempotency_key" url:"-"`
 	// An optional description for the ledger distribute operation.
 	Description *string `json:"description,omitempty" url:"-"`
 
@@ -169,7 +169,7 @@ func (t *TransferLedgerDistributeRequest) SetAmount(amount string) {
 
 // SetIdempotencyKey sets the IdempotencyKey field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferLedgerDistributeRequest) SetIdempotencyKey(idempotencyKey v51.LedgerDistributeIdempotencyKey) {
+func (t *TransferLedgerDistributeRequest) SetIdempotencyKey(idempotencyKey v52.LedgerDistributeIdempotencyKey) {
 	t.IdempotencyKey = idempotencyKey
 	t.require(transferLedgerDistributeRequestFieldIdempotencyKey)
 }
@@ -284,7 +284,7 @@ type TransferLedgerEventListRequest struct {
 	LedgerID *string `json:"ledger_id,omitempty" url:"-"`
 	// Plaid's unique identifier for the ledger event.
 	LedgerEventID *string                    `json:"ledger_event_id,omitempty" url:"-"`
-	SourceType    *v51.LedgerEventSourceType `json:"source_type,omitempty" url:"-"`
+	SourceType    *v52.LedgerEventSourceType `json:"source_type,omitempty" url:"-"`
 	// Plaid's unique identifier for a transfer, sweep, or refund.
 	SourceID *string `json:"source_id,omitempty" url:"-"`
 	// The maximum number of transfer events to return. If the number of events matching the above parameters is greater than `count`, the most recent events will be returned.
@@ -342,7 +342,7 @@ func (t *TransferLedgerEventListRequest) SetLedgerEventID(ledgerEventID *string)
 
 // SetSourceType sets the SourceType field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferLedgerEventListRequest) SetSourceType(sourceType *v51.LedgerEventSourceType) {
+func (t *TransferLedgerEventListRequest) SetSourceType(sourceType *v52.LedgerEventSourceType) {
 	t.SourceType = sourceType
 	t.require(transferLedgerEventListRequestFieldSourceType)
 }
@@ -412,18 +412,18 @@ var (
 )
 
 type TransferLedgerWithdrawRequest struct {
-	OriginatorClientID v51.TransferOriginatorClientID            `json:"originator_client_id,omitempty" url:"-"`
-	FundingAccountID   v51.TransferLedgerFundingAccountIDRequest `json:"funding_account_id,omitempty" url:"-"`
+	OriginatorClientID v52.TransferOriginatorClientID            `json:"originator_client_id,omitempty" url:"-"`
+	FundingAccountID   v52.TransferLedgerFundingAccountIDRequest `json:"funding_account_id,omitempty" url:"-"`
 	// Specify which ledger balance to withdraw from. Customers can find a list of `ledger_id`s in the Accounts page of your Plaid Dashboard. If this field is left blank, this will default to the id of the default ledger balance.
 	LedgerID *string `json:"ledger_id,omitempty" url:"-"`
 	// A positive amount of how much will be withdrawn from the ledger balance (decimal string with two digits of precision e.g. "5.50").
 	Amount         string                           `json:"amount" url:"-"`
-	Description    v51.SweepDescription             `json:"description,omitempty" url:"-"`
-	IdempotencyKey v51.LedgerWithdrawIdempotencyKey `json:"idempotency_key" url:"-"`
+	Description    v52.SweepDescription             `json:"description,omitempty" url:"-"`
+	IdempotencyKey v52.LedgerWithdrawIdempotencyKey `json:"idempotency_key" url:"-"`
 	// The network or rails used for the withdrawal: `ach` for Standard ACH or `same-day-ach` for Same Day ACH. The limit for a single Standard ACH withdrawal is $10,000,000, and the limit for a single Same Day ACH withdrawal is $1,000,000; withdrawals above the limit for their network will fail.
 	//
-	// The Same Day ACH cutoff is 3:00 PM Eastern Time and the Standard ACH cutoff is 8:30 PM Eastern Time. If a `same-day-ach` withdrawal is submitted on a banking day after the Same Day ACH cutoff and before the Standard ACH cutoff, it may be downgraded to Standard ACH. Withdrawals submitted after the Standard ACH cutoff, or on a weekend or bank holiday, stay Same Day ACH and are submitted in the first Same Day ACH window of the next banking day. See [ACH processing windows](https://plaid.com/docs/transfer/creating-transfers/#ach-processing-windows).
-	Network v51.TransferNetwork `json:"network" url:"-"`
+	// The Same Day ACH cutoff is 3:00 PM Eastern Time and the Standard ACH cutoff is 8:30 PM Eastern Time. If a `same-day-ach` withdrawal is submitted on a banking day after the Same Day ACH cutoff and before the Standard ACH cutoff, it is downgraded to Standard ACH. Withdrawals submitted after the Standard ACH cutoff, or on a weekend or bank holiday, stay Same Day ACH and are submitted in the first Same Day ACH window of the next banking day. See [ACH processing windows](https://plaid.com/docs/transfer/creating-transfers/#ach-processing-windows).
+	Network v52.TransferNetwork `json:"network" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -440,14 +440,14 @@ func (t *TransferLedgerWithdrawRequest) require(field *big.Int) {
 
 // SetOriginatorClientID sets the OriginatorClientID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferLedgerWithdrawRequest) SetOriginatorClientID(originatorClientID v51.TransferOriginatorClientID) {
+func (t *TransferLedgerWithdrawRequest) SetOriginatorClientID(originatorClientID v52.TransferOriginatorClientID) {
 	t.OriginatorClientID = originatorClientID
 	t.require(transferLedgerWithdrawRequestFieldOriginatorClientID)
 }
 
 // SetFundingAccountID sets the FundingAccountID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferLedgerWithdrawRequest) SetFundingAccountID(fundingAccountID v51.TransferLedgerFundingAccountIDRequest) {
+func (t *TransferLedgerWithdrawRequest) SetFundingAccountID(fundingAccountID v52.TransferLedgerFundingAccountIDRequest) {
 	t.FundingAccountID = fundingAccountID
 	t.require(transferLedgerWithdrawRequestFieldFundingAccountID)
 }
@@ -468,21 +468,21 @@ func (t *TransferLedgerWithdrawRequest) SetAmount(amount string) {
 
 // SetDescription sets the Description field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferLedgerWithdrawRequest) SetDescription(description v51.SweepDescription) {
+func (t *TransferLedgerWithdrawRequest) SetDescription(description v52.SweepDescription) {
 	t.Description = description
 	t.require(transferLedgerWithdrawRequestFieldDescription)
 }
 
 // SetIdempotencyKey sets the IdempotencyKey field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferLedgerWithdrawRequest) SetIdempotencyKey(idempotencyKey v51.LedgerWithdrawIdempotencyKey) {
+func (t *TransferLedgerWithdrawRequest) SetIdempotencyKey(idempotencyKey v52.LedgerWithdrawIdempotencyKey) {
 	t.IdempotencyKey = idempotencyKey
 	t.require(transferLedgerWithdrawRequestFieldIdempotencyKey)
 }
 
 // SetNetwork sets the Network field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferLedgerWithdrawRequest) SetNetwork(network v51.TransferNetwork) {
+func (t *TransferLedgerWithdrawRequest) SetNetwork(network v52.TransferNetwork) {
 	t.Network = network
 	t.require(transferLedgerWithdrawRequestFieldNetwork)
 }

@@ -4,27 +4,30 @@ package servicing
 
 import (
 	json "encoding/json"
-	v51 "github.com/plaid/plaid-go/v51"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	v52 "github.com/plaid/plaid-go/v52"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 )
 
 var (
-	craServicingSubscriptionCreateRequestFieldUserID   = big.NewInt(1 << 0)
-	craServicingSubscriptionCreateRequestFieldScope    = big.NewInt(1 << 1)
-	craServicingSubscriptionCreateRequestFieldCadence  = big.NewInt(1 << 2)
-	craServicingSubscriptionCreateRequestFieldWebhook  = big.NewInt(1 << 3)
-	craServicingSubscriptionCreateRequestFieldProducts = big.NewInt(1 << 4)
+	craServicingSubscriptionCreateRequestFieldUserID        = big.NewInt(1 << 0)
+	craServicingSubscriptionCreateRequestFieldScope         = big.NewInt(1 << 1)
+	craServicingSubscriptionCreateRequestFieldCadence       = big.NewInt(1 << 2)
+	craServicingSubscriptionCreateRequestFieldWebhook       = big.NewInt(1 << 3)
+	craServicingSubscriptionCreateRequestFieldProducts      = big.NewInt(1 << 4)
+	craServicingSubscriptionCreateRequestFieldDaysRequested = big.NewInt(1 << 5)
 )
 
 type CraServicingSubscriptionCreateRequest struct {
-	UserID  v51.NewUserID               `json:"user_id" url:"-"`
-	Scope   v51.CraReportScope          `json:"scope" url:"-"`
-	Cadence *v51.CraSubscriptionCadence `json:"cadence,omitempty" url:"-"`
+	UserID  v52.NewUserID               `json:"user_id" url:"-"`
+	Scope   v52.CraReportScope          `json:"scope" url:"-"`
+	Cadence *v52.CraSubscriptionCadence `json:"cadence,omitempty" url:"-"`
 	// The URL to which the webhook should be sent. If provided, this will override the URL set in the dashboard.
 	Webhook *string `json:"webhook,omitempty" url:"-"`
-	// The products included in this subscription.
-	Products []*v51.CraSubscriptionProductConfig `json:"products" url:"-"`
+	// The products included in this subscription. `options` are not supported for `cra_base_report` on servicing subscriptions.
+	Products []*v52.CraReportProduct `json:"products" url:"-"`
+	// The number of days of history to include in each report the subscription generates. Defaults to 184. Maximum is 731. If a value lower than 180 is provided, a minimum of 180 days of history will be requested. Only supported for subscriptions with a `cadence`; must be null or omitted otherwise.
+	DaysRequested *int `json:"days_requested,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -41,21 +44,21 @@ func (c *CraServicingSubscriptionCreateRequest) require(field *big.Int) {
 
 // SetUserID sets the UserID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraServicingSubscriptionCreateRequest) SetUserID(userID v51.NewUserID) {
+func (c *CraServicingSubscriptionCreateRequest) SetUserID(userID v52.NewUserID) {
 	c.UserID = userID
 	c.require(craServicingSubscriptionCreateRequestFieldUserID)
 }
 
 // SetScope sets the Scope field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraServicingSubscriptionCreateRequest) SetScope(scope v51.CraReportScope) {
+func (c *CraServicingSubscriptionCreateRequest) SetScope(scope v52.CraReportScope) {
 	c.Scope = scope
 	c.require(craServicingSubscriptionCreateRequestFieldScope)
 }
 
 // SetCadence sets the Cadence field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraServicingSubscriptionCreateRequest) SetCadence(cadence *v51.CraSubscriptionCadence) {
+func (c *CraServicingSubscriptionCreateRequest) SetCadence(cadence *v52.CraSubscriptionCadence) {
 	c.Cadence = cadence
 	c.require(craServicingSubscriptionCreateRequestFieldCadence)
 }
@@ -69,9 +72,16 @@ func (c *CraServicingSubscriptionCreateRequest) SetWebhook(webhook *string) {
 
 // SetProducts sets the Products field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraServicingSubscriptionCreateRequest) SetProducts(products []*v51.CraSubscriptionProductConfig) {
+func (c *CraServicingSubscriptionCreateRequest) SetProducts(products []*v52.CraReportProduct) {
 	c.Products = products
 	c.require(craServicingSubscriptionCreateRequestFieldProducts)
+}
+
+// SetDaysRequested sets the DaysRequested field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CraServicingSubscriptionCreateRequest) SetDaysRequested(daysRequested *int) {
+	c.DaysRequested = daysRequested
+	c.require(craServicingSubscriptionCreateRequestFieldDaysRequested)
 }
 
 func (c *CraServicingSubscriptionCreateRequest) UnmarshalJSON(data []byte) error {
@@ -100,7 +110,7 @@ var (
 )
 
 type CraServicingSubscriptionDeleteRequest struct {
-	SubscriptionID v51.CraSubscriptionID `json:"subscription_id" url:"-"`
+	SubscriptionID v52.CraSubscriptionID `json:"subscription_id" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -117,7 +127,7 @@ func (c *CraServicingSubscriptionDeleteRequest) require(field *big.Int) {
 
 // SetSubscriptionID sets the SubscriptionID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraServicingSubscriptionDeleteRequest) SetSubscriptionID(subscriptionID v51.CraSubscriptionID) {
+func (c *CraServicingSubscriptionDeleteRequest) SetSubscriptionID(subscriptionID v52.CraSubscriptionID) {
 	c.SubscriptionID = subscriptionID
 	c.require(craServicingSubscriptionDeleteRequestFieldSubscriptionID)
 }
@@ -148,7 +158,7 @@ var (
 )
 
 type CraServicingSubscriptionGetRequest struct {
-	SubscriptionID v51.CraSubscriptionID `json:"subscription_id" url:"-"`
+	SubscriptionID v52.CraSubscriptionID `json:"subscription_id" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -165,7 +175,7 @@ func (c *CraServicingSubscriptionGetRequest) require(field *big.Int) {
 
 // SetSubscriptionID sets the SubscriptionID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraServicingSubscriptionGetRequest) SetSubscriptionID(subscriptionID v51.CraSubscriptionID) {
+func (c *CraServicingSubscriptionGetRequest) SetSubscriptionID(subscriptionID v52.CraSubscriptionID) {
 	c.SubscriptionID = subscriptionID
 	c.require(craServicingSubscriptionGetRequestFieldSubscriptionID)
 }
@@ -196,7 +206,7 @@ var (
 )
 
 type CraServicingSubscriptionListRequest struct {
-	UserID v51.NewUserID `json:"user_id" url:"-"`
+	UserID v52.NewUserID `json:"user_id" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -213,7 +223,7 @@ func (c *CraServicingSubscriptionListRequest) require(field *big.Int) {
 
 // SetUserID sets the UserID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraServicingSubscriptionListRequest) SetUserID(userID v51.NewUserID) {
+func (c *CraServicingSubscriptionListRequest) SetUserID(userID v52.NewUserID) {
 	c.UserID = userID
 	c.require(craServicingSubscriptionListRequestFieldUserID)
 }
@@ -243,16 +253,19 @@ var (
 	craServicingSubscriptionUpdateRequestFieldSubscriptionID = big.NewInt(1 << 0)
 	craServicingSubscriptionUpdateRequestFieldWebhook        = big.NewInt(1 << 1)
 	craServicingSubscriptionUpdateRequestFieldProducts       = big.NewInt(1 << 2)
-	craServicingSubscriptionUpdateRequestFieldResetFields    = big.NewInt(1 << 3)
+	craServicingSubscriptionUpdateRequestFieldDaysRequested  = big.NewInt(1 << 3)
+	craServicingSubscriptionUpdateRequestFieldResetFields    = big.NewInt(1 << 4)
 )
 
 type CraServicingSubscriptionUpdateRequest struct {
-	SubscriptionID v51.CraSubscriptionID `json:"subscription_id" url:"-"`
+	SubscriptionID v52.CraSubscriptionID `json:"subscription_id" url:"-"`
 	// The URL to which the webhook should be sent. If provided, this will override the URL set in the dashboard.
 	Webhook *string `json:"webhook,omitempty" url:"-"`
-	// The products included in this subscription. If provided, this replaces the subscription's entire product list.
-	Products    []*v51.CraSubscriptionProductConfig                           `json:"products,omitempty" url:"-"`
-	ResetFields *v51.CraServicingSubscriptionUpdateRequestResettableFieldList `json:"reset_fields,omitempty" url:"-"`
+	// The products included in this subscription. If provided, this replaces the subscription's entire product list. `options` are not supported for `cra_base_report` on servicing subscriptions.
+	Products []*v52.CraReportProduct `json:"products,omitempty" url:"-"`
+	// The number of days of history to include in each report the subscription generates. Maximum is 731. If a value lower than 180 is provided, a minimum of 180 days of history will be requested. Resetting it restores the default of 184. Only supported for subscriptions with a `cadence`; must be null or omitted otherwise.
+	DaysRequested *int                                                          `json:"days_requested,omitempty" url:"-"`
+	ResetFields   *v52.CraServicingSubscriptionUpdateRequestResettableFieldList `json:"reset_fields,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -269,7 +282,7 @@ func (c *CraServicingSubscriptionUpdateRequest) require(field *big.Int) {
 
 // SetSubscriptionID sets the SubscriptionID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraServicingSubscriptionUpdateRequest) SetSubscriptionID(subscriptionID v51.CraSubscriptionID) {
+func (c *CraServicingSubscriptionUpdateRequest) SetSubscriptionID(subscriptionID v52.CraSubscriptionID) {
 	c.SubscriptionID = subscriptionID
 	c.require(craServicingSubscriptionUpdateRequestFieldSubscriptionID)
 }
@@ -283,14 +296,21 @@ func (c *CraServicingSubscriptionUpdateRequest) SetWebhook(webhook *string) {
 
 // SetProducts sets the Products field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraServicingSubscriptionUpdateRequest) SetProducts(products []*v51.CraSubscriptionProductConfig) {
+func (c *CraServicingSubscriptionUpdateRequest) SetProducts(products []*v52.CraReportProduct) {
 	c.Products = products
 	c.require(craServicingSubscriptionUpdateRequestFieldProducts)
 }
 
+// SetDaysRequested sets the DaysRequested field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CraServicingSubscriptionUpdateRequest) SetDaysRequested(daysRequested *int) {
+	c.DaysRequested = daysRequested
+	c.require(craServicingSubscriptionUpdateRequestFieldDaysRequested)
+}
+
 // SetResetFields sets the ResetFields field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraServicingSubscriptionUpdateRequest) SetResetFields(resetFields *v51.CraServicingSubscriptionUpdateRequestResettableFieldList) {
+func (c *CraServicingSubscriptionUpdateRequest) SetResetFields(resetFields *v52.CraServicingSubscriptionUpdateRequestResettableFieldList) {
 	c.ResetFields = resetFields
 	c.require(craServicingSubscriptionUpdateRequestFieldResetFields)
 }

@@ -8,7 +8,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/plaid/plaid-go/v51/legacy"
+	"github.com/plaid/plaid-go/v52/legacy"
 	assert "github.com/stretchr/testify/require"
 )
 

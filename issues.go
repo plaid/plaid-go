@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -60,11 +60,60 @@ func (i *IssuesGetRequest) MarshalJSON() ([]byte, error) {
 }
 
 var (
+	betaIncidentsV1GetRequestFieldIncidentID = big.NewInt(1 << 0)
+)
+
+type BetaIncidentsV1GetRequest struct {
+	// The stable public identifier of the incident to retrieve.
+	IncidentID string `json:"incident_id" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (b *BetaIncidentsV1GetRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
+	}
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetIncidentID sets the IncidentID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BetaIncidentsV1GetRequest) SetIncidentID(incidentID string) {
+	b.IncidentID = incidentID
+	b.require(betaIncidentsV1GetRequestFieldIncidentID)
+}
+
+func (b *BetaIncidentsV1GetRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler BetaIncidentsV1GetRequest
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*b = BetaIncidentsV1GetRequest(body)
+	return nil
+}
+
+func (b *BetaIncidentsV1GetRequest) MarshalJSON() ([]byte, error) {
+	type embed BetaIncidentsV1GetRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	betaIssuesV1GetRequestFieldIssueID = big.NewInt(1 << 0)
 )
 
 type BetaIssuesV1GetRequest struct {
-	// The KI- or INC-prefixed identifier of the issue to retrieve.
+	// The KI-prefixed identifier of the known issue to retrieve.
 	IssueID string `json:"issue_id" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -349,7 +398,7 @@ var (
 )
 
 type BetaIssuesV1SubscribeRequest struct {
-	// The KI- or INC-prefixed identifier of the issue to subscribe to.
+	// The KI-prefixed identifier of the known issue to subscribe to. Subscriptions to incidents are not currently supported.
 	IssueID string `json:"issue_id" url:"-"`
 	// The URL that will receive issue resolution webhooks.
 	Webhook string `json:"webhook" url:"-"`
@@ -400,6 +449,114 @@ func (b *BetaIssuesV1SubscribeRequest) MarshalJSON() ([]byte, error) {
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
 	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	betaIncidentsV1GetResponseFieldIncident  = big.NewInt(1 << 0)
+	betaIncidentsV1GetResponseFieldRequestID = big.NewInt(1 << 1)
+)
+
+// BetaIncidentsV1GetResponse defines the response schema for `/beta/incidents/v1/get`.
+type BetaIncidentsV1GetResponse struct {
+	Incident  *SupportAPIIncident `json:"incident" url:"incident"`
+	RequestID RequestID           `json:"request_id" url:"request_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (b *BetaIncidentsV1GetResponse) GetIncident() *SupportAPIIncident {
+	if b == nil {
+		return nil
+	}
+	return b.Incident
+}
+
+func (b *BetaIncidentsV1GetResponse) GetRequestID() RequestID {
+	if b == nil {
+		return ""
+	}
+	return b.RequestID
+}
+
+func (b *BetaIncidentsV1GetResponse) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.ExtraProperties
+}
+
+func (b *BetaIncidentsV1GetResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
+	}
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetIncident sets the Incident field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BetaIncidentsV1GetResponse) SetIncident(incident *SupportAPIIncident) {
+	b.Incident = incident
+	b.require(betaIncidentsV1GetResponseFieldIncident)
+}
+
+// SetRequestID sets the RequestID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BetaIncidentsV1GetResponse) SetRequestID(requestID RequestID) {
+	b.RequestID = requestID
+	b.require(betaIncidentsV1GetResponseFieldRequestID)
+}
+
+func (b *BetaIncidentsV1GetResponse) UnmarshalJSON(data []byte) error {
+	type embed BetaIncidentsV1GetResponse
+	var unmarshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*b = BetaIncidentsV1GetResponse(unmarshaler.embed)
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.ExtraProperties = extraProperties
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BetaIncidentsV1GetResponse) MarshalJSON() ([]byte, error) {
+	type embed BetaIncidentsV1GetResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, b.ExtraProperties)
+}
+
+func (b *BetaIncidentsV1GetResponse) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
 }
 
 var (
@@ -459,7 +616,7 @@ type BetaIssuesV1GetResponse struct {
 	UserGuidance *string `json:"user_guidance,omitempty" url:"user_guidance,omitempty"`
 	// The estimated resolution time, or null when no estimate is available.
 	EstimatedResolutionTime *time.Time `json:"estimated_resolution_time,omitempty" url:"estimated_resolution_time,omitempty"`
-	// The time the issue began, or null when it is unknown. Only populated for incidents.
+	// The time the issue began, or null when it is unknown.
 	StartTime *time.Time `json:"start_time,omitempty" url:"start_time,omitempty"`
 	// The time the issue ended, or null while it remains active.
 	EndTime *time.Time               `json:"end_time,omitempty" url:"end_time,omitempty"`
@@ -881,7 +1038,7 @@ type BetaIssuesV1Issue struct {
 	UserGuidance *string `json:"user_guidance,omitempty" url:"user_guidance,omitempty"`
 	// The estimated resolution time, or null when no estimate is available.
 	EstimatedResolutionTime *time.Time `json:"estimated_resolution_time,omitempty" url:"estimated_resolution_time,omitempty"`
-	// The time the issue began, or null when it is unknown. Only populated for incidents.
+	// The time the issue began, or null when it is unknown.
 	StartTime *time.Time `json:"start_time,omitempty" url:"start_time,omitempty"`
 	// The time the issue ended, or null while it remains active.
 	EndTime *time.Time               `json:"end_time,omitempty" url:"end_time,omitempty"`
@@ -1750,18 +1907,27 @@ func (b BetaIssuesV1MatchIdentifierType) Ptr() *BetaIssuesV1MatchIdentifierType 
 }
 
 var (
-	betaIssuesV1MatchResponseFieldItemID    = big.NewInt(1 << 0)
-	betaIssuesV1MatchResponseFieldIssues    = big.NewInt(1 << 1)
-	betaIssuesV1MatchResponseFieldRequestID = big.NewInt(1 << 2)
+	betaIssuesV1MatchResponseFieldItemID             = big.NewInt(1 << 0)
+	betaIssuesV1MatchResponseFieldIssues             = big.NewInt(1 << 1)
+	betaIssuesV1MatchResponseFieldIncidents          = big.NewInt(1 << 2)
+	betaIssuesV1MatchResponseFieldPlannedMaintenance = big.NewInt(1 << 3)
+	betaIssuesV1MatchResponseFieldAnnouncements      = big.NewInt(1 << 4)
+	betaIssuesV1MatchResponseFieldRequestID          = big.NewInt(1 << 5)
 )
 
 // BetaIssuesV1MatchResponse defines the response schema for `/beta/issues/v1/match`.
 type BetaIssuesV1MatchResponse struct {
-	// The identifier of the Item used to match issues.
+	// The identifier of the Item used to match support information.
 	ItemID string `json:"item_id" url:"item_id"`
-	// Issues matched to the Item. An empty list indicates that no matching issues were found.
-	Issues    []*BetaIssuesV1Issue `json:"issues" url:"issues"`
-	RequestID RequestID            `json:"request_id" url:"request_id"`
+	// Known issues matched to the Item. May be empty.
+	Issues []*BetaIssuesV1Issue `json:"issues" url:"issues"`
+	// Institution incidents matched to the Item. May be empty.
+	Incidents []*SupportAPIIncident `json:"incidents" url:"incidents"`
+	// Planned maintenance matched to the Item. May be empty.
+	PlannedMaintenance []*SupportAPIPlannedMaintenance `json:"planned_maintenance" url:"planned_maintenance"`
+	// Announcements matched to the Item. May be empty.
+	Announcements []*SupportAPIAnnouncement `json:"announcements" url:"announcements"`
+	RequestID     RequestID                 `json:"request_id" url:"request_id"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1783,6 +1949,27 @@ func (b *BetaIssuesV1MatchResponse) GetIssues() []*BetaIssuesV1Issue {
 		return nil
 	}
 	return b.Issues
+}
+
+func (b *BetaIssuesV1MatchResponse) GetIncidents() []*SupportAPIIncident {
+	if b == nil {
+		return nil
+	}
+	return b.Incidents
+}
+
+func (b *BetaIssuesV1MatchResponse) GetPlannedMaintenance() []*SupportAPIPlannedMaintenance {
+	if b == nil {
+		return nil
+	}
+	return b.PlannedMaintenance
+}
+
+func (b *BetaIssuesV1MatchResponse) GetAnnouncements() []*SupportAPIAnnouncement {
+	if b == nil {
+		return nil
+	}
+	return b.Announcements
 }
 
 func (b *BetaIssuesV1MatchResponse) GetRequestID() RequestID {
@@ -1820,6 +2007,27 @@ func (b *BetaIssuesV1MatchResponse) SetItemID(itemID string) {
 func (b *BetaIssuesV1MatchResponse) SetIssues(issues []*BetaIssuesV1Issue) {
 	b.Issues = issues
 	b.require(betaIssuesV1MatchResponseFieldIssues)
+}
+
+// SetIncidents sets the Incidents field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BetaIssuesV1MatchResponse) SetIncidents(incidents []*SupportAPIIncident) {
+	b.Incidents = incidents
+	b.require(betaIssuesV1MatchResponseFieldIncidents)
+}
+
+// SetPlannedMaintenance sets the PlannedMaintenance field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BetaIssuesV1MatchResponse) SetPlannedMaintenance(plannedMaintenance []*SupportAPIPlannedMaintenance) {
+	b.PlannedMaintenance = plannedMaintenance
+	b.require(betaIssuesV1MatchResponseFieldPlannedMaintenance)
+}
+
+// SetAnnouncements sets the Announcements field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BetaIssuesV1MatchResponse) SetAnnouncements(announcements []*SupportAPIAnnouncement) {
+	b.Announcements = announcements
+	b.require(betaIssuesV1MatchResponseFieldAnnouncements)
 }
 
 // SetRequestID sets the RequestID field and marks it as non-optional;
@@ -2602,11 +2810,1196 @@ func (i *IssuesSubscribeResponse) String() string {
 }
 
 var (
+	supportAPIAnnouncementFieldAnnouncementID  = big.NewInt(1 << 0)
+	supportAPIAnnouncementFieldInstitutionID   = big.NewInt(1 << 1)
+	supportAPIAnnouncementFieldInstitutionName = big.NewInt(1 << 2)
+	supportAPIAnnouncementFieldTitle           = big.NewInt(1 << 3)
+	supportAPIAnnouncementFieldDescription     = big.NewInt(1 << 4)
+	supportAPIAnnouncementFieldStartTime       = big.NewInt(1 << 5)
+	supportAPIAnnouncementFieldEndTime         = big.NewInt(1 << 6)
+)
+
+// supportAPIAnnouncementNullableFields maps the wire names of SupportAPIAnnouncement's nullable fields (required or optional) to their field bits.
+var supportAPIAnnouncementNullableFields = map[string]*big.Int{
+	"end_time": supportAPIAnnouncementFieldEndTime,
+}
+
+// A customer-facing announcement about an institution. Announcement content and visibility are shared across all clients.
+type SupportAPIAnnouncement struct {
+	// The announcement identifier.
+	AnnouncementID string `json:"announcement_id" url:"announcement_id"`
+	// The identifier of the institution the announcement applies to.
+	InstitutionID string `json:"institution_id" url:"institution_id"`
+	// The name of the institution the announcement applies to.
+	InstitutionName string `json:"institution_name" url:"institution_name"`
+	// The customer-facing announcement title.
+	Title string `json:"title" url:"title"`
+	// The customer-facing announcement text.
+	Description string `json:"description" url:"description"`
+	// The time the announcement becomes active, in ISO 8601 format.
+	StartTime time.Time `json:"start_time" url:"start_time"`
+	// The time the announcement expires, in ISO 8601 format. `null` means the announcement does not expire.
+	EndTime *time.Time `json:"end_time,omitempty" url:"end_time,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (s *SupportAPIAnnouncement) GetAnnouncementID() string {
+	if s == nil {
+		return ""
+	}
+	return s.AnnouncementID
+}
+
+func (s *SupportAPIAnnouncement) GetInstitutionID() string {
+	if s == nil {
+		return ""
+	}
+	return s.InstitutionID
+}
+
+func (s *SupportAPIAnnouncement) GetInstitutionName() string {
+	if s == nil {
+		return ""
+	}
+	return s.InstitutionName
+}
+
+func (s *SupportAPIAnnouncement) GetTitle() string {
+	if s == nil {
+		return ""
+	}
+	return s.Title
+}
+
+func (s *SupportAPIAnnouncement) GetDescription() string {
+	if s == nil {
+		return ""
+	}
+	return s.Description
+}
+
+func (s *SupportAPIAnnouncement) GetStartTime() time.Time {
+	if s == nil {
+		return time.Time{}
+	}
+	return s.StartTime
+}
+
+func (s *SupportAPIAnnouncement) GetEndTime() *time.Time {
+	if s == nil {
+		return nil
+	}
+	return s.EndTime
+}
+
+func (s *SupportAPIAnnouncement) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.ExtraProperties
+}
+
+func (s *SupportAPIAnnouncement) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetAnnouncementID sets the AnnouncementID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIAnnouncement) SetAnnouncementID(announcementID string) {
+	s.AnnouncementID = announcementID
+	s.require(supportAPIAnnouncementFieldAnnouncementID)
+}
+
+// SetInstitutionID sets the InstitutionID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIAnnouncement) SetInstitutionID(institutionID string) {
+	s.InstitutionID = institutionID
+	s.require(supportAPIAnnouncementFieldInstitutionID)
+}
+
+// SetInstitutionName sets the InstitutionName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIAnnouncement) SetInstitutionName(institutionName string) {
+	s.InstitutionName = institutionName
+	s.require(supportAPIAnnouncementFieldInstitutionName)
+}
+
+// SetTitle sets the Title field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIAnnouncement) SetTitle(title string) {
+	s.Title = title
+	s.require(supportAPIAnnouncementFieldTitle)
+}
+
+// SetDescription sets the Description field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIAnnouncement) SetDescription(description string) {
+	s.Description = description
+	s.require(supportAPIAnnouncementFieldDescription)
+}
+
+// SetStartTime sets the StartTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIAnnouncement) SetStartTime(startTime time.Time) {
+	s.StartTime = startTime
+	s.require(supportAPIAnnouncementFieldStartTime)
+}
+
+// SetEndTime sets the EndTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIAnnouncement) SetEndTime(endTime *time.Time) {
+	s.EndTime = endTime
+	s.require(supportAPIAnnouncementFieldEndTime)
+}
+
+func (s *SupportAPIAnnouncement) UnmarshalJSON(data []byte) error {
+	type embed SupportAPIAnnouncement
+	var unmarshaler = struct {
+		embed
+		StartTime *internal.DateTime `json:"start_time"`
+		EndTime   *internal.DateTime `json:"end_time,omitempty"`
+	}{
+		embed: embed(*s),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*s = SupportAPIAnnouncement(unmarshaler.embed)
+	s.StartTime = unmarshaler.StartTime.Time()
+	s.EndTime = unmarshaler.EndTime.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.ExtraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, supportAPIAnnouncementNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		s.require(presentFields)
+	}
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SupportAPIAnnouncement) MarshalJSON() ([]byte, error) {
+	type embed SupportAPIAnnouncement
+	var marshaler = struct {
+		embed
+		StartTime *internal.DateTime `json:"start_time"`
+		EndTime   *internal.DateTime `json:"end_time,omitempty"`
+	}{
+		embed:     embed(*s),
+		StartTime: internal.NewDateTime(s.StartTime),
+		EndTime:   internal.NewOptionalDateTime(s.EndTime),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, s.ExtraProperties)
+}
+
+func (s *SupportAPIAnnouncement) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+var (
+	supportAPIIncidentFieldIncidentID      = big.NewInt(1 << 0)
+	supportAPIIncidentFieldIncidentType    = big.NewInt(1 << 1)
+	supportAPIIncidentFieldInstitutions    = big.NewInt(1 << 2)
+	supportAPIIncidentFieldAttribution     = big.NewInt(1 << 3)
+	supportAPIIncidentFieldStatus          = big.NewInt(1 << 4)
+	supportAPIIncidentFieldTitle           = big.NewInt(1 << 5)
+	supportAPIIncidentFieldBehaviors       = big.NewInt(1 << 6)
+	supportAPIIncidentFieldUpdates         = big.NewInt(1 << 7)
+	supportAPIIncidentFieldOpenTime        = big.NewInt(1 << 8)
+	supportAPIIncidentFieldCloseTime       = big.NewInt(1 << 9)
+	supportAPIIncidentFieldImpactStartTime = big.NewInt(1 << 10)
+	supportAPIIncidentFieldImpactEndTime   = big.NewInt(1 << 11)
+)
+
+// supportAPIIncidentNullableFields maps the wire names of SupportAPIIncident's nullable fields (required or optional) to their field bits.
+var supportAPIIncidentNullableFields = map[string]*big.Int{
+	"close_time":      supportAPIIncidentFieldCloseTime,
+	"impact_end_time": supportAPIIncidentFieldImpactEndTime,
+}
+
+// A customer-visible institution incident. Incident content and visibility are shared across all clients.
+type SupportAPIIncident struct {
+	// The stable public identifier of the incident.
+	IncidentID   string                 `json:"incident_id" url:"incident_id"`
+	IncidentType SupportAPIIncidentType `json:"incident_type" url:"incident_type"`
+	// The institutions affected by the incident.
+	Institutions []*SupportAPIInstitution      `json:"institutions" url:"institutions"`
+	Attribution  SupportAPIIncidentAttribution `json:"attribution" url:"attribution"`
+	Status       SupportAPIIncidentStatus      `json:"status" url:"status"`
+	// The customer-facing incident title.
+	Title string `json:"title" url:"title"`
+	// The customer-visible effects of the incident.
+	Behaviors []SupportAPIIncidentBehavior `json:"behaviors" url:"behaviors"`
+	// The public timeline of incident status updates, ordered by `update_time` from oldest to newest.
+	Updates []*SupportAPIIncidentUpdate `json:"updates" url:"updates"`
+	// The time the incident was opened, in ISO 8601 format. This may be after customer impact began.
+	OpenTime time.Time `json:"open_time" url:"open_time"`
+	// The time the incident was closed, in ISO 8601 format. This may be after customer impact ended. `null` if the incident has not been closed.
+	CloseTime *time.Time `json:"close_time,omitempty" url:"close_time,omitempty"`
+	// The time the incident began affecting customers, in ISO 8601 format. Defaults to `open_time` and may be revised as the investigation progresses.
+	ImpactStartTime time.Time `json:"impact_start_time" url:"impact_start_time"`
+	// The time the incident stopped affecting customers, in ISO 8601 format. Defaults to `close_time` and may be revised as the investigation progresses. `null` for ongoing incidents.
+	ImpactEndTime *time.Time `json:"impact_end_time,omitempty" url:"impact_end_time,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (s *SupportAPIIncident) GetIncidentID() string {
+	if s == nil {
+		return ""
+	}
+	return s.IncidentID
+}
+
+func (s *SupportAPIIncident) GetIncidentType() SupportAPIIncidentType {
+	if s == nil {
+		return ""
+	}
+	return s.IncidentType
+}
+
+func (s *SupportAPIIncident) GetInstitutions() []*SupportAPIInstitution {
+	if s == nil {
+		return nil
+	}
+	return s.Institutions
+}
+
+func (s *SupportAPIIncident) GetAttribution() SupportAPIIncidentAttribution {
+	if s == nil {
+		return ""
+	}
+	return s.Attribution
+}
+
+func (s *SupportAPIIncident) GetStatus() SupportAPIIncidentStatus {
+	if s == nil {
+		return ""
+	}
+	return s.Status
+}
+
+func (s *SupportAPIIncident) GetTitle() string {
+	if s == nil {
+		return ""
+	}
+	return s.Title
+}
+
+func (s *SupportAPIIncident) GetBehaviors() []SupportAPIIncidentBehavior {
+	if s == nil {
+		return nil
+	}
+	return s.Behaviors
+}
+
+func (s *SupportAPIIncident) GetUpdates() []*SupportAPIIncidentUpdate {
+	if s == nil {
+		return nil
+	}
+	return s.Updates
+}
+
+func (s *SupportAPIIncident) GetOpenTime() time.Time {
+	if s == nil {
+		return time.Time{}
+	}
+	return s.OpenTime
+}
+
+func (s *SupportAPIIncident) GetCloseTime() *time.Time {
+	if s == nil {
+		return nil
+	}
+	return s.CloseTime
+}
+
+func (s *SupportAPIIncident) GetImpactStartTime() time.Time {
+	if s == nil {
+		return time.Time{}
+	}
+	return s.ImpactStartTime
+}
+
+func (s *SupportAPIIncident) GetImpactEndTime() *time.Time {
+	if s == nil {
+		return nil
+	}
+	return s.ImpactEndTime
+}
+
+func (s *SupportAPIIncident) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.ExtraProperties
+}
+
+func (s *SupportAPIIncident) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetIncidentID sets the IncidentID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIIncident) SetIncidentID(incidentID string) {
+	s.IncidentID = incidentID
+	s.require(supportAPIIncidentFieldIncidentID)
+}
+
+// SetIncidentType sets the IncidentType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIIncident) SetIncidentType(incidentType SupportAPIIncidentType) {
+	s.IncidentType = incidentType
+	s.require(supportAPIIncidentFieldIncidentType)
+}
+
+// SetInstitutions sets the Institutions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIIncident) SetInstitutions(institutions []*SupportAPIInstitution) {
+	s.Institutions = institutions
+	s.require(supportAPIIncidentFieldInstitutions)
+}
+
+// SetAttribution sets the Attribution field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIIncident) SetAttribution(attribution SupportAPIIncidentAttribution) {
+	s.Attribution = attribution
+	s.require(supportAPIIncidentFieldAttribution)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIIncident) SetStatus(status SupportAPIIncidentStatus) {
+	s.Status = status
+	s.require(supportAPIIncidentFieldStatus)
+}
+
+// SetTitle sets the Title field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIIncident) SetTitle(title string) {
+	s.Title = title
+	s.require(supportAPIIncidentFieldTitle)
+}
+
+// SetBehaviors sets the Behaviors field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIIncident) SetBehaviors(behaviors []SupportAPIIncidentBehavior) {
+	s.Behaviors = behaviors
+	s.require(supportAPIIncidentFieldBehaviors)
+}
+
+// SetUpdates sets the Updates field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIIncident) SetUpdates(updates []*SupportAPIIncidentUpdate) {
+	s.Updates = updates
+	s.require(supportAPIIncidentFieldUpdates)
+}
+
+// SetOpenTime sets the OpenTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIIncident) SetOpenTime(openTime time.Time) {
+	s.OpenTime = openTime
+	s.require(supportAPIIncidentFieldOpenTime)
+}
+
+// SetCloseTime sets the CloseTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIIncident) SetCloseTime(closeTime *time.Time) {
+	s.CloseTime = closeTime
+	s.require(supportAPIIncidentFieldCloseTime)
+}
+
+// SetImpactStartTime sets the ImpactStartTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIIncident) SetImpactStartTime(impactStartTime time.Time) {
+	s.ImpactStartTime = impactStartTime
+	s.require(supportAPIIncidentFieldImpactStartTime)
+}
+
+// SetImpactEndTime sets the ImpactEndTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIIncident) SetImpactEndTime(impactEndTime *time.Time) {
+	s.ImpactEndTime = impactEndTime
+	s.require(supportAPIIncidentFieldImpactEndTime)
+}
+
+func (s *SupportAPIIncident) UnmarshalJSON(data []byte) error {
+	type embed SupportAPIIncident
+	var unmarshaler = struct {
+		embed
+		OpenTime        *internal.DateTime `json:"open_time"`
+		CloseTime       *internal.DateTime `json:"close_time,omitempty"`
+		ImpactStartTime *internal.DateTime `json:"impact_start_time"`
+		ImpactEndTime   *internal.DateTime `json:"impact_end_time,omitempty"`
+	}{
+		embed: embed(*s),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*s = SupportAPIIncident(unmarshaler.embed)
+	s.OpenTime = unmarshaler.OpenTime.Time()
+	s.CloseTime = unmarshaler.CloseTime.TimePtr()
+	s.ImpactStartTime = unmarshaler.ImpactStartTime.Time()
+	s.ImpactEndTime = unmarshaler.ImpactEndTime.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.ExtraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, supportAPIIncidentNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		s.require(presentFields)
+	}
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SupportAPIIncident) MarshalJSON() ([]byte, error) {
+	type embed SupportAPIIncident
+	var marshaler = struct {
+		embed
+		OpenTime        *internal.DateTime `json:"open_time"`
+		CloseTime       *internal.DateTime `json:"close_time,omitempty"`
+		ImpactStartTime *internal.DateTime `json:"impact_start_time"`
+		ImpactEndTime   *internal.DateTime `json:"impact_end_time,omitempty"`
+	}{
+		embed:           embed(*s),
+		OpenTime:        internal.NewDateTime(s.OpenTime),
+		CloseTime:       internal.NewOptionalDateTime(s.CloseTime),
+		ImpactStartTime: internal.NewDateTime(s.ImpactStartTime),
+		ImpactEndTime:   internal.NewOptionalDateTime(s.ImpactEndTime),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, s.ExtraProperties)
+}
+
+func (s *SupportAPIIncident) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+// The party responsible for the incident.
+type SupportAPIIncidentAttribution string
+
+const (
+	SupportAPIIncidentAttributionDataPartner SupportAPIIncidentAttribution = "DATA_PARTNER"
+	SupportAPIIncidentAttributionPlaid       SupportAPIIncidentAttribution = "PLAID"
+)
+
+func NewSupportAPIIncidentAttributionFromString(s string) (SupportAPIIncidentAttribution, error) {
+	switch s {
+	case "DATA_PARTNER":
+		return SupportAPIIncidentAttributionDataPartner, nil
+	case "PLAID":
+		return SupportAPIIncidentAttributionPlaid, nil
+	}
+	var t SupportAPIIncidentAttribution
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (s SupportAPIIncidentAttribution) Ptr() *SupportAPIIncidentAttribution {
+	return &s
+}
+
+// A customer-visible effect of an incident.
+//
+// - `NEW_CONNECTIONS_CANNOT_BE_ESTABLISHED`: New connections to the institution cannot be established.
+// - `EXISTING_CONNECTIONS_WILL_NOT_RECEIVE_UPDATES`: Existing connections to the institution will not receive data updates.
+// - `FLIPPED_TRANSACTIONS`: Transaction amounts have incorrect signs: positive amounts are reported as negative, or negative amounts as positive.
+// - `INCORRECT_AUTH`: Bank account or bank identification numbers, such as routing numbers, returned by Plaid Auth are incorrect.
+// - `INCORRECT_ACCOUNTS`: Returned account data contains incorrect values.
+// - `INCORRECT_LIABILITIES`: Returned liability data contains incorrect values.
+// - `INCORRECT_HOLDINGS`: Returned investment holdings data contains incorrect values.
+// - `INCORRECT_TRANSACTIONS`: Returned transaction data contains incorrect values.
+// - `MISSING_AUTH`: Expected bank account or bank identification numbers, such as routing numbers, are missing from Plaid Auth data.
+// - `MISSING_ACCOUNTS`: Expected accounts are missing from the returned data.
+// - `MISSING_LIABILITIES`: Expected liability data is missing from the returned data.
+// - `MISSING_HOLDINGS`: Expected investment holdings are missing from the returned data.
+// - `MISSING_TRANSACTIONS`: Expected transactions are missing from the returned data.
+type SupportAPIIncidentBehavior string
+
+const (
+	SupportAPIIncidentBehaviorNewConnectionsCannotBeEstablished        SupportAPIIncidentBehavior = "NEW_CONNECTIONS_CANNOT_BE_ESTABLISHED"
+	SupportAPIIncidentBehaviorExistingConnectionsWillNotReceiveUpdates SupportAPIIncidentBehavior = "EXISTING_CONNECTIONS_WILL_NOT_RECEIVE_UPDATES"
+	SupportAPIIncidentBehaviorFlippedTransactions                      SupportAPIIncidentBehavior = "FLIPPED_TRANSACTIONS"
+	SupportAPIIncidentBehaviorIncorrectAuth                            SupportAPIIncidentBehavior = "INCORRECT_AUTH"
+	SupportAPIIncidentBehaviorIncorrectAccounts                        SupportAPIIncidentBehavior = "INCORRECT_ACCOUNTS"
+	SupportAPIIncidentBehaviorIncorrectLiabilities                     SupportAPIIncidentBehavior = "INCORRECT_LIABILITIES"
+	SupportAPIIncidentBehaviorIncorrectHoldings                        SupportAPIIncidentBehavior = "INCORRECT_HOLDINGS"
+	SupportAPIIncidentBehaviorIncorrectTransactions                    SupportAPIIncidentBehavior = "INCORRECT_TRANSACTIONS"
+	SupportAPIIncidentBehaviorMissingAuth                              SupportAPIIncidentBehavior = "MISSING_AUTH"
+	SupportAPIIncidentBehaviorMissingAccounts                          SupportAPIIncidentBehavior = "MISSING_ACCOUNTS"
+	SupportAPIIncidentBehaviorMissingLiabilities                       SupportAPIIncidentBehavior = "MISSING_LIABILITIES"
+	SupportAPIIncidentBehaviorMissingHoldings                          SupportAPIIncidentBehavior = "MISSING_HOLDINGS"
+	SupportAPIIncidentBehaviorMissingTransactions                      SupportAPIIncidentBehavior = "MISSING_TRANSACTIONS"
+)
+
+func NewSupportAPIIncidentBehaviorFromString(s string) (SupportAPIIncidentBehavior, error) {
+	switch s {
+	case "NEW_CONNECTIONS_CANNOT_BE_ESTABLISHED":
+		return SupportAPIIncidentBehaviorNewConnectionsCannotBeEstablished, nil
+	case "EXISTING_CONNECTIONS_WILL_NOT_RECEIVE_UPDATES":
+		return SupportAPIIncidentBehaviorExistingConnectionsWillNotReceiveUpdates, nil
+	case "FLIPPED_TRANSACTIONS":
+		return SupportAPIIncidentBehaviorFlippedTransactions, nil
+	case "INCORRECT_AUTH":
+		return SupportAPIIncidentBehaviorIncorrectAuth, nil
+	case "INCORRECT_ACCOUNTS":
+		return SupportAPIIncidentBehaviorIncorrectAccounts, nil
+	case "INCORRECT_LIABILITIES":
+		return SupportAPIIncidentBehaviorIncorrectLiabilities, nil
+	case "INCORRECT_HOLDINGS":
+		return SupportAPIIncidentBehaviorIncorrectHoldings, nil
+	case "INCORRECT_TRANSACTIONS":
+		return SupportAPIIncidentBehaviorIncorrectTransactions, nil
+	case "MISSING_AUTH":
+		return SupportAPIIncidentBehaviorMissingAuth, nil
+	case "MISSING_ACCOUNTS":
+		return SupportAPIIncidentBehaviorMissingAccounts, nil
+	case "MISSING_LIABILITIES":
+		return SupportAPIIncidentBehaviorMissingLiabilities, nil
+	case "MISSING_HOLDINGS":
+		return SupportAPIIncidentBehaviorMissingHoldings, nil
+	case "MISSING_TRANSACTIONS":
+		return SupportAPIIncidentBehaviorMissingTransactions, nil
+	}
+	var t SupportAPIIncidentBehavior
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (s SupportAPIIncidentBehavior) Ptr() *SupportAPIIncidentBehavior {
+	return &s
+}
+
+// The incident status. `INVESTIGATING`: the cause is being investigated. `RESOLVING`: work is underway to resolve the incident. `MONITORING`: recovery is being monitored. `RESOLVED`: Recovery from the incident has been confirmed. `CLOSED`: The incident has been closed and no more updates are expected. `PAUSED`: resolution work is paused.
+type SupportAPIIncidentStatus string
+
+const (
+	SupportAPIIncidentStatusInvestigating SupportAPIIncidentStatus = "INVESTIGATING"
+	SupportAPIIncidentStatusResolving     SupportAPIIncidentStatus = "RESOLVING"
+	SupportAPIIncidentStatusMonitoring    SupportAPIIncidentStatus = "MONITORING"
+	SupportAPIIncidentStatusResolved      SupportAPIIncidentStatus = "RESOLVED"
+	SupportAPIIncidentStatusClosed        SupportAPIIncidentStatus = "CLOSED"
+	SupportAPIIncidentStatusPaused        SupportAPIIncidentStatus = "PAUSED"
+)
+
+func NewSupportAPIIncidentStatusFromString(s string) (SupportAPIIncidentStatus, error) {
+	switch s {
+	case "INVESTIGATING":
+		return SupportAPIIncidentStatusInvestigating, nil
+	case "RESOLVING":
+		return SupportAPIIncidentStatusResolving, nil
+	case "MONITORING":
+		return SupportAPIIncidentStatusMonitoring, nil
+	case "RESOLVED":
+		return SupportAPIIncidentStatusResolved, nil
+	case "CLOSED":
+		return SupportAPIIncidentStatusClosed, nil
+	case "PAUSED":
+		return SupportAPIIncidentStatusPaused, nil
+	}
+	var t SupportAPIIncidentStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (s SupportAPIIncidentStatus) Ptr() *SupportAPIIncidentStatus {
+	return &s
+}
+
+// The incident category. `CONNECTION_ERROR` indicates connection failures. `DATA_QUALITY` is reserved for future data quality incidents.
+type SupportAPIIncidentType string
+
+const (
+	SupportAPIIncidentTypeConnectionError SupportAPIIncidentType = "CONNECTION_ERROR"
+	SupportAPIIncidentTypeDataQuality     SupportAPIIncidentType = "DATA_QUALITY"
+)
+
+func NewSupportAPIIncidentTypeFromString(s string) (SupportAPIIncidentType, error) {
+	switch s {
+	case "CONNECTION_ERROR":
+		return SupportAPIIncidentTypeConnectionError, nil
+	case "DATA_QUALITY":
+		return SupportAPIIncidentTypeDataQuality, nil
+	}
+	var t SupportAPIIncidentType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (s SupportAPIIncidentType) Ptr() *SupportAPIIncidentType {
+	return &s
+}
+
+var (
+	supportAPIIncidentUpdateFieldUpdateTime  = big.NewInt(1 << 0)
+	supportAPIIncidentUpdateFieldDescription = big.NewInt(1 << 1)
+	supportAPIIncidentUpdateFieldStatus      = big.NewInt(1 << 2)
+)
+
+// A public update in the incident timeline.
+type SupportAPIIncidentUpdate struct {
+	// The time of the update, in ISO 8601 format.
+	UpdateTime time.Time `json:"update_time" url:"update_time"`
+	// The customer-facing description of the update.
+	Description string                   `json:"description" url:"description"`
+	Status      SupportAPIIncidentStatus `json:"status" url:"status"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (s *SupportAPIIncidentUpdate) GetUpdateTime() time.Time {
+	if s == nil {
+		return time.Time{}
+	}
+	return s.UpdateTime
+}
+
+func (s *SupportAPIIncidentUpdate) GetDescription() string {
+	if s == nil {
+		return ""
+	}
+	return s.Description
+}
+
+func (s *SupportAPIIncidentUpdate) GetStatus() SupportAPIIncidentStatus {
+	if s == nil {
+		return ""
+	}
+	return s.Status
+}
+
+func (s *SupportAPIIncidentUpdate) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.ExtraProperties
+}
+
+func (s *SupportAPIIncidentUpdate) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetUpdateTime sets the UpdateTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIIncidentUpdate) SetUpdateTime(updateTime time.Time) {
+	s.UpdateTime = updateTime
+	s.require(supportAPIIncidentUpdateFieldUpdateTime)
+}
+
+// SetDescription sets the Description field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIIncidentUpdate) SetDescription(description string) {
+	s.Description = description
+	s.require(supportAPIIncidentUpdateFieldDescription)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIIncidentUpdate) SetStatus(status SupportAPIIncidentStatus) {
+	s.Status = status
+	s.require(supportAPIIncidentUpdateFieldStatus)
+}
+
+func (s *SupportAPIIncidentUpdate) UnmarshalJSON(data []byte) error {
+	type embed SupportAPIIncidentUpdate
+	var unmarshaler = struct {
+		embed
+		UpdateTime *internal.DateTime `json:"update_time"`
+	}{
+		embed: embed(*s),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*s = SupportAPIIncidentUpdate(unmarshaler.embed)
+	s.UpdateTime = unmarshaler.UpdateTime.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.ExtraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SupportAPIIncidentUpdate) MarshalJSON() ([]byte, error) {
+	type embed SupportAPIIncidentUpdate
+	var marshaler = struct {
+		embed
+		UpdateTime *internal.DateTime `json:"update_time"`
+	}{
+		embed:      embed(*s),
+		UpdateTime: internal.NewDateTime(s.UpdateTime),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, s.ExtraProperties)
+}
+
+func (s *SupportAPIIncidentUpdate) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+var (
+	supportAPIInstitutionFieldInstitutionID = big.NewInt(1 << 0)
+	supportAPIInstitutionFieldName          = big.NewInt(1 << 1)
+)
+
+// An institution affected by an incident or planned maintenance.
+type SupportAPIInstitution struct {
+	// The institution identifier.
+	InstitutionID string `json:"institution_id" url:"institution_id"`
+	// The institution name.
+	Name string `json:"name" url:"name"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (s *SupportAPIInstitution) GetInstitutionID() string {
+	if s == nil {
+		return ""
+	}
+	return s.InstitutionID
+}
+
+func (s *SupportAPIInstitution) GetName() string {
+	if s == nil {
+		return ""
+	}
+	return s.Name
+}
+
+func (s *SupportAPIInstitution) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.ExtraProperties
+}
+
+func (s *SupportAPIInstitution) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetInstitutionID sets the InstitutionID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIInstitution) SetInstitutionID(institutionID string) {
+	s.InstitutionID = institutionID
+	s.require(supportAPIInstitutionFieldInstitutionID)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIInstitution) SetName(name string) {
+	s.Name = name
+	s.require(supportAPIInstitutionFieldName)
+}
+
+func (s *SupportAPIInstitution) UnmarshalJSON(data []byte) error {
+	type embed SupportAPIInstitution
+	var unmarshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*s = SupportAPIInstitution(unmarshaler.embed)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.ExtraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SupportAPIInstitution) MarshalJSON() ([]byte, error) {
+	type embed SupportAPIInstitution
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, s.ExtraProperties)
+}
+
+func (s *SupportAPIInstitution) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+var (
+	supportAPIPlannedMaintenanceFieldInstitutions = big.NewInt(1 << 0)
+	supportAPIPlannedMaintenanceFieldAttribution  = big.NewInt(1 << 1)
+	supportAPIPlannedMaintenanceFieldStatus       = big.NewInt(1 << 2)
+	supportAPIPlannedMaintenanceFieldStartTime    = big.NewInt(1 << 3)
+	supportAPIPlannedMaintenanceFieldEndTime      = big.NewInt(1 << 4)
+	supportAPIPlannedMaintenanceFieldIsRecurring  = big.NewInt(1 << 5)
+	supportAPIPlannedMaintenanceFieldBehaviors    = big.NewInt(1 << 6)
+)
+
+// A planned maintenance window at one or more institutions.
+type SupportAPIPlannedMaintenance struct {
+	// The institutions affected by the maintenance window.
+	Institutions []*SupportAPIInstitution                `json:"institutions" url:"institutions"`
+	Attribution  SupportAPIPlannedMaintenanceAttribution `json:"attribution" url:"attribution"`
+	Status       SupportAPIPlannedMaintenanceStatus      `json:"status" url:"status"`
+	// The expected start time of this maintenance occurrence, in ISO 8601 format.
+	StartTime time.Time `json:"start_time" url:"start_time"`
+	// The expected end time of this maintenance occurrence, in ISO 8601 format. Maintenance may remain `IN_PROGRESS` after this time.
+	EndTime time.Time `json:"end_time" url:"end_time"`
+	// Whether this maintenance window recurs. `start_time` and `end_time` describe a particular occurrence.
+	IsRecurring bool `json:"is_recurring" url:"is_recurring"`
+	// The effects of maintenance on new connections and data updates.
+	Behaviors []SupportAPIPlannedMaintenanceBehavior `json:"behaviors" url:"behaviors"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (s *SupportAPIPlannedMaintenance) GetInstitutions() []*SupportAPIInstitution {
+	if s == nil {
+		return nil
+	}
+	return s.Institutions
+}
+
+func (s *SupportAPIPlannedMaintenance) GetAttribution() SupportAPIPlannedMaintenanceAttribution {
+	if s == nil {
+		return ""
+	}
+	return s.Attribution
+}
+
+func (s *SupportAPIPlannedMaintenance) GetStatus() SupportAPIPlannedMaintenanceStatus {
+	if s == nil {
+		return ""
+	}
+	return s.Status
+}
+
+func (s *SupportAPIPlannedMaintenance) GetStartTime() time.Time {
+	if s == nil {
+		return time.Time{}
+	}
+	return s.StartTime
+}
+
+func (s *SupportAPIPlannedMaintenance) GetEndTime() time.Time {
+	if s == nil {
+		return time.Time{}
+	}
+	return s.EndTime
+}
+
+func (s *SupportAPIPlannedMaintenance) GetIsRecurring() bool {
+	if s == nil {
+		return false
+	}
+	return s.IsRecurring
+}
+
+func (s *SupportAPIPlannedMaintenance) GetBehaviors() []SupportAPIPlannedMaintenanceBehavior {
+	if s == nil {
+		return nil
+	}
+	return s.Behaviors
+}
+
+func (s *SupportAPIPlannedMaintenance) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.ExtraProperties
+}
+
+func (s *SupportAPIPlannedMaintenance) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetInstitutions sets the Institutions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIPlannedMaintenance) SetInstitutions(institutions []*SupportAPIInstitution) {
+	s.Institutions = institutions
+	s.require(supportAPIPlannedMaintenanceFieldInstitutions)
+}
+
+// SetAttribution sets the Attribution field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIPlannedMaintenance) SetAttribution(attribution SupportAPIPlannedMaintenanceAttribution) {
+	s.Attribution = attribution
+	s.require(supportAPIPlannedMaintenanceFieldAttribution)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIPlannedMaintenance) SetStatus(status SupportAPIPlannedMaintenanceStatus) {
+	s.Status = status
+	s.require(supportAPIPlannedMaintenanceFieldStatus)
+}
+
+// SetStartTime sets the StartTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIPlannedMaintenance) SetStartTime(startTime time.Time) {
+	s.StartTime = startTime
+	s.require(supportAPIPlannedMaintenanceFieldStartTime)
+}
+
+// SetEndTime sets the EndTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIPlannedMaintenance) SetEndTime(endTime time.Time) {
+	s.EndTime = endTime
+	s.require(supportAPIPlannedMaintenanceFieldEndTime)
+}
+
+// SetIsRecurring sets the IsRecurring field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIPlannedMaintenance) SetIsRecurring(isRecurring bool) {
+	s.IsRecurring = isRecurring
+	s.require(supportAPIPlannedMaintenanceFieldIsRecurring)
+}
+
+// SetBehaviors sets the Behaviors field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SupportAPIPlannedMaintenance) SetBehaviors(behaviors []SupportAPIPlannedMaintenanceBehavior) {
+	s.Behaviors = behaviors
+	s.require(supportAPIPlannedMaintenanceFieldBehaviors)
+}
+
+func (s *SupportAPIPlannedMaintenance) UnmarshalJSON(data []byte) error {
+	type embed SupportAPIPlannedMaintenance
+	var unmarshaler = struct {
+		embed
+		StartTime *internal.DateTime `json:"start_time"`
+		EndTime   *internal.DateTime `json:"end_time"`
+	}{
+		embed: embed(*s),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*s = SupportAPIPlannedMaintenance(unmarshaler.embed)
+	s.StartTime = unmarshaler.StartTime.Time()
+	s.EndTime = unmarshaler.EndTime.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.ExtraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SupportAPIPlannedMaintenance) MarshalJSON() ([]byte, error) {
+	type embed SupportAPIPlannedMaintenance
+	var marshaler = struct {
+		embed
+		StartTime *internal.DateTime `json:"start_time"`
+		EndTime   *internal.DateTime `json:"end_time"`
+	}{
+		embed:     embed(*s),
+		StartTime: internal.NewDateTime(s.StartTime),
+		EndTime:   internal.NewDateTime(s.EndTime),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, s.ExtraProperties)
+}
+
+func (s *SupportAPIPlannedMaintenance) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+// The party responsible for planned maintenance. Always `DATA_PARTNER`.
+type SupportAPIPlannedMaintenanceAttribution string
+
+const (
+	SupportAPIPlannedMaintenanceAttributionDataPartner SupportAPIPlannedMaintenanceAttribution = "DATA_PARTNER"
+)
+
+func NewSupportAPIPlannedMaintenanceAttributionFromString(s string) (SupportAPIPlannedMaintenanceAttribution, error) {
+	switch s {
+	case "DATA_PARTNER":
+		return SupportAPIPlannedMaintenanceAttributionDataPartner, nil
+	}
+	var t SupportAPIPlannedMaintenanceAttribution
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (s SupportAPIPlannedMaintenanceAttribution) Ptr() *SupportAPIPlannedMaintenanceAttribution {
+	return &s
+}
+
+// A customer-visible effect of planned maintenance.
+//
+// - `NEW_CONNECTIONS_CANNOT_BE_ESTABLISHED`: New connections to the institution cannot be established.
+// - `EXISTING_CONNECTIONS_WILL_NOT_RECEIVE_UPDATES`: Existing connections to the institution will not receive data updates.
+type SupportAPIPlannedMaintenanceBehavior string
+
+const (
+	SupportAPIPlannedMaintenanceBehaviorNewConnectionsCannotBeEstablished        SupportAPIPlannedMaintenanceBehavior = "NEW_CONNECTIONS_CANNOT_BE_ESTABLISHED"
+	SupportAPIPlannedMaintenanceBehaviorExistingConnectionsWillNotReceiveUpdates SupportAPIPlannedMaintenanceBehavior = "EXISTING_CONNECTIONS_WILL_NOT_RECEIVE_UPDATES"
+)
+
+func NewSupportAPIPlannedMaintenanceBehaviorFromString(s string) (SupportAPIPlannedMaintenanceBehavior, error) {
+	switch s {
+	case "NEW_CONNECTIONS_CANNOT_BE_ESTABLISHED":
+		return SupportAPIPlannedMaintenanceBehaviorNewConnectionsCannotBeEstablished, nil
+	case "EXISTING_CONNECTIONS_WILL_NOT_RECEIVE_UPDATES":
+		return SupportAPIPlannedMaintenanceBehaviorExistingConnectionsWillNotReceiveUpdates, nil
+	}
+	var t SupportAPIPlannedMaintenanceBehavior
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (s SupportAPIPlannedMaintenanceBehavior) Ptr() *SupportAPIPlannedMaintenanceBehavior {
+	return &s
+}
+
+// The maintenance status. `SCHEDULED`: maintenance has not started. `IN_PROGRESS`: maintenance is underway. `COMPLETED`: maintenance has finished.
+type SupportAPIPlannedMaintenanceStatus string
+
+const (
+	SupportAPIPlannedMaintenanceStatusScheduled  SupportAPIPlannedMaintenanceStatus = "SCHEDULED"
+	SupportAPIPlannedMaintenanceStatusInProgress SupportAPIPlannedMaintenanceStatus = "IN_PROGRESS"
+	SupportAPIPlannedMaintenanceStatusCompleted  SupportAPIPlannedMaintenanceStatus = "COMPLETED"
+)
+
+func NewSupportAPIPlannedMaintenanceStatusFromString(s string) (SupportAPIPlannedMaintenanceStatus, error) {
+	switch s {
+	case "SCHEDULED":
+		return SupportAPIPlannedMaintenanceStatusScheduled, nil
+	case "IN_PROGRESS":
+		return SupportAPIPlannedMaintenanceStatusInProgress, nil
+	case "COMPLETED":
+		return SupportAPIPlannedMaintenanceStatusCompleted, nil
+	}
+	var t SupportAPIPlannedMaintenanceStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (s SupportAPIPlannedMaintenanceStatus) Ptr() *SupportAPIPlannedMaintenanceStatus {
+	return &s
+}
+
+var (
 	betaIssuesV1UnsubscribeRequestFieldIssueID = big.NewInt(1 << 0)
 )
 
 type BetaIssuesV1UnsubscribeRequest struct {
-	// The customer-visible KI- or INC-prefixed identifier of the issue to unsubscribe from.
+	// The customer-visible KI-prefixed identifier of the known issue to unsubscribe from. Subscriptions to incidents are not currently supported.
 	IssueID string `json:"issue_id" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted

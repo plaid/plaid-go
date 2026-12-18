@@ -7,10 +7,10 @@ import (
 	http "net/http"
 	os "os"
 
-	plaid "github.com/plaid/plaid-go/v51"
-	core "github.com/plaid/plaid-go/v51/core"
-	internal "github.com/plaid/plaid-go/v51/internal"
-	option "github.com/plaid/plaid-go/v51/option"
+	plaid "github.com/plaid/plaid-go/v52"
+	core "github.com/plaid/plaid-go/v52/core"
+	internal "github.com/plaid/plaid-go/v52/internal"
+	option "github.com/plaid/plaid-go/v52/option"
 )
 
 type Client struct {
@@ -299,4 +299,65 @@ func (c *Client) ListTransactions(
 		readPageResponse,
 	)
 	return pager.GetPage(ctx, request.Cursor)
+}
+
+// Check whether the name you have for a payee matches the account holder name at the payee's bank, before you send a payout. Provide the payee's name and either UK account details (account number and sort code) or an IBAN. Plaid runs the check that applies to the account: Confirmation of Payee for UK accounts and Verification of Payee for IBANs.
+//
+// The check does not create a payout or move any funds. To use the result for a later payout, pass the returned `payee_verification_id` to `/wallet/transaction/execute`.
+//
+// Example:
+//
+//	request := &plaid.WalletPayeeVerificationCreateRequest{
+//	    IdempotencyKey: "idempotency_key",
+//	    WalletID: "wallet_id",
+//	    Counterparty: &plaid.WalletPayeeVerificationCreateCounterparty{
+//	        Name: "name",
+//	        Numbers: &plaid.WalletTransactionCounterpartyNumbers{},
+//	    },
+//	}
+//	client.Wallet.CreatePayeeVerification(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) CreatePayeeVerification(
+	ctx context.Context,
+	request *plaid.WalletPayeeVerificationCreateRequest,
+	opts ...option.RequestOption,
+) (*plaid.WalletPayeeVerificationCreateResponse, error) {
+	response, err := c.WithRawResponse.CreatePayeeVerification(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Fetch a payee verification that was created with `/wallet/payee/verification/create`. This returns the stored check and does not run a new one.
+//
+// Example:
+//
+//	request := &plaid.WalletPayeeVerificationGetRequest{
+//	    PayeeVerificationID: "payee_verification_id",
+//	}
+//	client.Wallet.GetPayeeVerification(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) GetPayeeVerification(
+	ctx context.Context,
+	request *plaid.WalletPayeeVerificationGetRequest,
+	opts ...option.RequestOption,
+) (*plaid.WalletPayeeVerificationGetResponse, error) {
+	response, err := c.WithRawResponse.GetPayeeVerification(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
 }

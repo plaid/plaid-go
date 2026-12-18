@@ -11814,6 +11814,20 @@ func TestEnumProcessorTokenCreateRequestProcessor(t *testing.T) {
 		assert.Equal(t, ProcessorTokenCreateRequestProcessor("whop"), val, "enum value should match expected wire value")
 	})
 
+	t.Run("NewFromString_coinbase", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewProcessorTokenCreateRequestProcessorFromString("coinbase")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, ProcessorTokenCreateRequestProcessor("coinbase"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_upward", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewProcessorTokenCreateRequestProcessorFromString("upward")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, ProcessorTokenCreateRequestProcessor("upward"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_Invalid", func(t *testing.T) {
 		_, err := NewProcessorTokenCreateRequestProcessorFromString("invalid_value_that_does_not_exist")
 		assert.Error(t, err)

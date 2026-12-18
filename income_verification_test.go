@@ -13966,6 +13966,13 @@ func TestEnumDocType(t *testing.T) {
 		assert.Equal(t, DocType("DOCUMENT_TYPE_US_TAX_1099_K"), val, "enum value should match expected wire value")
 	})
 
+	t.Run("NewFromString_DOCUMENT_TYPE_US_TAX_1099_NEC", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewDocTypeFromString("DOCUMENT_TYPE_US_TAX_1099_NEC")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, DocType("DOCUMENT_TYPE_US_TAX_1099_NEC"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_DOCUMENT_TYPE_PLAID_GENERATED_PAYSTUB_PDF", func(t *testing.T) {
 		t.Parallel()
 		val, err := NewDocTypeFromString("DOCUMENT_TYPE_PLAID_GENERATED_PAYSTUB_PDF")

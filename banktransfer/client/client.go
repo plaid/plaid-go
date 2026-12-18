@@ -7,13 +7,13 @@ import (
 	http "net/http"
 	os "os"
 
-	plaid "github.com/plaid/plaid-go/v51"
-	balance "github.com/plaid/plaid-go/v51/banktransfer/balance"
-	event "github.com/plaid/plaid-go/v51/banktransfer/event"
-	sweep "github.com/plaid/plaid-go/v51/banktransfer/sweep"
-	core "github.com/plaid/plaid-go/v51/core"
-	internal "github.com/plaid/plaid-go/v51/internal"
-	option "github.com/plaid/plaid-go/v51/option"
+	plaid "github.com/plaid/plaid-go/v52"
+	balance "github.com/plaid/plaid-go/v52/banktransfer/balance"
+	event "github.com/plaid/plaid-go/v52/banktransfer/event"
+	sweep "github.com/plaid/plaid-go/v52/banktransfer/sweep"
+	core "github.com/plaid/plaid-go/v52/core"
+	internal "github.com/plaid/plaid-go/v52/internal"
+	option "github.com/plaid/plaid-go/v52/option"
 )
 
 type Client struct {

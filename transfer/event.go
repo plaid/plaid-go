@@ -4,8 +4,8 @@ package transfer
 
 import (
 	json "encoding/json"
-	v51 "github.com/plaid/plaid-go/v51"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	v52 "github.com/plaid/plaid-go/v52"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -34,9 +34,9 @@ type TransferEventListRequest struct {
 	TransferID *string `json:"transfer_id,omitempty" url:"-"`
 	// The account ID to get events for all transactions to/from an account.
 	AccountID    *string                            `json:"account_id,omitempty" url:"-"`
-	TransferType *v51.TransferEventListTransferType `json:"transfer_type,omitempty" url:"-"`
+	TransferType *v52.TransferEventListTransferType `json:"transfer_type,omitempty" url:"-"`
 	// Filter events by event type.
-	EventTypes []v51.TransferEventType `json:"event_types,omitempty" url:"-"`
+	EventTypes []v52.TransferEventType `json:"event_types,omitempty" url:"-"`
 	// Plaid's unique identifier for a sweep.
 	SweepID *string `json:"sweep_id,omitempty" url:"-"`
 	// The maximum number of transfer events to return. If the number of events matching the above parameters is greater than `count`, the most recent events will be returned.
@@ -93,14 +93,14 @@ func (t *TransferEventListRequest) SetAccountID(accountID *string) {
 
 // SetTransferType sets the TransferType field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferEventListRequest) SetTransferType(transferType *v51.TransferEventListTransferType) {
+func (t *TransferEventListRequest) SetTransferType(transferType *v52.TransferEventListTransferType) {
 	t.TransferType = transferType
 	t.require(transferEventListRequestFieldTransferType)
 }
 
 // SetEventTypes sets the EventTypes field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferEventListRequest) SetEventTypes(eventTypes []v51.TransferEventType) {
+func (t *TransferEventListRequest) SetEventTypes(eventTypes []v52.TransferEventType) {
 	t.EventTypes = eventTypes
 	t.require(transferEventListRequestFieldEventTypes)
 }

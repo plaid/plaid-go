@@ -1,12 +1,12 @@
 {
-  "breaking": false,
+  "breaking": true,
   "language": "go",
-  "package_name": "plaid-go-v51.2.0.tar.gz",
-  "package_sha256": "f1d97174d8b4466c4e8141988dd490c28e27f31e6417c3ba7c413e567cf118bb",
-  "patch_sha256": "2e6020ad03f1915d573060f64230fcb042551674e6f0f634fe9df4ea7c074c6d",
+  "package_name": "plaid-go-v52.0.0.tar.gz",
+  "package_sha256": "fd3359eb628cae5e13a81bd1463cf48a85ffd5c66e57cbf2acae157624f4b9f7",
+  "patch_sha256": "8dab7da326d99eb9cf8f970cbd5877b43b9ba124261ae7ca7d3872b827dc19f6",
   "schema_version": 2,
-  "sdk_base": "3388cf4d473b129cb79f14c5d34277e5c600c7af",
-  "sdk_tree": "23a70db8564d38bfbb18d76c5a484e6415b6132b",
-  "source_commit": "2da9016c964c788e25c3ca8e0e5e5dbe9b7f5679",
-  "version": "51.2.0"
+  "sdk_base": "3325931c98cab3f72f46e831088197d3ea126be7",
+  "sdk_tree": "db366929539a7d774bcc1ea0bb04f095f280ce7e",
+  "source_commit": "92608f27be925d4ca7e22544db7a91348cb2732d",
+  "version": "52.0.0"
 }

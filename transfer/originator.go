@@ -4,8 +4,8 @@ package transfer
 
 import (
 	json "encoding/json"
-	v51 "github.com/plaid/plaid-go/v51"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	v52 "github.com/plaid/plaid-go/v52"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 )
 
@@ -66,7 +66,7 @@ var (
 type TransferOriginatorFundingAccountCreateRequest struct {
 	// The Plaid client ID of the transfer originator.
 	OriginatorClientID string                                     `json:"originator_client_id" url:"-"`
-	FundingAccount     *v51.TransferFundingAccountWithDisplayName `json:"funding_account" url:"-"`
+	FundingAccount     *v52.TransferFundingAccountWithDisplayName `json:"funding_account" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -90,7 +90,7 @@ func (t *TransferOriginatorFundingAccountCreateRequest) SetOriginatorClientID(or
 
 // SetFundingAccount sets the FundingAccount field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferOriginatorFundingAccountCreateRequest) SetFundingAccount(fundingAccount *v51.TransferFundingAccountWithDisplayName) {
+func (t *TransferOriginatorFundingAccountCreateRequest) SetFundingAccount(fundingAccount *v52.TransferFundingAccountWithDisplayName) {
 	t.FundingAccount = fundingAccount
 	t.require(transferOriginatorFundingAccountCreateRequestFieldFundingAccount)
 }
@@ -232,7 +232,7 @@ var (
 type TransferOriginatorFundingAccountUpdateRequest struct {
 	// The Plaid client ID of the transfer originator.
 	OriginatorClientID string                      `json:"originator_client_id" url:"-"`
-	FundingAccount     *v51.TransferFundingAccount `json:"funding_account" url:"-"`
+	FundingAccount     *v52.TransferFundingAccount `json:"funding_account" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -256,7 +256,7 @@ func (t *TransferOriginatorFundingAccountUpdateRequest) SetOriginatorClientID(or
 
 // SetFundingAccount sets the FundingAccount field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferOriginatorFundingAccountUpdateRequest) SetFundingAccount(fundingAccount *v51.TransferFundingAccount) {
+func (t *TransferOriginatorFundingAccountUpdateRequest) SetFundingAccount(fundingAccount *v52.TransferFundingAccount) {
 	t.FundingAccount = fundingAccount
 	t.require(transferOriginatorFundingAccountUpdateRequestFieldFundingAccount)
 }

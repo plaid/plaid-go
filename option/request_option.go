@@ -3,7 +3,7 @@
 package option
 
 import (
-	core "github.com/plaid/plaid-go/v51/core"
+	core "github.com/plaid/plaid-go/v52/core"
 	http "net/http"
 	url "net/url"
 )

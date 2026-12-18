@@ -3,9 +3,9 @@
 package transfer
 
 import (
-	plaid "github.com/plaid/plaid-go/v51"
-	core "github.com/plaid/plaid-go/v51/core"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	plaid "github.com/plaid/plaid-go/v52"
+	core "github.com/plaid/plaid-go/v52/core"
+	internal "github.com/plaid/plaid-go/v52/internal"
 )
 
 var ErrorCodes internal.ErrorCodes = internal.ErrorCodes{

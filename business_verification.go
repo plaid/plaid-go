@@ -5,21 +5,27 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
 
 var (
-	businessVerificationCreateRequestFieldClientUserID = big.NewInt(1 << 0)
-	businessVerificationCreateRequestFieldBusiness     = big.NewInt(1 << 1)
-	businessVerificationCreateRequestFieldOptions      = big.NewInt(1 << 2)
+	businessVerificationCreateRequestFieldTemplateID   = big.NewInt(1 << 0)
+	businessVerificationCreateRequestFieldClientUserID = big.NewInt(1 << 1)
+	businessVerificationCreateRequestFieldBusiness     = big.NewInt(1 << 2)
+	businessVerificationCreateRequestFieldIsIdempotent = big.NewInt(1 << 3)
 )
 
 type BusinessVerificationCreateRequest struct {
+	// Logical ID of the Business Verification template to apply. The server selects its active published version in this environment. Do not supply a template version.
+	TemplateID   string                                     `json:"template_id" url:"-"`
 	ClientUserID ClientUserID                               `json:"client_user_id" url:"-"`
 	Business     *BusinessVerificationCreateRequestBusiness `json:"business" url:"-"`
-	Options      *BusinessVerificationCreateRequestOptions  `json:"options,omitempty" url:"-"`
+	// An optional flag specifying how to handle attempts to create a Business Verification when one already exists for this client, `client_user_id`, and logical `template_id`, regardless of template version. Applies only to `/business_verification/create`.
+	// If true, return the existing Business Verification with HTTP 200, including its current results and originally applied template version. Schema-valid input differences are ignored; inputs are not updated and checks are not rerun. If the existing verification was started through a hosted Business Verification flow and hasn't been submitted yet, the request returns HTTP 400 even when `is_idempotent` is `true`.
+	// If omitted, null, or false, reject a duplicate create with HTTP 400. Setting this flag to false does not start a new verification attempt.
+	IsIdempotent *bool `json:"is_idempotent,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -32,6 +38,13 @@ func (b *BusinessVerificationCreateRequest) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	b.explicitFields = next
+}
+
+// SetTemplateID sets the TemplateID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessVerificationCreateRequest) SetTemplateID(templateID string) {
+	b.TemplateID = templateID
+	b.require(businessVerificationCreateRequestFieldTemplateID)
 }
 
 // SetClientUserID sets the ClientUserID field and marks it as non-optional;
@@ -48,11 +61,11 @@ func (b *BusinessVerificationCreateRequest) SetBusiness(business *BusinessVerifi
 	b.require(businessVerificationCreateRequestFieldBusiness)
 }
 
-// SetOptions sets the Options field and marks it as non-optional;
+// SetIsIdempotent sets the IsIdempotent field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessVerificationCreateRequest) SetOptions(options *BusinessVerificationCreateRequestOptions) {
-	b.Options = options
-	b.require(businessVerificationCreateRequestFieldOptions)
+func (b *BusinessVerificationCreateRequest) SetIsIdempotent(isIdempotent *bool) {
+	b.IsIdempotent = isIdempotent
+	b.require(businessVerificationCreateRequestFieldIsIdempotent)
 }
 
 func (b *BusinessVerificationCreateRequest) UnmarshalJSON(data []byte) error {
@@ -448,7 +461,7 @@ var businessAddressMatchNullableFields = map[string]*big.Int{
 	"validation": businessAddressMatchFieldValidation,
 }
 
-// How the submitted address matched data provider records, and how the provider validated it.
+// How the submitted address matched data provider records, and how the provider validated it. `summary` describes matching the submitted address to business records. `validation` describes standardization and validation against postal records.
 type BusinessAddressMatch struct {
 	Summary    MatchSummaryCode           `json:"summary" url:"summary"`
 	Validation *BusinessAddressValidation `json:"validation,omitempty" url:"validation,omitempty"`
@@ -571,7 +584,7 @@ var businessAddressValidationNullableFields = map[string]*big.Int{
 	"deliverability":       businessAddressValidationFieldDeliverability,
 }
 
-// How the data provider standardized and validated the submitted address. `null` when the provider returned neither a validation level nor a standardized address. Only US addresses are validated, so this is always `null` when the submitted address is outside the US.
+// How the data provider standardized and validated the submitted address. `null` when the provider returned neither a validation level nor a standardized address. Only US addresses are validated, so this is always `null` when the submitted address is outside the US. Postal validation does not establish that the business operates at the address.
 type BusinessAddressValidation struct {
 	Level               *BusinessAddressValidationLevel        `json:"level,omitempty" url:"level,omitempty"`
 	StandardizedAddress *BusinessStandardizedAddress           `json:"standardized_address,omitempty" url:"standardized_address,omitempty"`
@@ -722,7 +735,7 @@ func (b BusinessAddressValidationLevel) Ptr() *BusinessAddressValidationLevel {
 	return &b
 }
 
-// Tri-state boolean status, where `no_data` indicates the check could not determine a value.
+// Tri-state boolean status. `yes` means true, `no` means false, and `no_data` means the check could not determine a value.
 type BusinessCheckBooleanStatus string
 
 const (
@@ -745,6 +758,32 @@ func NewBusinessCheckBooleanStatusFromString(s string) (BusinessCheckBooleanStat
 }
 
 func (b BusinessCheckBooleanStatus) Ptr() *BusinessCheckBooleanStatus {
+	return &b
+}
+
+// The data provider's confidence level, `high`, `medium`, or `low`. `null` when not available.
+type BusinessConfidence string
+
+const (
+	BusinessConfidenceHigh   BusinessConfidence = "high"
+	BusinessConfidenceMedium BusinessConfidence = "medium"
+	BusinessConfidenceLow    BusinessConfidence = "low"
+)
+
+func NewBusinessConfidenceFromString(s string) (BusinessConfidence, error) {
+	switch s {
+	case "high":
+		return BusinessConfidenceHigh, nil
+	case "medium":
+		return BusinessConfidenceMedium, nil
+	case "low":
+		return BusinessConfidenceLow, nil
+	}
+	var t BusinessConfidence
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (b BusinessConfidence) Ptr() *BusinessConfidence {
 	return &b
 }
 
@@ -1227,6 +1266,7 @@ var (
 	businessDetailsFieldRegistrations             = big.NewInt(1 << 10)
 	businessDetailsFieldIndustry                  = big.NewInt(1 << 11)
 	businessDetailsFieldSecRegistrations          = big.NewInt(1 << 12)
+	businessDetailsFieldWebsiteAnalysis           = big.NewInt(1 << 13)
 )
 
 // businessDetailsNullableFields maps the wire names of BusinessDetails's nullable fields (required or optional) to their field bits.
@@ -1235,9 +1275,10 @@ var businessDetailsNullableFields = map[string]*big.Int{
 	"entity_type":                businessDetailsFieldEntityType,
 	"incorporation_date":         businessDetailsFieldIncorporationDate,
 	"incorporation_jurisdiction": businessDetailsFieldIncorporationJurisdiction,
+	"website_analysis":           businessDetailsFieldWebsiteAnalysis,
 }
 
-// The business the data provider matched, and the records it holds for it. When there is no business search result, for example when only industry classification ran, every scalar is `null` and every list is empty. `incorporation_date` is the date the business was incorporated, or `null` when not available.
+// The business the data provider matched, and the records it holds for it. When there is no business search result, for example when only industry classification or website analysis ran, every scalar is `null` and every list is empty, while `industry` and `website_analysis` still report their results. `incorporation_date` is the date the business was incorporated, or `null` when not available.
 type BusinessDetails struct {
 	// The name of the business, as the data provider reported it. `null` when not available.
 	Name *string `json:"name,omitempty" url:"name,omitempty"`
@@ -1261,7 +1302,8 @@ type BusinessDetails struct {
 	Registrations []*BusinessRegistration `json:"registrations" url:"registrations"`
 	Industry      *BusinessIndustry       `json:"industry" url:"industry"`
 	// SEC EDGAR registrations the data provider linked to the business.
-	SecRegistrations []*BusinessSecRegistration `json:"sec_registrations" url:"sec_registrations"`
+	SecRegistrations []*BusinessSecRegistration      `json:"sec_registrations" url:"sec_registrations"`
+	WebsiteAnalysis  *BusinessDetailsWebsiteAnalysis `json:"website_analysis,omitempty" url:"website_analysis,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1360,6 +1402,13 @@ func (b *BusinessDetails) GetSecRegistrations() []*BusinessSecRegistration {
 		return nil
 	}
 	return b.SecRegistrations
+}
+
+func (b *BusinessDetails) GetWebsiteAnalysis() *BusinessDetailsWebsiteAnalysis {
+	if b == nil {
+		return nil
+	}
+	return b.WebsiteAnalysis
 }
 
 func (b *BusinessDetails) GetExtraProperties() map[string]interface{} {
@@ -1469,6 +1518,13 @@ func (b *BusinessDetails) SetSecRegistrations(secRegistrations []*BusinessSecReg
 	b.require(businessDetailsFieldSecRegistrations)
 }
 
+// SetWebsiteAnalysis sets the WebsiteAnalysis field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessDetails) SetWebsiteAnalysis(websiteAnalysis *BusinessDetailsWebsiteAnalysis) {
+	b.WebsiteAnalysis = websiteAnalysis
+	b.require(businessDetailsFieldWebsiteAnalysis)
+}
+
 func (b *BusinessDetails) UnmarshalJSON(data []byte) error {
 	type embed BusinessDetails
 	var unmarshaler = struct {
@@ -1527,31 +1583,45 @@ func (b *BusinessDetails) String() string {
 }
 
 var (
-	businessDigitalPresenceCheckFieldStatus          = big.NewInt(1 << 0)
-	businessDigitalPresenceCheckFieldScore           = big.NewInt(1 << 1)
-	businessDigitalPresenceCheckFieldAddress         = big.NewInt(1 << 2)
-	businessDigitalPresenceCheckFieldPhoneNumber     = big.NewInt(1 << 3)
-	businessDigitalPresenceCheckFieldEmailAddress    = big.NewInt(1 << 4)
-	businessDigitalPresenceCheckFieldWebsite         = big.NewInt(1 << 5)
-	businessDigitalPresenceCheckFieldWebsiteAnalysis = big.NewInt(1 << 6)
+	businessDetailsWebsiteAnalysisFieldScore              = big.NewInt(1 << 0)
+	businessDetailsWebsiteAnalysisFieldAddress            = big.NewInt(1 << 1)
+	businessDetailsWebsiteAnalysisFieldPhoneNumber        = big.NewInt(1 << 2)
+	businessDetailsWebsiteAnalysisFieldEmailAddress       = big.NewInt(1 << 3)
+	businessDetailsWebsiteAnalysisFieldWebsite            = big.NewInt(1 << 4)
+	businessDetailsWebsiteAnalysisFieldIsParked           = big.NewInt(1 << 5)
+	businessDetailsWebsiteAnalysisFieldEmailIsDeliverable = big.NewInt(1 << 6)
+	businessDetailsWebsiteAnalysisFieldWebsiteBuildStatus = big.NewInt(1 << 7)
+	businessDetailsWebsiteAnalysisFieldWhoisRecord        = big.NewInt(1 << 8)
+	businessDetailsWebsiteAnalysisFieldSsl                = big.NewInt(1 << 9)
+	businessDetailsWebsiteAnalysisFieldSocialProfiles     = big.NewInt(1 << 10)
+	businessDetailsWebsiteAnalysisFieldReviews            = big.NewInt(1 << 11)
 )
 
-// businessDigitalPresenceCheckNullableFields maps the wire names of BusinessDigitalPresenceCheck's nullable fields (required or optional) to their field bits.
-var businessDigitalPresenceCheckNullableFields = map[string]*big.Int{
-	"score":            businessDigitalPresenceCheckFieldScore,
-	"website_analysis": businessDigitalPresenceCheckFieldWebsiteAnalysis,
+// businessDetailsWebsiteAnalysisNullableFields maps the wire names of BusinessDetailsWebsiteAnalysis's nullable fields (required or optional) to their field bits.
+var businessDetailsWebsiteAnalysisNullableFields = map[string]*big.Int{
+	"score":                businessDetailsWebsiteAnalysisFieldScore,
+	"website_build_status": businessDetailsWebsiteAnalysisFieldWebsiteBuildStatus,
 }
 
-// Results from the digital presence check.
-type BusinessDigitalPresenceCheck struct {
-	Status BusinessVerificationStatusWebPresenceCheck `json:"status" url:"status"`
-	// A score from 0 to 100 indicating digital presence confidence. `null` if no digital presence score is available for this verification. A completed check can have `status: failed` and a `null` score when website analysis could not produce a score; this does not represent a score of zero. Read `status` separately to determine the check outcome; `null` does not mean the check is still running. When website analysis was not requested, the entire `digital_presence_check` object is `null`.
-	Score           *int                       `json:"score,omitempty" url:"score,omitempty"`
-	Address         *BusinessFieldMatchSummary `json:"address" url:"address"`
-	PhoneNumber     *BusinessFieldMatchSummary `json:"phone_number" url:"phone_number"`
-	EmailAddress    *BusinessFieldMatchSummary `json:"email_address" url:"email_address"`
-	Website         *BusinessFieldMatchSummary `json:"website" url:"website"`
-	WebsiteAnalysis *BusinessWebsiteAnalysis   `json:"website_analysis,omitempty" url:"website_analysis,omitempty"`
+// Results of website analysis: how well the business's online presence matched the submitted business information, what the analysis found about the submitted website, and the social media profiles and review site listings the data provider found for the business. `null` when the verification did not include website analysis, or when no website analysis result is available.
+//
+// `is_parked` indicates whether the domain is undeveloped or displays a parked page. `email_is_deliverable` indicates whether email for the analyzed domain is reported as deliverable; it does not verify control of an individual mailbox. These fields and `ssl.is_valid` use `yes` for true, `no` for false, and `no_data` when a result is unavailable, including when no website was analyzed.
+type BusinessDetailsWebsiteAnalysis struct {
+	// Website analysis confidence from 0 to 100. Higher scores indicate stronger verification evidence from the business's online presence. The score measures verification confidence, not website security, design quality, or a percentage probability. Interpret it with the field-level results. `null` means unavailable, not zero, including when website analysis produced no score.
+	Score              *int                        `json:"score,omitempty" url:"score,omitempty"`
+	Address            *BusinessFieldMatchSummary  `json:"address" url:"address"`
+	PhoneNumber        *BusinessFieldMatchSummary  `json:"phone_number" url:"phone_number"`
+	EmailAddress       *BusinessFieldMatchSummary  `json:"email_address" url:"email_address"`
+	Website            *BusinessFieldMatchSummary  `json:"website" url:"website"`
+	IsParked           BusinessCheckBooleanStatus  `json:"is_parked" url:"is_parked"`
+	EmailIsDeliverable BusinessCheckBooleanStatus  `json:"email_is_deliverable" url:"email_is_deliverable"`
+	WebsiteBuildStatus *BusinessWebsiteBuildStatus `json:"website_build_status,omitempty" url:"website_build_status,omitempty"`
+	WhoisRecord        *BusinessWhoisRecord        `json:"whois_record" url:"whois_record"`
+	Ssl                *BusinessWebsiteSsl         `json:"ssl" url:"ssl"`
+	// Social media profiles the data provider found for the business. Empty when it found none.
+	SocialProfiles []*BusinessSocialProfile `json:"social_profiles" url:"social_profiles"`
+	// The business's listings on review sites, as the data provider found them. Empty when it found none.
+	Reviews []*BusinessReview `json:"reviews" url:"reviews"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1561,63 +1631,98 @@ type BusinessDigitalPresenceCheck struct {
 	rawJSON json.RawMessage
 }
 
-func (b *BusinessDigitalPresenceCheck) GetStatus() BusinessVerificationStatusWebPresenceCheck {
-	if b == nil {
-		return ""
-	}
-	return b.Status
-}
-
-func (b *BusinessDigitalPresenceCheck) GetScore() *int {
+func (b *BusinessDetailsWebsiteAnalysis) GetScore() *int {
 	if b == nil {
 		return nil
 	}
 	return b.Score
 }
 
-func (b *BusinessDigitalPresenceCheck) GetAddress() *BusinessFieldMatchSummary {
+func (b *BusinessDetailsWebsiteAnalysis) GetAddress() *BusinessFieldMatchSummary {
 	if b == nil {
 		return nil
 	}
 	return b.Address
 }
 
-func (b *BusinessDigitalPresenceCheck) GetPhoneNumber() *BusinessFieldMatchSummary {
+func (b *BusinessDetailsWebsiteAnalysis) GetPhoneNumber() *BusinessFieldMatchSummary {
 	if b == nil {
 		return nil
 	}
 	return b.PhoneNumber
 }
 
-func (b *BusinessDigitalPresenceCheck) GetEmailAddress() *BusinessFieldMatchSummary {
+func (b *BusinessDetailsWebsiteAnalysis) GetEmailAddress() *BusinessFieldMatchSummary {
 	if b == nil {
 		return nil
 	}
 	return b.EmailAddress
 }
 
-func (b *BusinessDigitalPresenceCheck) GetWebsite() *BusinessFieldMatchSummary {
+func (b *BusinessDetailsWebsiteAnalysis) GetWebsite() *BusinessFieldMatchSummary {
 	if b == nil {
 		return nil
 	}
 	return b.Website
 }
 
-func (b *BusinessDigitalPresenceCheck) GetWebsiteAnalysis() *BusinessWebsiteAnalysis {
+func (b *BusinessDetailsWebsiteAnalysis) GetIsParked() BusinessCheckBooleanStatus {
+	if b == nil {
+		return ""
+	}
+	return b.IsParked
+}
+
+func (b *BusinessDetailsWebsiteAnalysis) GetEmailIsDeliverable() BusinessCheckBooleanStatus {
+	if b == nil {
+		return ""
+	}
+	return b.EmailIsDeliverable
+}
+
+func (b *BusinessDetailsWebsiteAnalysis) GetWebsiteBuildStatus() *BusinessWebsiteBuildStatus {
 	if b == nil {
 		return nil
 	}
-	return b.WebsiteAnalysis
+	return b.WebsiteBuildStatus
 }
 
-func (b *BusinessDigitalPresenceCheck) GetExtraProperties() map[string]interface{} {
+func (b *BusinessDetailsWebsiteAnalysis) GetWhoisRecord() *BusinessWhoisRecord {
+	if b == nil {
+		return nil
+	}
+	return b.WhoisRecord
+}
+
+func (b *BusinessDetailsWebsiteAnalysis) GetSsl() *BusinessWebsiteSsl {
+	if b == nil {
+		return nil
+	}
+	return b.Ssl
+}
+
+func (b *BusinessDetailsWebsiteAnalysis) GetSocialProfiles() []*BusinessSocialProfile {
+	if b == nil {
+		return nil
+	}
+	return b.SocialProfiles
+}
+
+func (b *BusinessDetailsWebsiteAnalysis) GetReviews() []*BusinessReview {
+	if b == nil {
+		return nil
+	}
+	return b.Reviews
+}
+
+func (b *BusinessDetailsWebsiteAnalysis) GetExtraProperties() map[string]interface{} {
 	if b == nil {
 		return nil
 	}
 	return b.ExtraProperties
 }
 
-func (b *BusinessDigitalPresenceCheck) require(field *big.Int) {
+func (b *BusinessDetailsWebsiteAnalysis) require(field *big.Int) {
 	next := new(big.Int)
 	if b.explicitFields != nil {
 		next.Set(b.explicitFields)
@@ -1626,57 +1731,92 @@ func (b *BusinessDigitalPresenceCheck) require(field *big.Int) {
 	b.explicitFields = next
 }
 
-// SetStatus sets the Status field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessDigitalPresenceCheck) SetStatus(status BusinessVerificationStatusWebPresenceCheck) {
-	b.Status = status
-	b.require(businessDigitalPresenceCheckFieldStatus)
-}
-
 // SetScore sets the Score field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessDigitalPresenceCheck) SetScore(score *int) {
+func (b *BusinessDetailsWebsiteAnalysis) SetScore(score *int) {
 	b.Score = score
-	b.require(businessDigitalPresenceCheckFieldScore)
+	b.require(businessDetailsWebsiteAnalysisFieldScore)
 }
 
 // SetAddress sets the Address field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessDigitalPresenceCheck) SetAddress(address *BusinessFieldMatchSummary) {
+func (b *BusinessDetailsWebsiteAnalysis) SetAddress(address *BusinessFieldMatchSummary) {
 	b.Address = address
-	b.require(businessDigitalPresenceCheckFieldAddress)
+	b.require(businessDetailsWebsiteAnalysisFieldAddress)
 }
 
 // SetPhoneNumber sets the PhoneNumber field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessDigitalPresenceCheck) SetPhoneNumber(phoneNumber *BusinessFieldMatchSummary) {
+func (b *BusinessDetailsWebsiteAnalysis) SetPhoneNumber(phoneNumber *BusinessFieldMatchSummary) {
 	b.PhoneNumber = phoneNumber
-	b.require(businessDigitalPresenceCheckFieldPhoneNumber)
+	b.require(businessDetailsWebsiteAnalysisFieldPhoneNumber)
 }
 
 // SetEmailAddress sets the EmailAddress field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessDigitalPresenceCheck) SetEmailAddress(emailAddress *BusinessFieldMatchSummary) {
+func (b *BusinessDetailsWebsiteAnalysis) SetEmailAddress(emailAddress *BusinessFieldMatchSummary) {
 	b.EmailAddress = emailAddress
-	b.require(businessDigitalPresenceCheckFieldEmailAddress)
+	b.require(businessDetailsWebsiteAnalysisFieldEmailAddress)
 }
 
 // SetWebsite sets the Website field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessDigitalPresenceCheck) SetWebsite(website *BusinessFieldMatchSummary) {
+func (b *BusinessDetailsWebsiteAnalysis) SetWebsite(website *BusinessFieldMatchSummary) {
 	b.Website = website
-	b.require(businessDigitalPresenceCheckFieldWebsite)
+	b.require(businessDetailsWebsiteAnalysisFieldWebsite)
 }
 
-// SetWebsiteAnalysis sets the WebsiteAnalysis field and marks it as non-optional;
+// SetIsParked sets the IsParked field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessDigitalPresenceCheck) SetWebsiteAnalysis(websiteAnalysis *BusinessWebsiteAnalysis) {
-	b.WebsiteAnalysis = websiteAnalysis
-	b.require(businessDigitalPresenceCheckFieldWebsiteAnalysis)
+func (b *BusinessDetailsWebsiteAnalysis) SetIsParked(isParked BusinessCheckBooleanStatus) {
+	b.IsParked = isParked
+	b.require(businessDetailsWebsiteAnalysisFieldIsParked)
 }
 
-func (b *BusinessDigitalPresenceCheck) UnmarshalJSON(data []byte) error {
-	type embed BusinessDigitalPresenceCheck
+// SetEmailIsDeliverable sets the EmailIsDeliverable field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessDetailsWebsiteAnalysis) SetEmailIsDeliverable(emailIsDeliverable BusinessCheckBooleanStatus) {
+	b.EmailIsDeliverable = emailIsDeliverable
+	b.require(businessDetailsWebsiteAnalysisFieldEmailIsDeliverable)
+}
+
+// SetWebsiteBuildStatus sets the WebsiteBuildStatus field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessDetailsWebsiteAnalysis) SetWebsiteBuildStatus(websiteBuildStatus *BusinessWebsiteBuildStatus) {
+	b.WebsiteBuildStatus = websiteBuildStatus
+	b.require(businessDetailsWebsiteAnalysisFieldWebsiteBuildStatus)
+}
+
+// SetWhoisRecord sets the WhoisRecord field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessDetailsWebsiteAnalysis) SetWhoisRecord(whoisRecord *BusinessWhoisRecord) {
+	b.WhoisRecord = whoisRecord
+	b.require(businessDetailsWebsiteAnalysisFieldWhoisRecord)
+}
+
+// SetSsl sets the Ssl field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessDetailsWebsiteAnalysis) SetSsl(ssl *BusinessWebsiteSsl) {
+	b.Ssl = ssl
+	b.require(businessDetailsWebsiteAnalysisFieldSsl)
+}
+
+// SetSocialProfiles sets the SocialProfiles field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessDetailsWebsiteAnalysis) SetSocialProfiles(socialProfiles []*BusinessSocialProfile) {
+	b.SocialProfiles = socialProfiles
+	b.require(businessDetailsWebsiteAnalysisFieldSocialProfiles)
+}
+
+// SetReviews sets the Reviews field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessDetailsWebsiteAnalysis) SetReviews(reviews []*BusinessReview) {
+	b.Reviews = reviews
+	b.require(businessDetailsWebsiteAnalysisFieldReviews)
+}
+
+func (b *BusinessDetailsWebsiteAnalysis) UnmarshalJSON(data []byte) error {
+	type embed BusinessDetailsWebsiteAnalysis
 	var unmarshaler = struct {
 		embed
 	}{
@@ -1685,13 +1825,13 @@ func (b *BusinessDigitalPresenceCheck) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &unmarshaler); err != nil {
 		return err
 	}
-	*b = BusinessDigitalPresenceCheck(unmarshaler.embed)
+	*b = BusinessDetailsWebsiteAnalysis(unmarshaler.embed)
 	extraProperties, err := internal.ExtractExtraProperties(data, *b)
 	if err != nil {
 		return err
 	}
 	b.ExtraProperties = extraProperties
-	presentFields, err := internal.ExplicitFieldsFromJSON(data, businessDigitalPresenceCheckNullableFields)
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, businessDetailsWebsiteAnalysisNullableFields)
 	if err != nil {
 		return err
 	}
@@ -1702,8 +1842,8 @@ func (b *BusinessDigitalPresenceCheck) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (b *BusinessDigitalPresenceCheck) MarshalJSON() ([]byte, error) {
-	type embed BusinessDigitalPresenceCheck
+func (b *BusinessDetailsWebsiteAnalysis) MarshalJSON() ([]byte, error) {
+	type embed BusinessDetailsWebsiteAnalysis
 	var marshaler = struct {
 		embed
 	}{
@@ -1713,7 +1853,7 @@ func (b *BusinessDigitalPresenceCheck) MarshalJSON() ([]byte, error) {
 	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, b.ExtraProperties)
 }
 
-func (b *BusinessDigitalPresenceCheck) String() string {
+func (b *BusinessDetailsWebsiteAnalysis) String() string {
 	if b == nil {
 		return "<nil>"
 	}
@@ -2129,10 +2269,14 @@ func (b *BusinessIndustry) String() string {
 	return fmt.Sprintf("%#v", b)
 }
 
-// Confidence in the business's industry classification.
+// Strength of evidence supporting the predicted industry classification, not a percentage probability or business-risk assessment.
+//
 // `high`: High confidence in the classification.
+//
 // `medium`: Moderate confidence in the classification.
-// `low`: Low confidence in the classification.
+//
+// `low`: Low confidence based on less conclusive evidence; the prediction may still be correct.
+//
 // `null`: Confidence is unavailable.
 type BusinessIndustryConfidence string
 
@@ -3352,6 +3496,468 @@ func (b BusinessResidentialIndicator) Ptr() *BusinessResidentialIndicator {
 }
 
 var (
+	businessReviewFieldSource            = big.NewInt(1 << 0)
+	businessReviewFieldURL               = big.NewInt(1 << 1)
+	businessReviewFieldConfidence        = big.NewInt(1 << 2)
+	businessReviewFieldRating            = big.NewInt(1 << 3)
+	businessReviewFieldReviewCount       = big.NewInt(1 << 4)
+	businessReviewFieldSummary           = big.NewInt(1 << 5)
+	businessReviewFieldListedPhoneNumber = big.NewInt(1 << 6)
+	businessReviewFieldListedAddress     = big.NewInt(1 << 7)
+	businessReviewFieldListedWebsite     = big.NewInt(1 << 8)
+)
+
+// businessReviewNullableFields maps the wire names of BusinessReview's nullable fields (required or optional) to their field bits.
+var businessReviewNullableFields = map[string]*big.Int{
+	"url":                 businessReviewFieldURL,
+	"confidence":          businessReviewFieldConfidence,
+	"rating":              businessReviewFieldRating,
+	"review_count":        businessReviewFieldReviewCount,
+	"summary":             businessReviewFieldSummary,
+	"listed_phone_number": businessReviewFieldListedPhoneNumber,
+	"listed_address":      businessReviewFieldListedAddress,
+	"listed_website":      businessReviewFieldListedWebsite,
+}
+
+// A listing for the business on a review site, as the data provider found it.
+type BusinessReview struct {
+	Source BusinessReviewSource `json:"source" url:"source"`
+	// The URL of the listing. `null` when not available.
+	URL        *string             `json:"url,omitempty" url:"url,omitempty"`
+	Confidence *BusinessConfidence `json:"confidence,omitempty" url:"confidence,omitempty"`
+	// The business's rating on the review site, from 0 to 5. `null` when not available.
+	Rating *float64 `json:"rating,omitempty" url:"rating,omitempty"`
+	// The number of reviews the business has on the review site. `null` when not available.
+	ReviewCount *int `json:"review_count,omitempty" url:"review_count,omitempty"`
+	// The data provider's summary of the reviews. `null` when not available.
+	Summary           *string                    `json:"summary,omitempty" url:"summary,omitempty"`
+	ListedPhoneNumber *BusinessReviewPhoneNumber `json:"listed_phone_number,omitempty" url:"listed_phone_number,omitempty"`
+	ListedAddress     *BusinessReviewAddress     `json:"listed_address,omitempty" url:"listed_address,omitempty"`
+	// The website on the listing, as written there, which may not be a full URL. `null` when not available.
+	ListedWebsite *string `json:"listed_website,omitempty" url:"listed_website,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (b *BusinessReview) GetSource() BusinessReviewSource {
+	if b == nil {
+		return ""
+	}
+	return b.Source
+}
+
+func (b *BusinessReview) GetURL() *string {
+	if b == nil {
+		return nil
+	}
+	return b.URL
+}
+
+func (b *BusinessReview) GetConfidence() *BusinessConfidence {
+	if b == nil {
+		return nil
+	}
+	return b.Confidence
+}
+
+func (b *BusinessReview) GetRating() *float64 {
+	if b == nil {
+		return nil
+	}
+	return b.Rating
+}
+
+func (b *BusinessReview) GetReviewCount() *int {
+	if b == nil {
+		return nil
+	}
+	return b.ReviewCount
+}
+
+func (b *BusinessReview) GetSummary() *string {
+	if b == nil {
+		return nil
+	}
+	return b.Summary
+}
+
+func (b *BusinessReview) GetListedPhoneNumber() *BusinessReviewPhoneNumber {
+	if b == nil {
+		return nil
+	}
+	return b.ListedPhoneNumber
+}
+
+func (b *BusinessReview) GetListedAddress() *BusinessReviewAddress {
+	if b == nil {
+		return nil
+	}
+	return b.ListedAddress
+}
+
+func (b *BusinessReview) GetListedWebsite() *string {
+	if b == nil {
+		return nil
+	}
+	return b.ListedWebsite
+}
+
+func (b *BusinessReview) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.ExtraProperties
+}
+
+func (b *BusinessReview) require(field *big.Int) {
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
+	}
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetSource sets the Source field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessReview) SetSource(source BusinessReviewSource) {
+	b.Source = source
+	b.require(businessReviewFieldSource)
+}
+
+// SetURL sets the URL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessReview) SetURL(url *string) {
+	b.URL = url
+	b.require(businessReviewFieldURL)
+}
+
+// SetConfidence sets the Confidence field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessReview) SetConfidence(confidence *BusinessConfidence) {
+	b.Confidence = confidence
+	b.require(businessReviewFieldConfidence)
+}
+
+// SetRating sets the Rating field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessReview) SetRating(rating *float64) {
+	b.Rating = rating
+	b.require(businessReviewFieldRating)
+}
+
+// SetReviewCount sets the ReviewCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessReview) SetReviewCount(reviewCount *int) {
+	b.ReviewCount = reviewCount
+	b.require(businessReviewFieldReviewCount)
+}
+
+// SetSummary sets the Summary field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessReview) SetSummary(summary *string) {
+	b.Summary = summary
+	b.require(businessReviewFieldSummary)
+}
+
+// SetListedPhoneNumber sets the ListedPhoneNumber field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessReview) SetListedPhoneNumber(listedPhoneNumber *BusinessReviewPhoneNumber) {
+	b.ListedPhoneNumber = listedPhoneNumber
+	b.require(businessReviewFieldListedPhoneNumber)
+}
+
+// SetListedAddress sets the ListedAddress field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessReview) SetListedAddress(listedAddress *BusinessReviewAddress) {
+	b.ListedAddress = listedAddress
+	b.require(businessReviewFieldListedAddress)
+}
+
+// SetListedWebsite sets the ListedWebsite field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessReview) SetListedWebsite(listedWebsite *string) {
+	b.ListedWebsite = listedWebsite
+	b.require(businessReviewFieldListedWebsite)
+}
+
+func (b *BusinessReview) UnmarshalJSON(data []byte) error {
+	type embed BusinessReview
+	var unmarshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*b = BusinessReview(unmarshaler.embed)
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.ExtraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, businessReviewNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		b.require(presentFields)
+	}
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BusinessReview) MarshalJSON() ([]byte, error) {
+	type embed BusinessReview
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, b.ExtraProperties)
+}
+
+func (b *BusinessReview) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
+}
+
+var (
+	businessReviewAddressFieldFull = big.NewInt(1 << 0)
+)
+
+// The address on the listing. `null` when the listing has no address.
+type BusinessReviewAddress struct {
+	// The address as written on the listing, which may not be complete or well formatted.
+	Full string `json:"full" url:"full"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (b *BusinessReviewAddress) GetFull() string {
+	if b == nil {
+		return ""
+	}
+	return b.Full
+}
+
+func (b *BusinessReviewAddress) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.ExtraProperties
+}
+
+func (b *BusinessReviewAddress) require(field *big.Int) {
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
+	}
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetFull sets the Full field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessReviewAddress) SetFull(full string) {
+	b.Full = full
+	b.require(businessReviewAddressFieldFull)
+}
+
+func (b *BusinessReviewAddress) UnmarshalJSON(data []byte) error {
+	type embed BusinessReviewAddress
+	var unmarshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*b = BusinessReviewAddress(unmarshaler.embed)
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.ExtraProperties = extraProperties
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BusinessReviewAddress) MarshalJSON() ([]byte, error) {
+	type embed BusinessReviewAddress
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, b.ExtraProperties)
+}
+
+func (b *BusinessReviewAddress) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
+}
+
+var (
+	businessReviewPhoneNumberFieldNumber = big.NewInt(1 << 0)
+)
+
+// The phone number on the listing. `null` when the listing has no valid phone number.
+type BusinessReviewPhoneNumber struct {
+	// The phone number, in E.164 format.
+	Number string `json:"number" url:"number"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (b *BusinessReviewPhoneNumber) GetNumber() string {
+	if b == nil {
+		return ""
+	}
+	return b.Number
+}
+
+func (b *BusinessReviewPhoneNumber) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.ExtraProperties
+}
+
+func (b *BusinessReviewPhoneNumber) require(field *big.Int) {
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
+	}
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetNumber sets the Number field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessReviewPhoneNumber) SetNumber(number string) {
+	b.Number = number
+	b.require(businessReviewPhoneNumberFieldNumber)
+}
+
+func (b *BusinessReviewPhoneNumber) UnmarshalJSON(data []byte) error {
+	type embed BusinessReviewPhoneNumber
+	var unmarshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*b = BusinessReviewPhoneNumber(unmarshaler.embed)
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.ExtraProperties = extraProperties
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BusinessReviewPhoneNumber) MarshalJSON() ([]byte, error) {
+	type embed BusinessReviewPhoneNumber
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, b.ExtraProperties)
+}
+
+func (b *BusinessReviewPhoneNumber) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
+}
+
+// The review site the listing is on. `other` is a site not listed here.
+type BusinessReviewSource string
+
+const (
+	BusinessReviewSourceYelp        BusinessReviewSource = "yelp"
+	BusinessReviewSourceGoogle      BusinessReviewSource = "google"
+	BusinessReviewSourceTrustpilot  BusinessReviewSource = "trustpilot"
+	BusinessReviewSourceTripadvisor BusinessReviewSource = "tripadvisor"
+	BusinessReviewSourceOther       BusinessReviewSource = "other"
+)
+
+func NewBusinessReviewSourceFromString(s string) (BusinessReviewSource, error) {
+	switch s {
+	case "yelp":
+		return BusinessReviewSourceYelp, nil
+	case "google":
+		return BusinessReviewSourceGoogle, nil
+	case "trustpilot":
+		return BusinessReviewSourceTrustpilot, nil
+	case "tripadvisor":
+		return BusinessReviewSourceTripadvisor, nil
+	case "other":
+		return BusinessReviewSourceOther, nil
+	}
+	var t BusinessReviewSource
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (b BusinessReviewSource) Ptr() *BusinessReviewSource {
+	return &b
+}
+
+var (
 	businessRiskCheckFieldStatus = big.NewInt(1 << 0)
 	businessRiskCheckFieldScore  = big.NewInt(1 << 1)
 )
@@ -3361,10 +3967,10 @@ var businessRiskCheckNullableFields = map[string]*big.Int{
 	"score": businessRiskCheckFieldScore,
 }
 
-// Results from the business risk assessment check
+// Results from the business risk assessment check. Returned from creation. `score` is `null` until the check finishes (`status` is `waiting_for_prerequisite` or `active`), and for a sole proprietor, where the check doesn't apply (`status` is `not_applicable`). Missing risk evidence isn't treated as a failure, so when neither the business search nor website analysis returned risk evidence, `status` is `success` and `score` is `null`.
 type BusinessRiskCheck struct {
 	Status BusinessVerificationStatusRiskCheck `json:"status" url:"status"`
-	// A score from 0 to 100 indicating the risk assessment for the business. `null` if no risk score is available for this verification. Industry classification may still be available when the risk score is `null`. A completed check can have `status: failed` and a `null` score when the risk assessment could not be completed; this does not represent a score of zero or a high-risk assessment. Read `status` separately to determine the check outcome; `null` does not mean the check is still running.
+	// Business risk score from 0 to 100. Higher scores indicate lower assessed risk. The score is the one behind `status`: the website risk score when the website risk rating alone failed the check or the business search found no business, a combined score when the business search and website risk scores were weighed together, and otherwise the business search risk score. Interpret the score with the check status and field-level results; it is not a percentage probability. Use `status` to determine the check outcome. `null` means unavailable, not zero: the check hasn't finished or doesn't apply, or neither the business search nor website analysis returned risk evidence.
 	Score *int `json:"score,omitempty" url:"score,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -3852,6 +4458,203 @@ func (b *BusinessSecRegistration) String() string {
 	return fmt.Sprintf("%#v", b)
 }
 
+// The platform the profile is on. `linkedin_personal` is a personal LinkedIn profile and `linkedin_company` is a LinkedIn company page. `x` includes profiles on twitter.com.
+type BusinessSocialPlatform string
+
+const (
+	BusinessSocialPlatformLinkedinPersonal BusinessSocialPlatform = "linkedin_personal"
+	BusinessSocialPlatformLinkedinCompany  BusinessSocialPlatform = "linkedin_company"
+	BusinessSocialPlatformInstagram        BusinessSocialPlatform = "instagram"
+	BusinessSocialPlatformFacebook         BusinessSocialPlatform = "facebook"
+	BusinessSocialPlatformYoutube          BusinessSocialPlatform = "youtube"
+	BusinessSocialPlatformTiktok           BusinessSocialPlatform = "tiktok"
+	BusinessSocialPlatformPinterest        BusinessSocialPlatform = "pinterest"
+	BusinessSocialPlatformX                BusinessSocialPlatform = "x"
+)
+
+func NewBusinessSocialPlatformFromString(s string) (BusinessSocialPlatform, error) {
+	switch s {
+	case "linkedin_personal":
+		return BusinessSocialPlatformLinkedinPersonal, nil
+	case "linkedin_company":
+		return BusinessSocialPlatformLinkedinCompany, nil
+	case "instagram":
+		return BusinessSocialPlatformInstagram, nil
+	case "facebook":
+		return BusinessSocialPlatformFacebook, nil
+	case "youtube":
+		return BusinessSocialPlatformYoutube, nil
+	case "tiktok":
+		return BusinessSocialPlatformTiktok, nil
+	case "pinterest":
+		return BusinessSocialPlatformPinterest, nil
+	case "x":
+		return BusinessSocialPlatformX, nil
+	}
+	var t BusinessSocialPlatform
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (b BusinessSocialPlatform) Ptr() *BusinessSocialPlatform {
+	return &b
+}
+
+var (
+	businessSocialProfileFieldPlatform   = big.NewInt(1 << 0)
+	businessSocialProfileFieldURL        = big.NewInt(1 << 1)
+	businessSocialProfileFieldUsername   = big.NewInt(1 << 2)
+	businessSocialProfileFieldConfidence = big.NewInt(1 << 3)
+)
+
+// businessSocialProfileNullableFields maps the wire names of BusinessSocialProfile's nullable fields (required or optional) to their field bits.
+var businessSocialProfileNullableFields = map[string]*big.Int{
+	"url":        businessSocialProfileFieldURL,
+	"username":   businessSocialProfileFieldUsername,
+	"confidence": businessSocialProfileFieldConfidence,
+}
+
+// A social media profile the data provider found for the business.
+type BusinessSocialProfile struct {
+	Platform BusinessSocialPlatform `json:"platform" url:"platform"`
+	// The URL of the profile. `null` when not available.
+	URL *string `json:"url,omitempty" url:"url,omitempty"`
+	// The profile's username on the platform. `null` when not available.
+	Username   *string             `json:"username,omitempty" url:"username,omitempty"`
+	Confidence *BusinessConfidence `json:"confidence,omitempty" url:"confidence,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (b *BusinessSocialProfile) GetPlatform() BusinessSocialPlatform {
+	if b == nil {
+		return ""
+	}
+	return b.Platform
+}
+
+func (b *BusinessSocialProfile) GetURL() *string {
+	if b == nil {
+		return nil
+	}
+	return b.URL
+}
+
+func (b *BusinessSocialProfile) GetUsername() *string {
+	if b == nil {
+		return nil
+	}
+	return b.Username
+}
+
+func (b *BusinessSocialProfile) GetConfidence() *BusinessConfidence {
+	if b == nil {
+		return nil
+	}
+	return b.Confidence
+}
+
+func (b *BusinessSocialProfile) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.ExtraProperties
+}
+
+func (b *BusinessSocialProfile) require(field *big.Int) {
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
+	}
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetPlatform sets the Platform field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessSocialProfile) SetPlatform(platform BusinessSocialPlatform) {
+	b.Platform = platform
+	b.require(businessSocialProfileFieldPlatform)
+}
+
+// SetURL sets the URL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessSocialProfile) SetURL(url *string) {
+	b.URL = url
+	b.require(businessSocialProfileFieldURL)
+}
+
+// SetUsername sets the Username field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessSocialProfile) SetUsername(username *string) {
+	b.Username = username
+	b.require(businessSocialProfileFieldUsername)
+}
+
+// SetConfidence sets the Confidence field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessSocialProfile) SetConfidence(confidence *BusinessConfidence) {
+	b.Confidence = confidence
+	b.require(businessSocialProfileFieldConfidence)
+}
+
+func (b *BusinessSocialProfile) UnmarshalJSON(data []byte) error {
+	type embed BusinessSocialProfile
+	var unmarshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*b = BusinessSocialProfile(unmarshaler.embed)
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.ExtraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, businessSocialProfileNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		b.require(presentFields)
+	}
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BusinessSocialProfile) MarshalJSON() ([]byte, error) {
+	type embed BusinessSocialProfile
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, b.ExtraProperties)
+}
+
+func (b *BusinessSocialProfile) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
+}
+
 var (
 	businessStandardIndustrialClassificationCodeFieldCode        = big.NewInt(1 << 0)
 	businessStandardIndustrialClassificationCodeFieldDescription = big.NewInt(1 << 1)
@@ -4208,7 +5011,7 @@ var businessTinMatchNullableFields = map[string]*big.Int{
 	"tin_type": businessTinMatchFieldTinType,
 }
 
-// How the submitted TIN matched IRS records.
+// How the submitted business name and Taxpayer Identification Number (TIN) matched IRS records.
 type BusinessTinMatch struct {
 	Summary MatchSummaryCode `json:"summary" url:"summary"`
 	TinType *BusinessTinType `json:"tin_type,omitempty" url:"tin_type,omitempty"`
@@ -4349,11 +5152,10 @@ var (
 	businessVerificationCheckFieldScore           = big.NewInt(1 << 1)
 	businessVerificationCheckFieldName            = big.NewInt(1 << 2)
 	businessVerificationCheckFieldAddress         = big.NewInt(1 << 3)
-	businessVerificationCheckFieldWebsite         = big.NewInt(1 << 4)
-	businessVerificationCheckFieldTin             = big.NewInt(1 << 5)
-	businessVerificationCheckFieldOfficers        = big.NewInt(1 << 6)
-	businessVerificationCheckFieldRegisteredAgent = big.NewInt(1 << 7)
-	businessVerificationCheckFieldBusinessDetails = big.NewInt(1 << 8)
+	businessVerificationCheckFieldTin             = big.NewInt(1 << 4)
+	businessVerificationCheckFieldOfficers        = big.NewInt(1 << 5)
+	businessVerificationCheckFieldRegisteredAgent = big.NewInt(1 << 6)
+	businessVerificationCheckFieldBusinessDetails = big.NewInt(1 << 7)
 )
 
 // businessVerificationCheckNullableFields maps the wire names of BusinessVerificationCheck's nullable fields (required or optional) to their field bits.
@@ -4361,14 +5163,13 @@ var businessVerificationCheckNullableFields = map[string]*big.Int{
 	"score": businessVerificationCheckFieldScore,
 }
 
-// Results from the business identity verification check, which matches the submitted business information against data provider records. `officers` is one result for all submitted officers, as reported by the data provider. `registered_agent` compares the submitted officer names against the business's registered agent. Both are `no_input` when no officers were submitted.
+// Results of matching submitted business information against provider records. `officers` returns a single match summary for all submitted officer names; `registered_agent` matches those names against the business's registered-agent records. Both are `no_input` when officer names were omitted. These name matches do not establish individual identity or beneficial ownership. Returned from creation. Until the check finishes (`status` is `waiting_for_prerequisite` or `active`), and for a sole proprietor, where the check doesn't apply (`status` is `not_applicable`), it has a `null` score, `no_data` match summaries, and `business_details` with `null` values and empty lists. When website analysis or industry classification ran without a business search match, this check has `status: failed` with the same empty results, alongside the website analysis and industry classification results.
 type BusinessVerificationCheck struct {
 	Status BusinessVerificationStatusBusinessVerificationCheck `json:"status" url:"status"`
-	// A score from 0 to 100 indicating confidence in the business identity assessment. `null` when no score is available, including when industry classification succeeds without a business search result.
+	// Business identity confidence from 0 to 100. Higher scores indicate stronger evidence that the business information could be found and verified against external records. Interpret the score with the check status and field-level results; it is not a percentage probability or confirmation that every field matched. `null` means unavailable, not zero, including until the check finishes, when it doesn't apply, and when industry classification succeeds without a business search result.
 	Score           *int                       `json:"score,omitempty" url:"score,omitempty"`
 	Name            *BusinessFieldMatchSummary `json:"name" url:"name"`
 	Address         *BusinessAddressMatch      `json:"address" url:"address"`
-	Website         *BusinessFieldMatchSummary `json:"website" url:"website"`
 	Tin             *BusinessTinMatch          `json:"tin" url:"tin"`
 	Officers        *BusinessFieldMatchSummary `json:"officers" url:"officers"`
 	RegisteredAgent *BusinessFieldMatchSummary `json:"registered_agent" url:"registered_agent"`
@@ -4408,13 +5209,6 @@ func (b *BusinessVerificationCheck) GetAddress() *BusinessAddressMatch {
 		return nil
 	}
 	return b.Address
-}
-
-func (b *BusinessVerificationCheck) GetWebsite() *BusinessFieldMatchSummary {
-	if b == nil {
-		return nil
-	}
-	return b.Website
 }
 
 func (b *BusinessVerificationCheck) GetTin() *BusinessTinMatch {
@@ -4487,13 +5281,6 @@ func (b *BusinessVerificationCheck) SetName(name *BusinessFieldMatchSummary) {
 func (b *BusinessVerificationCheck) SetAddress(address *BusinessAddressMatch) {
 	b.Address = address
 	b.require(businessVerificationCheckFieldAddress)
-}
-
-// SetWebsite sets the Website field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessVerificationCheck) SetWebsite(website *BusinessFieldMatchSummary) {
-	b.Website = website
-	b.require(businessVerificationCheckFieldWebsite)
 }
 
 // SetTin sets the Tin field and marks it as non-optional;
@@ -4595,7 +5382,7 @@ var businessVerificationCreateRequestBusinessNullableFields = map[string]*big.In
 	"officers":         businessVerificationCreateRequestBusinessFieldOfficers,
 }
 
-// Business information provided in the verification request
+// Business information provided in the verification request. Provide the business name and a complete US address, including a valid state or region and five-digit ZIP code. Also provide any of `tin`, `email_address`, `phone_number`, and `website` that the template marks as required. If a required field is missing, the request returns HTTP 400.
 type BusinessVerificationCreateRequestBusiness struct {
 	Name            BusinessName                     `json:"name" url:"name"`
 	AlternativeName BusinessNameNullable             `json:"alternative_name,omitempty" url:"alternative_name,omitempty"`
@@ -4603,9 +5390,9 @@ type BusinessVerificationCreateRequestBusiness struct {
 	Website         *URL                             `json:"website,omitempty" url:"website,omitempty"`
 	PhoneNumber     *BusinessVerificationPhoneNumber `json:"phone_number,omitempty" url:"phone_number,omitempty"`
 	EmailAddress    *EmailAddress                    `json:"email_address,omitempty" url:"email_address,omitempty"`
-	// The business's Taxpayer Identification Number (TIN), such as an Employer Identification Number (EIN), as 9 digits. An EIN may include a dash after the first two digits, such as `12-3456789`.
+	// The business's Taxpayer Identification Number (TIN), used with the business name to check IRS records. Provide 9 digits. An Employer Identification Number (EIN) may include a dash after the first two digits, such as `12-3456789`.
 	Tin *string `json:"tin,omitempty" url:"tin,omitempty"`
-	// Officers of the business, used to check that the people listed match public records. At most 10.
+	// Officers of the business, used to match the submitted names against officer and registered-agent records for the business. Submit at most 10 officers. A single summary is returned for all submitted officer names; individual-officer match results are not returned.
 	Officers []*BusinessOfficer `json:"officers,omitempty" url:"officers,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -4798,164 +5585,51 @@ func (b *BusinessVerificationCreateRequestBusiness) String() string {
 }
 
 var (
-	businessVerificationCreateRequestOptionsFieldIncludeWebsiteAnalysis        = big.NewInt(1 << 0)
-	businessVerificationCreateRequestOptionsFieldIncludeIndustryClassification = big.NewInt(1 << 1)
-)
-
-// businessVerificationCreateRequestOptionsNullableFields maps the wire names of BusinessVerificationCreateRequestOptions's nullable fields (required or optional) to their field bits.
-var businessVerificationCreateRequestOptionsNullableFields = map[string]*big.Int{
-	"include_website_analysis":        businessVerificationCreateRequestOptionsFieldIncludeWebsiteAnalysis,
-	"include_industry_classification": businessVerificationCreateRequestOptionsFieldIncludeIndustryClassification,
-}
-
-// Optional checks to run for this verification. Omit or set to null to run Business Search only.
-type BusinessVerificationCreateRequestOptions struct {
-	// Whether to run website analysis. Defaults to `false` when omitted or `null`. When `true`, `business.website` is required.
-	IncludeWebsiteAnalysis *bool `json:"include_website_analysis,omitempty" url:"include_website_analysis,omitempty"`
-	// Whether to run industry classification. Defaults to `false` when omitted or `null`.
-	IncludeIndustryClassification *bool `json:"include_industry_classification,omitempty" url:"include_industry_classification,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (b *BusinessVerificationCreateRequestOptions) GetIncludeWebsiteAnalysis() *bool {
-	if b == nil {
-		return nil
-	}
-	return b.IncludeWebsiteAnalysis
-}
-
-func (b *BusinessVerificationCreateRequestOptions) GetIncludeIndustryClassification() *bool {
-	if b == nil {
-		return nil
-	}
-	return b.IncludeIndustryClassification
-}
-
-func (b *BusinessVerificationCreateRequestOptions) GetExtraProperties() map[string]interface{} {
-	if b == nil {
-		return nil
-	}
-	return b.extraProperties
-}
-
-func (b *BusinessVerificationCreateRequestOptions) require(field *big.Int) {
-	next := new(big.Int)
-	if b.explicitFields != nil {
-		next.Set(b.explicitFields)
-	}
-	next.Or(next, field)
-	b.explicitFields = next
-}
-
-// SetIncludeWebsiteAnalysis sets the IncludeWebsiteAnalysis field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessVerificationCreateRequestOptions) SetIncludeWebsiteAnalysis(includeWebsiteAnalysis *bool) {
-	b.IncludeWebsiteAnalysis = includeWebsiteAnalysis
-	b.require(businessVerificationCreateRequestOptionsFieldIncludeWebsiteAnalysis)
-}
-
-// SetIncludeIndustryClassification sets the IncludeIndustryClassification field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessVerificationCreateRequestOptions) SetIncludeIndustryClassification(includeIndustryClassification *bool) {
-	b.IncludeIndustryClassification = includeIndustryClassification
-	b.require(businessVerificationCreateRequestOptionsFieldIncludeIndustryClassification)
-}
-
-func (b *BusinessVerificationCreateRequestOptions) UnmarshalJSON(data []byte) error {
-	type unmarshaler BusinessVerificationCreateRequestOptions
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*b = BusinessVerificationCreateRequestOptions(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *b)
-	if err != nil {
-		return err
-	}
-	b.extraProperties = extraProperties
-	presentFields, err := internal.ExplicitFieldsFromJSON(data, businessVerificationCreateRequestOptionsNullableFields)
-	if err != nil {
-		return err
-	}
-	if presentFields != nil {
-		b.require(presentFields)
-	}
-	b.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (b *BusinessVerificationCreateRequestOptions) MarshalJSON() ([]byte, error) {
-	type embed BusinessVerificationCreateRequestOptions
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*b),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (b *BusinessVerificationCreateRequestOptions) String() string {
-	if b == nil {
-		return "<nil>"
-	}
-	if len(b.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(b); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", b)
-}
-
-var (
 	businessVerificationCreateResponseFieldID                   = big.NewInt(1 << 0)
-	businessVerificationCreateResponseFieldClientUserID         = big.NewInt(1 << 1)
-	businessVerificationCreateResponseFieldCreatedAt            = big.NewInt(1 << 2)
-	businessVerificationCreateResponseFieldCompletedAt          = big.NewInt(1 << 3)
-	businessVerificationCreateResponseFieldRedactedAt           = big.NewInt(1 << 4)
-	businessVerificationCreateResponseFieldStatus               = big.NewInt(1 << 5)
-	businessVerificationCreateResponseFieldRequestedChecks      = big.NewInt(1 << 6)
-	businessVerificationCreateResponseFieldSearchTerms          = big.NewInt(1 << 7)
-	businessVerificationCreateResponseFieldBusinessVerification = big.NewInt(1 << 8)
-	businessVerificationCreateResponseFieldRiskCheck            = big.NewInt(1 << 9)
-	businessVerificationCreateResponseFieldDigitalPresenceCheck = big.NewInt(1 << 10)
-	businessVerificationCreateResponseFieldRequestID            = big.NewInt(1 << 11)
-	businessVerificationCreateResponseFieldShareableURL         = big.NewInt(1 << 12)
+	businessVerificationCreateResponseFieldTemplate             = big.NewInt(1 << 1)
+	businessVerificationCreateResponseFieldClientUserID         = big.NewInt(1 << 2)
+	businessVerificationCreateResponseFieldCreatedAt            = big.NewInt(1 << 3)
+	businessVerificationCreateResponseFieldCompletedAt          = big.NewInt(1 << 4)
+	businessVerificationCreateResponseFieldRedactedAt           = big.NewInt(1 << 5)
+	businessVerificationCreateResponseFieldStatus               = big.NewInt(1 << 6)
+	businessVerificationCreateResponseFieldRequestedChecks      = big.NewInt(1 << 7)
+	businessVerificationCreateResponseFieldSearchTerms          = big.NewInt(1 << 8)
+	businessVerificationCreateResponseFieldBusinessVerification = big.NewInt(1 << 9)
+	businessVerificationCreateResponseFieldRiskCheck            = big.NewInt(1 << 10)
+	businessVerificationCreateResponseFieldWatchlistScreening   = big.NewInt(1 << 11)
+	businessVerificationCreateResponseFieldRequestID            = big.NewInt(1 << 12)
+	businessVerificationCreateResponseFieldShareableURL         = big.NewInt(1 << 13)
+	businessVerificationCreateResponseFieldWarnings             = big.NewInt(1 << 14)
 )
 
 // businessVerificationCreateResponseNullableFields maps the wire names of BusinessVerificationCreateResponse's nullable fields (required or optional) to their field bits.
 var businessVerificationCreateResponseNullableFields = map[string]*big.Int{
-	"completed_at":           businessVerificationCreateResponseFieldCompletedAt,
-	"redacted_at":            businessVerificationCreateResponseFieldRedactedAt,
-	"business_verification":  businessVerificationCreateResponseFieldBusinessVerification,
-	"risk_check":             businessVerificationCreateResponseFieldRiskCheck,
-	"digital_presence_check": businessVerificationCreateResponseFieldDigitalPresenceCheck,
-	"shareable_url":          businessVerificationCreateResponseFieldShareableURL,
+	"completed_at":          businessVerificationCreateResponseFieldCompletedAt,
+	"redacted_at":           businessVerificationCreateResponseFieldRedactedAt,
+	"business_verification": businessVerificationCreateResponseFieldBusinessVerification,
+	"risk_check":            businessVerificationCreateResponseFieldRiskCheck,
+	"watchlist_screening":   businessVerificationCreateResponseFieldWatchlistScreening,
+	"shareable_url":         businessVerificationCreateResponseFieldShareableURL,
 }
 
 // A business verification represents a check of a business's identity and risk profile, including information collected about the business and results from third-party data providers.
 type BusinessVerificationCreateResponse struct {
-	ID                   BusinessVerificationID               `json:"id" url:"id"`
-	ClientUserID         ClientUserID                         `json:"client_user_id" url:"client_user_id"`
-	CreatedAt            Timestamp                            `json:"created_at" url:"created_at"`
-	CompletedAt          TimestampNullable                    `json:"completed_at,omitempty" url:"completed_at,omitempty"`
-	RedactedAt           TimestampNullable                    `json:"redacted_at,omitempty" url:"redacted_at,omitempty"`
-	Status               BusinessVerificationStatusOverall    `json:"status" url:"status"`
-	RequestedChecks      *BusinessVerificationRequestedChecks `json:"requested_checks" url:"requested_checks"`
-	SearchTerms          *BusinessSearchTerms                 `json:"search_terms" url:"search_terms"`
-	BusinessVerification *BusinessVerificationCheck           `json:"business_verification,omitempty" url:"business_verification,omitempty"`
-	RiskCheck            *BusinessRiskCheck                   `json:"risk_check,omitempty" url:"risk_check,omitempty"`
-	DigitalPresenceCheck *BusinessDigitalPresenceCheck        `json:"digital_presence_check,omitempty" url:"digital_presence_check,omitempty"`
-	RequestID            RequestID                            `json:"request_id" url:"request_id"`
-	ShareableURL         BusinessVerificationShareableURL     `json:"shareable_url,omitempty" url:"shareable_url,omitempty"`
+	ID                   BusinessVerificationID                 `json:"id" url:"id"`
+	Template             *BusinessVerificationTemplateReference `json:"template" url:"template"`
+	ClientUserID         ClientUserID                           `json:"client_user_id" url:"client_user_id"`
+	CreatedAt            Timestamp                              `json:"created_at" url:"created_at"`
+	CompletedAt          TimestampNullable                      `json:"completed_at,omitempty" url:"completed_at,omitempty"`
+	RedactedAt           TimestampNullable                      `json:"redacted_at,omitempty" url:"redacted_at,omitempty"`
+	Status               BusinessVerificationStatusOverall      `json:"status" url:"status"`
+	RequestedChecks      *BusinessVerificationRequestedChecks   `json:"requested_checks" url:"requested_checks"`
+	SearchTerms          *BusinessSearchTerms                   `json:"search_terms" url:"search_terms"`
+	BusinessVerification *BusinessVerificationCheck             `json:"business_verification,omitempty" url:"business_verification,omitempty"`
+	RiskCheck            *BusinessRiskCheck                     `json:"risk_check,omitempty" url:"risk_check,omitempty"`
+	WatchlistScreening   *BusinessWatchlistScreeningCheck       `json:"watchlist_screening,omitempty" url:"watchlist_screening,omitempty"`
+	RequestID            RequestID                              `json:"request_id" url:"request_id"`
+	ShareableURL         BusinessVerificationShareableURL       `json:"shareable_url,omitempty" url:"shareable_url,omitempty"`
+	// Warnings about unavailable or incomplete verification data. An empty array means there are no warnings for this business verification.
+	Warnings []*BusinessVerificationWarning `json:"warnings" url:"warnings"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -4970,6 +5644,13 @@ func (b *BusinessVerificationCreateResponse) GetID() BusinessVerificationID {
 		return ""
 	}
 	return b.ID
+}
+
+func (b *BusinessVerificationCreateResponse) GetTemplate() *BusinessVerificationTemplateReference {
+	if b == nil {
+		return nil
+	}
+	return b.Template
 }
 
 func (b *BusinessVerificationCreateResponse) GetClientUserID() ClientUserID {
@@ -5035,11 +5716,11 @@ func (b *BusinessVerificationCreateResponse) GetRiskCheck() *BusinessRiskCheck {
 	return b.RiskCheck
 }
 
-func (b *BusinessVerificationCreateResponse) GetDigitalPresenceCheck() *BusinessDigitalPresenceCheck {
+func (b *BusinessVerificationCreateResponse) GetWatchlistScreening() *BusinessWatchlistScreeningCheck {
 	if b == nil {
 		return nil
 	}
-	return b.DigitalPresenceCheck
+	return b.WatchlistScreening
 }
 
 func (b *BusinessVerificationCreateResponse) GetRequestID() RequestID {
@@ -5054,6 +5735,13 @@ func (b *BusinessVerificationCreateResponse) GetShareableURL() BusinessVerificat
 		return nil
 	}
 	return b.ShareableURL
+}
+
+func (b *BusinessVerificationCreateResponse) GetWarnings() []*BusinessVerificationWarning {
+	if b == nil {
+		return nil
+	}
+	return b.Warnings
 }
 
 func (b *BusinessVerificationCreateResponse) GetExtraProperties() map[string]interface{} {
@@ -5077,6 +5765,13 @@ func (b *BusinessVerificationCreateResponse) require(field *big.Int) {
 func (b *BusinessVerificationCreateResponse) SetID(id BusinessVerificationID) {
 	b.ID = id
 	b.require(businessVerificationCreateResponseFieldID)
+}
+
+// SetTemplate sets the Template field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessVerificationCreateResponse) SetTemplate(template *BusinessVerificationTemplateReference) {
+	b.Template = template
+	b.require(businessVerificationCreateResponseFieldTemplate)
 }
 
 // SetClientUserID sets the ClientUserID field and marks it as non-optional;
@@ -5142,11 +5837,11 @@ func (b *BusinessVerificationCreateResponse) SetRiskCheck(riskCheck *BusinessRis
 	b.require(businessVerificationCreateResponseFieldRiskCheck)
 }
 
-// SetDigitalPresenceCheck sets the DigitalPresenceCheck field and marks it as non-optional;
+// SetWatchlistScreening sets the WatchlistScreening field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessVerificationCreateResponse) SetDigitalPresenceCheck(digitalPresenceCheck *BusinessDigitalPresenceCheck) {
-	b.DigitalPresenceCheck = digitalPresenceCheck
-	b.require(businessVerificationCreateResponseFieldDigitalPresenceCheck)
+func (b *BusinessVerificationCreateResponse) SetWatchlistScreening(watchlistScreening *BusinessWatchlistScreeningCheck) {
+	b.WatchlistScreening = watchlistScreening
+	b.require(businessVerificationCreateResponseFieldWatchlistScreening)
 }
 
 // SetRequestID sets the RequestID field and marks it as non-optional;
@@ -5161,6 +5856,13 @@ func (b *BusinessVerificationCreateResponse) SetRequestID(requestID RequestID) {
 func (b *BusinessVerificationCreateResponse) SetShareableURL(shareableURL BusinessVerificationShareableURL) {
 	b.ShareableURL = shareableURL
 	b.require(businessVerificationCreateResponseFieldShareableURL)
+}
+
+// SetWarnings sets the Warnings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessVerificationCreateResponse) SetWarnings(warnings []*BusinessVerificationWarning) {
+	b.Warnings = warnings
+	b.require(businessVerificationCreateResponseFieldWarnings)
 }
 
 func (b *BusinessVerificationCreateResponse) UnmarshalJSON(data []byte) error {
@@ -5230,45 +5932,50 @@ func (b *BusinessVerificationCreateResponse) String() string {
 
 var (
 	businessVerificationGetResponseFieldID                   = big.NewInt(1 << 0)
-	businessVerificationGetResponseFieldClientUserID         = big.NewInt(1 << 1)
-	businessVerificationGetResponseFieldCreatedAt            = big.NewInt(1 << 2)
-	businessVerificationGetResponseFieldCompletedAt          = big.NewInt(1 << 3)
-	businessVerificationGetResponseFieldRedactedAt           = big.NewInt(1 << 4)
-	businessVerificationGetResponseFieldStatus               = big.NewInt(1 << 5)
-	businessVerificationGetResponseFieldRequestedChecks      = big.NewInt(1 << 6)
-	businessVerificationGetResponseFieldSearchTerms          = big.NewInt(1 << 7)
-	businessVerificationGetResponseFieldBusinessVerification = big.NewInt(1 << 8)
-	businessVerificationGetResponseFieldRiskCheck            = big.NewInt(1 << 9)
-	businessVerificationGetResponseFieldDigitalPresenceCheck = big.NewInt(1 << 10)
-	businessVerificationGetResponseFieldRequestID            = big.NewInt(1 << 11)
-	businessVerificationGetResponseFieldShareableURL         = big.NewInt(1 << 12)
+	businessVerificationGetResponseFieldTemplate             = big.NewInt(1 << 1)
+	businessVerificationGetResponseFieldClientUserID         = big.NewInt(1 << 2)
+	businessVerificationGetResponseFieldCreatedAt            = big.NewInt(1 << 3)
+	businessVerificationGetResponseFieldCompletedAt          = big.NewInt(1 << 4)
+	businessVerificationGetResponseFieldRedactedAt           = big.NewInt(1 << 5)
+	businessVerificationGetResponseFieldStatus               = big.NewInt(1 << 6)
+	businessVerificationGetResponseFieldRequestedChecks      = big.NewInt(1 << 7)
+	businessVerificationGetResponseFieldSearchTerms          = big.NewInt(1 << 8)
+	businessVerificationGetResponseFieldBusinessVerification = big.NewInt(1 << 9)
+	businessVerificationGetResponseFieldRiskCheck            = big.NewInt(1 << 10)
+	businessVerificationGetResponseFieldWatchlistScreening   = big.NewInt(1 << 11)
+	businessVerificationGetResponseFieldRequestID            = big.NewInt(1 << 12)
+	businessVerificationGetResponseFieldShareableURL         = big.NewInt(1 << 13)
+	businessVerificationGetResponseFieldWarnings             = big.NewInt(1 << 14)
 )
 
 // businessVerificationGetResponseNullableFields maps the wire names of BusinessVerificationGetResponse's nullable fields (required or optional) to their field bits.
 var businessVerificationGetResponseNullableFields = map[string]*big.Int{
-	"completed_at":           businessVerificationGetResponseFieldCompletedAt,
-	"redacted_at":            businessVerificationGetResponseFieldRedactedAt,
-	"business_verification":  businessVerificationGetResponseFieldBusinessVerification,
-	"risk_check":             businessVerificationGetResponseFieldRiskCheck,
-	"digital_presence_check": businessVerificationGetResponseFieldDigitalPresenceCheck,
-	"shareable_url":          businessVerificationGetResponseFieldShareableURL,
+	"completed_at":          businessVerificationGetResponseFieldCompletedAt,
+	"redacted_at":           businessVerificationGetResponseFieldRedactedAt,
+	"business_verification": businessVerificationGetResponseFieldBusinessVerification,
+	"risk_check":            businessVerificationGetResponseFieldRiskCheck,
+	"watchlist_screening":   businessVerificationGetResponseFieldWatchlistScreening,
+	"shareable_url":         businessVerificationGetResponseFieldShareableURL,
 }
 
 // A business verification represents a check of a business's identity and risk profile, including information collected about the business and results from third-party data providers.
 type BusinessVerificationGetResponse struct {
-	ID                   BusinessVerificationID               `json:"id" url:"id"`
-	ClientUserID         ClientUserID                         `json:"client_user_id" url:"client_user_id"`
-	CreatedAt            Timestamp                            `json:"created_at" url:"created_at"`
-	CompletedAt          TimestampNullable                    `json:"completed_at,omitempty" url:"completed_at,omitempty"`
-	RedactedAt           TimestampNullable                    `json:"redacted_at,omitempty" url:"redacted_at,omitempty"`
-	Status               BusinessVerificationStatusOverall    `json:"status" url:"status"`
-	RequestedChecks      *BusinessVerificationRequestedChecks `json:"requested_checks" url:"requested_checks"`
-	SearchTerms          *BusinessSearchTerms                 `json:"search_terms" url:"search_terms"`
-	BusinessVerification *BusinessVerificationCheck           `json:"business_verification,omitempty" url:"business_verification,omitempty"`
-	RiskCheck            *BusinessRiskCheck                   `json:"risk_check,omitempty" url:"risk_check,omitempty"`
-	DigitalPresenceCheck *BusinessDigitalPresenceCheck        `json:"digital_presence_check,omitempty" url:"digital_presence_check,omitempty"`
-	RequestID            RequestID                            `json:"request_id" url:"request_id"`
-	ShareableURL         BusinessVerificationShareableURL     `json:"shareable_url,omitempty" url:"shareable_url,omitempty"`
+	ID                   BusinessVerificationID                 `json:"id" url:"id"`
+	Template             *BusinessVerificationTemplateReference `json:"template" url:"template"`
+	ClientUserID         ClientUserID                           `json:"client_user_id" url:"client_user_id"`
+	CreatedAt            Timestamp                              `json:"created_at" url:"created_at"`
+	CompletedAt          TimestampNullable                      `json:"completed_at,omitempty" url:"completed_at,omitempty"`
+	RedactedAt           TimestampNullable                      `json:"redacted_at,omitempty" url:"redacted_at,omitempty"`
+	Status               BusinessVerificationStatusOverall      `json:"status" url:"status"`
+	RequestedChecks      *BusinessVerificationRequestedChecks   `json:"requested_checks" url:"requested_checks"`
+	SearchTerms          *BusinessSearchTerms                   `json:"search_terms" url:"search_terms"`
+	BusinessVerification *BusinessVerificationCheck             `json:"business_verification,omitempty" url:"business_verification,omitempty"`
+	RiskCheck            *BusinessRiskCheck                     `json:"risk_check,omitempty" url:"risk_check,omitempty"`
+	WatchlistScreening   *BusinessWatchlistScreeningCheck       `json:"watchlist_screening,omitempty" url:"watchlist_screening,omitempty"`
+	RequestID            RequestID                              `json:"request_id" url:"request_id"`
+	ShareableURL         BusinessVerificationShareableURL       `json:"shareable_url,omitempty" url:"shareable_url,omitempty"`
+	// Warnings about unavailable or incomplete verification data. An empty array means there are no warnings for this business verification.
+	Warnings []*BusinessVerificationWarning `json:"warnings" url:"warnings"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -5283,6 +5990,13 @@ func (b *BusinessVerificationGetResponse) GetID() BusinessVerificationID {
 		return ""
 	}
 	return b.ID
+}
+
+func (b *BusinessVerificationGetResponse) GetTemplate() *BusinessVerificationTemplateReference {
+	if b == nil {
+		return nil
+	}
+	return b.Template
 }
 
 func (b *BusinessVerificationGetResponse) GetClientUserID() ClientUserID {
@@ -5348,11 +6062,11 @@ func (b *BusinessVerificationGetResponse) GetRiskCheck() *BusinessRiskCheck {
 	return b.RiskCheck
 }
 
-func (b *BusinessVerificationGetResponse) GetDigitalPresenceCheck() *BusinessDigitalPresenceCheck {
+func (b *BusinessVerificationGetResponse) GetWatchlistScreening() *BusinessWatchlistScreeningCheck {
 	if b == nil {
 		return nil
 	}
-	return b.DigitalPresenceCheck
+	return b.WatchlistScreening
 }
 
 func (b *BusinessVerificationGetResponse) GetRequestID() RequestID {
@@ -5367,6 +6081,13 @@ func (b *BusinessVerificationGetResponse) GetShareableURL() BusinessVerification
 		return nil
 	}
 	return b.ShareableURL
+}
+
+func (b *BusinessVerificationGetResponse) GetWarnings() []*BusinessVerificationWarning {
+	if b == nil {
+		return nil
+	}
+	return b.Warnings
 }
 
 func (b *BusinessVerificationGetResponse) GetExtraProperties() map[string]interface{} {
@@ -5390,6 +6111,13 @@ func (b *BusinessVerificationGetResponse) require(field *big.Int) {
 func (b *BusinessVerificationGetResponse) SetID(id BusinessVerificationID) {
 	b.ID = id
 	b.require(businessVerificationGetResponseFieldID)
+}
+
+// SetTemplate sets the Template field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessVerificationGetResponse) SetTemplate(template *BusinessVerificationTemplateReference) {
+	b.Template = template
+	b.require(businessVerificationGetResponseFieldTemplate)
 }
 
 // SetClientUserID sets the ClientUserID field and marks it as non-optional;
@@ -5455,11 +6183,11 @@ func (b *BusinessVerificationGetResponse) SetRiskCheck(riskCheck *BusinessRiskCh
 	b.require(businessVerificationGetResponseFieldRiskCheck)
 }
 
-// SetDigitalPresenceCheck sets the DigitalPresenceCheck field and marks it as non-optional;
+// SetWatchlistScreening sets the WatchlistScreening field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessVerificationGetResponse) SetDigitalPresenceCheck(digitalPresenceCheck *BusinessDigitalPresenceCheck) {
-	b.DigitalPresenceCheck = digitalPresenceCheck
-	b.require(businessVerificationGetResponseFieldDigitalPresenceCheck)
+func (b *BusinessVerificationGetResponse) SetWatchlistScreening(watchlistScreening *BusinessWatchlistScreeningCheck) {
+	b.WatchlistScreening = watchlistScreening
+	b.require(businessVerificationGetResponseFieldWatchlistScreening)
 }
 
 // SetRequestID sets the RequestID field and marks it as non-optional;
@@ -5474,6 +6202,13 @@ func (b *BusinessVerificationGetResponse) SetRequestID(requestID RequestID) {
 func (b *BusinessVerificationGetResponse) SetShareableURL(shareableURL BusinessVerificationShareableURL) {
 	b.ShareableURL = shareableURL
 	b.require(businessVerificationGetResponseFieldShareableURL)
+}
+
+// SetWarnings sets the Warnings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessVerificationGetResponse) SetWarnings(warnings []*BusinessVerificationWarning) {
+	b.Warnings = warnings
+	b.require(businessVerificationGetResponseFieldWarnings)
 }
 
 func (b *BusinessVerificationGetResponse) UnmarshalJSON(data []byte) error {
@@ -5541,7 +6276,7 @@ func (b *BusinessVerificationGetResponse) String() string {
 	return fmt.Sprintf("%#v", b)
 }
 
-// ID of the associated business verification.
+// ID of the associated business verification. Returned as `id` by `/business_verification/create`; pass this value as `business_verification_id` to `/business_verification/get` to retrieve its current status and results.
 type BusinessVerificationID = string
 
 // A phone number in E.164 format.
@@ -5555,7 +6290,7 @@ var (
 	businessVerificationRequestedChecksFieldIncludeIndustryClassification = big.NewInt(1 << 1)
 )
 
-// The optional checks requested for this business verification.
+// The optional checks selected by the template applied to this business verification. Use these values with the verification and check statuses to interpret result availability.
 type BusinessVerificationRequestedChecks struct {
 	// Whether website analysis was requested.
 	IncludeWebsiteAnalysis bool `json:"include_website_analysis" url:"include_website_analysis"`
@@ -5663,23 +6398,49 @@ func (b *BusinessVerificationRequestedChecks) String() string {
 // A shareable URL that can be sent directly to the user to complete verification
 type BusinessVerificationShareableURL = *string
 
-// Status of the business identity verification check
+// Status of the business identity verification check. The overall verification can fail even when this check reports `success`.
+//
+// `waiting_for_prerequisite`: The check is waiting for an earlier step of the verification to finish.
+//
+// `active`: The check is running and has neither failed nor passed.
+//
+// `success`: The check has completed and passed.
+//
+// `failed`: The check has completed and failed.
+//
+// `not_applicable`: The check doesn't apply to this verification, such as for a sole proprietor.
+//
+// `manually_approved`: The check's result was overridden to pass by a reviewer.
+//
+// `manually_rejected`: The check's result was overridden to fail by a reviewer.
 type BusinessVerificationStatusBusinessVerificationCheck string
 
 const (
-	BusinessVerificationStatusBusinessVerificationCheckActive  BusinessVerificationStatusBusinessVerificationCheck = "active"
-	BusinessVerificationStatusBusinessVerificationCheckSuccess BusinessVerificationStatusBusinessVerificationCheck = "success"
-	BusinessVerificationStatusBusinessVerificationCheckFailed  BusinessVerificationStatusBusinessVerificationCheck = "failed"
+	BusinessVerificationStatusBusinessVerificationCheckWaitingForPrerequisite BusinessVerificationStatusBusinessVerificationCheck = "waiting_for_prerequisite"
+	BusinessVerificationStatusBusinessVerificationCheckActive                 BusinessVerificationStatusBusinessVerificationCheck = "active"
+	BusinessVerificationStatusBusinessVerificationCheckSuccess                BusinessVerificationStatusBusinessVerificationCheck = "success"
+	BusinessVerificationStatusBusinessVerificationCheckFailed                 BusinessVerificationStatusBusinessVerificationCheck = "failed"
+	BusinessVerificationStatusBusinessVerificationCheckNotApplicable          BusinessVerificationStatusBusinessVerificationCheck = "not_applicable"
+	BusinessVerificationStatusBusinessVerificationCheckManuallyApproved       BusinessVerificationStatusBusinessVerificationCheck = "manually_approved"
+	BusinessVerificationStatusBusinessVerificationCheckManuallyRejected       BusinessVerificationStatusBusinessVerificationCheck = "manually_rejected"
 )
 
 func NewBusinessVerificationStatusBusinessVerificationCheckFromString(s string) (BusinessVerificationStatusBusinessVerificationCheck, error) {
 	switch s {
+	case "waiting_for_prerequisite":
+		return BusinessVerificationStatusBusinessVerificationCheckWaitingForPrerequisite, nil
 	case "active":
 		return BusinessVerificationStatusBusinessVerificationCheckActive, nil
 	case "success":
 		return BusinessVerificationStatusBusinessVerificationCheckSuccess, nil
 	case "failed":
 		return BusinessVerificationStatusBusinessVerificationCheckFailed, nil
+	case "not_applicable":
+		return BusinessVerificationStatusBusinessVerificationCheckNotApplicable, nil
+	case "manually_approved":
+		return BusinessVerificationStatusBusinessVerificationCheckManuallyApproved, nil
+	case "manually_rejected":
+		return BusinessVerificationStatusBusinessVerificationCheckManuallyRejected, nil
 	}
 	var t BusinessVerificationStatusBusinessVerificationCheck
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -5689,13 +6450,22 @@ func (b BusinessVerificationStatusBusinessVerificationCheck) Ptr() *BusinessVeri
 	return &b
 }
 
-// Status of the overall business verification
+// Status of the overall business verification. Read this status for the overall outcome and individual check results for supporting details.
+//
+// `active`: The verification is in progress and one or more checks have not finished.
+//
+// `success`: The verification has completed and passed.
+//
+// `failed`: The verification has completed and failed.
+//
+// `pending_review`: The template's watchlist screening found potential hits that your team must review in the Plaid Dashboard before the verification can complete. `completed_at` is `null` while the verification is in this state. After the review, the status moves to `success` or `failed`, or returns to `active` if other checks are still running.
 type BusinessVerificationStatusOverall string
 
 const (
-	BusinessVerificationStatusOverallActive  BusinessVerificationStatusOverall = "active"
-	BusinessVerificationStatusOverallSuccess BusinessVerificationStatusOverall = "success"
-	BusinessVerificationStatusOverallFailed  BusinessVerificationStatusOverall = "failed"
+	BusinessVerificationStatusOverallActive        BusinessVerificationStatusOverall = "active"
+	BusinessVerificationStatusOverallSuccess       BusinessVerificationStatusOverall = "success"
+	BusinessVerificationStatusOverallFailed        BusinessVerificationStatusOverall = "failed"
+	BusinessVerificationStatusOverallPendingReview BusinessVerificationStatusOverall = "pending_review"
 )
 
 func NewBusinessVerificationStatusOverallFromString(s string) (BusinessVerificationStatusOverall, error) {
@@ -5706,6 +6476,8 @@ func NewBusinessVerificationStatusOverallFromString(s string) (BusinessVerificat
 		return BusinessVerificationStatusOverallSuccess, nil
 	case "failed":
 		return BusinessVerificationStatusOverallFailed, nil
+	case "pending_review":
+		return BusinessVerificationStatusOverallPendingReview, nil
 	}
 	var t BusinessVerificationStatusOverall
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -5715,23 +6487,49 @@ func (b BusinessVerificationStatusOverall) Ptr() *BusinessVerificationStatusOver
 	return &b
 }
 
-// Status of the business risk assessment check
+// Status of the business risk assessment check. The overall verification can fail even when this check reports `success`.
+//
+// `waiting_for_prerequisite`: The check is waiting for an earlier step of the verification to finish.
+//
+// `active`: The check is running and has neither failed nor passed.
+//
+// `success`: The check has completed and passed.
+//
+// `failed`: The check has completed and failed.
+//
+// `not_applicable`: The check doesn't apply to this verification, such as for a sole proprietor.
+//
+// `manually_approved`: The check's result was overridden to pass by a reviewer.
+//
+// `manually_rejected`: The check's result was overridden to fail by a reviewer.
 type BusinessVerificationStatusRiskCheck string
 
 const (
-	BusinessVerificationStatusRiskCheckActive  BusinessVerificationStatusRiskCheck = "active"
-	BusinessVerificationStatusRiskCheckSuccess BusinessVerificationStatusRiskCheck = "success"
-	BusinessVerificationStatusRiskCheckFailed  BusinessVerificationStatusRiskCheck = "failed"
+	BusinessVerificationStatusRiskCheckWaitingForPrerequisite BusinessVerificationStatusRiskCheck = "waiting_for_prerequisite"
+	BusinessVerificationStatusRiskCheckActive                 BusinessVerificationStatusRiskCheck = "active"
+	BusinessVerificationStatusRiskCheckSuccess                BusinessVerificationStatusRiskCheck = "success"
+	BusinessVerificationStatusRiskCheckFailed                 BusinessVerificationStatusRiskCheck = "failed"
+	BusinessVerificationStatusRiskCheckNotApplicable          BusinessVerificationStatusRiskCheck = "not_applicable"
+	BusinessVerificationStatusRiskCheckManuallyApproved       BusinessVerificationStatusRiskCheck = "manually_approved"
+	BusinessVerificationStatusRiskCheckManuallyRejected       BusinessVerificationStatusRiskCheck = "manually_rejected"
 )
 
 func NewBusinessVerificationStatusRiskCheckFromString(s string) (BusinessVerificationStatusRiskCheck, error) {
 	switch s {
+	case "waiting_for_prerequisite":
+		return BusinessVerificationStatusRiskCheckWaitingForPrerequisite, nil
 	case "active":
 		return BusinessVerificationStatusRiskCheckActive, nil
 	case "success":
 		return BusinessVerificationStatusRiskCheckSuccess, nil
 	case "failed":
 		return BusinessVerificationStatusRiskCheckFailed, nil
+	case "not_applicable":
+		return BusinessVerificationStatusRiskCheckNotApplicable, nil
+	case "manually_approved":
+		return BusinessVerificationStatusRiskCheckManuallyApproved, nil
+	case "manually_rejected":
+		return BusinessVerificationStatusRiskCheckManuallyRejected, nil
 	}
 	var t BusinessVerificationStatusRiskCheck
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -5741,32 +6539,409 @@ func (b BusinessVerificationStatusRiskCheck) Ptr() *BusinessVerificationStatusRi
 	return &b
 }
 
-// Status of the digital presence check
-type BusinessVerificationStatusWebPresenceCheck string
+// ID of the Business Verification template used to create this verification. Like all Plaid identifiers, this is case-sensitive.
+type BusinessVerificationTemplateID = string
 
-const (
-	BusinessVerificationStatusWebPresenceCheckActive        BusinessVerificationStatusWebPresenceCheck = "active"
-	BusinessVerificationStatusWebPresenceCheckSuccess       BusinessVerificationStatusWebPresenceCheck = "success"
-	BusinessVerificationStatusWebPresenceCheckFailed        BusinessVerificationStatusWebPresenceCheck = "failed"
-	BusinessVerificationStatusWebPresenceCheckNotApplicable BusinessVerificationStatusWebPresenceCheck = "not_applicable"
+var (
+	businessVerificationTemplateReferenceFieldID      = big.NewInt(1 << 0)
+	businessVerificationTemplateReferenceFieldVersion = big.NewInt(1 << 1)
 )
 
-func NewBusinessVerificationStatusWebPresenceCheckFromString(s string) (BusinessVerificationStatusWebPresenceCheck, error) {
-	switch s {
-	case "active":
-		return BusinessVerificationStatusWebPresenceCheckActive, nil
-	case "success":
-		return BusinessVerificationStatusWebPresenceCheckSuccess, nil
-	case "failed":
-		return BusinessVerificationStatusWebPresenceCheckFailed, nil
-	case "not_applicable":
-		return BusinessVerificationStatusWebPresenceCheckNotApplicable, nil
+// The resource ID and applied version number of the template configuring this Business Verification. Publishing a newer version does not change this reference.
+type BusinessVerificationTemplateReference struct {
+	ID      BusinessVerificationTemplateID      `json:"id" url:"id"`
+	Version BusinessVerificationTemplateVersion `json:"version" url:"version"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (b *BusinessVerificationTemplateReference) GetID() BusinessVerificationTemplateID {
+	if b == nil {
+		return ""
 	}
-	var t BusinessVerificationStatusWebPresenceCheck
+	return b.ID
+}
+
+func (b *BusinessVerificationTemplateReference) GetVersion() BusinessVerificationTemplateVersion {
+	if b == nil {
+		return 0
+	}
+	return b.Version
+}
+
+func (b *BusinessVerificationTemplateReference) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.ExtraProperties
+}
+
+func (b *BusinessVerificationTemplateReference) require(field *big.Int) {
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
+	}
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessVerificationTemplateReference) SetID(id BusinessVerificationTemplateID) {
+	b.ID = id
+	b.require(businessVerificationTemplateReferenceFieldID)
+}
+
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessVerificationTemplateReference) SetVersion(version BusinessVerificationTemplateVersion) {
+	b.Version = version
+	b.require(businessVerificationTemplateReferenceFieldVersion)
+}
+
+func (b *BusinessVerificationTemplateReference) UnmarshalJSON(data []byte) error {
+	type embed BusinessVerificationTemplateReference
+	var unmarshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*b = BusinessVerificationTemplateReference(unmarshaler.embed)
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.ExtraProperties = extraProperties
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BusinessVerificationTemplateReference) MarshalJSON() ([]byte, error) {
+	type embed BusinessVerificationTemplateReference
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, b.ExtraProperties)
+}
+
+func (b *BusinessVerificationTemplateReference) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
+}
+
+// The template version applied when this verification was created. Publishing a newer version does not change this value.
+type BusinessVerificationTemplateVersion = int
+
+var (
+	businessVerificationWarningFieldWarningCode = big.NewInt(1 << 0)
+)
+
+// A warning about unavailable or incomplete verification data.
+type BusinessVerificationWarning struct {
+	WarningCode BusinessVerificationWarningCode `json:"warning_code" url:"warning_code"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (b *BusinessVerificationWarning) GetWarningCode() BusinessVerificationWarningCode {
+	if b == nil {
+		return ""
+	}
+	return b.WarningCode
+}
+
+func (b *BusinessVerificationWarning) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.ExtraProperties
+}
+
+func (b *BusinessVerificationWarning) require(field *big.Int) {
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
+	}
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetWarningCode sets the WarningCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessVerificationWarning) SetWarningCode(warningCode BusinessVerificationWarningCode) {
+	b.WarningCode = warningCode
+	b.require(businessVerificationWarningFieldWarningCode)
+}
+
+func (b *BusinessVerificationWarning) UnmarshalJSON(data []byte) error {
+	type embed BusinessVerificationWarning
+	var unmarshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*b = BusinessVerificationWarning(unmarshaler.embed)
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.ExtraProperties = extraProperties
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BusinessVerificationWarning) MarshalJSON() ([]byte, error) {
+	type embed BusinessVerificationWarning
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, b.ExtraProperties)
+}
+
+func (b *BusinessVerificationWarning) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
+}
+
+// The type of warning.
+//
+// `TIN_VERIFICATION_UNAVAILABLE`: TIN verification could not be completed because the verification source was temporarily unavailable. The business verification stays `active` while Plaid retries the TIN check automatically. If the source is still unavailable after 24 hours, Plaid stops retrying, `business_verification.tin.summary` is `no_data`, and the business verification completes based on its other checks. The warning is still returned after the verification completes.
+type BusinessVerificationWarningCode string
+
+const (
+	BusinessVerificationWarningCodeTinVerificationUnavailable BusinessVerificationWarningCode = "TIN_VERIFICATION_UNAVAILABLE"
+)
+
+func NewBusinessVerificationWarningCodeFromString(s string) (BusinessVerificationWarningCode, error) {
+	switch s {
+	case "TIN_VERIFICATION_UNAVAILABLE":
+		return BusinessVerificationWarningCodeTinVerificationUnavailable, nil
+	}
+	var t BusinessVerificationWarningCode
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
 }
 
-func (b BusinessVerificationStatusWebPresenceCheck) Ptr() *BusinessVerificationStatusWebPresenceCheck {
+func (b BusinessVerificationWarningCode) Ptr() *BusinessVerificationWarningCode {
+	return &b
+}
+
+var (
+	businessWatchlistScreeningCheckFieldStatus                     = big.NewInt(1 << 0)
+	businessWatchlistScreeningCheckFieldEntityWatchlistScreeningID = big.NewInt(1 << 1)
+)
+
+// businessWatchlistScreeningCheckNullableFields maps the wire names of BusinessWatchlistScreeningCheck's nullable fields (required or optional) to their field bits.
+var businessWatchlistScreeningCheckNullableFields = map[string]*big.Int{
+	"entity_watchlist_screening_id": businessWatchlistScreeningCheckFieldEntityWatchlistScreeningID,
+}
+
+// Results from the initial entity watchlist screening for this business verification. When watchlist screening isn't configured on the template, the object is still returned, with a `status` of `not_applicable`.
+type BusinessWatchlistScreeningCheck struct {
+	Status BusinessWatchlistScreeningStatus `json:"status" url:"status"`
+	// The ID of the entity watchlist screening created for this business verification. Use it to match `ENTITY_SCREENING` webhooks or to retrieve the screening's hits with `/watchlist_screening/entity/get`. `null` until the screening is created, or when watchlist screening isn't configured on the template.
+	EntityWatchlistScreeningID *EntityWatchlistScreeningID `json:"entity_watchlist_screening_id,omitempty" url:"entity_watchlist_screening_id,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (b *BusinessWatchlistScreeningCheck) GetStatus() BusinessWatchlistScreeningStatus {
+	if b == nil {
+		return ""
+	}
+	return b.Status
+}
+
+func (b *BusinessWatchlistScreeningCheck) GetEntityWatchlistScreeningID() *EntityWatchlistScreeningID {
+	if b == nil {
+		return nil
+	}
+	return b.EntityWatchlistScreeningID
+}
+
+func (b *BusinessWatchlistScreeningCheck) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.ExtraProperties
+}
+
+func (b *BusinessWatchlistScreeningCheck) require(field *big.Int) {
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
+	}
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessWatchlistScreeningCheck) SetStatus(status BusinessWatchlistScreeningStatus) {
+	b.Status = status
+	b.require(businessWatchlistScreeningCheckFieldStatus)
+}
+
+// SetEntityWatchlistScreeningID sets the EntityWatchlistScreeningID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessWatchlistScreeningCheck) SetEntityWatchlistScreeningID(entityWatchlistScreeningID *EntityWatchlistScreeningID) {
+	b.EntityWatchlistScreeningID = entityWatchlistScreeningID
+	b.require(businessWatchlistScreeningCheckFieldEntityWatchlistScreeningID)
+}
+
+func (b *BusinessWatchlistScreeningCheck) UnmarshalJSON(data []byte) error {
+	type embed BusinessWatchlistScreeningCheck
+	var unmarshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*b = BusinessWatchlistScreeningCheck(unmarshaler.embed)
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.ExtraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, businessWatchlistScreeningCheckNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		b.require(presentFields)
+	}
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BusinessWatchlistScreeningCheck) MarshalJSON() ([]byte, error) {
+	type embed BusinessWatchlistScreeningCheck
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, b.ExtraProperties)
+}
+
+func (b *BusinessWatchlistScreeningCheck) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
+}
+
+// Status of the initial entity watchlist screening for this business verification. Once the screening is cleared or rejected, this status doesn't change, even if ongoing monitoring later updates the screening.
+//
+// `waiting_for_prerequisite`: Watchlist screening is configured on the template, but the screening is waiting for an earlier step of the verification to finish before it's created.
+//
+// `active`: Watchlist screening is configured on the template and the screening is being created or run.
+//
+// `pending_review`: The screening needs review by your team.
+//
+// `success`: The screening was cleared.
+//
+// `failed`: The screening was rejected.
+//
+// `not_applicable`: Watchlist screening isn't configured on the template version used for this verification.
+//
+// `manually_approved`: The screening's result was overridden to pass by a reviewer.
+//
+// `manually_rejected`: The screening's result was overridden to fail by a reviewer.
+type BusinessWatchlistScreeningStatus string
+
+const (
+	BusinessWatchlistScreeningStatusWaitingForPrerequisite BusinessWatchlistScreeningStatus = "waiting_for_prerequisite"
+	BusinessWatchlistScreeningStatusActive                 BusinessWatchlistScreeningStatus = "active"
+	BusinessWatchlistScreeningStatusPendingReview          BusinessWatchlistScreeningStatus = "pending_review"
+	BusinessWatchlistScreeningStatusSuccess                BusinessWatchlistScreeningStatus = "success"
+	BusinessWatchlistScreeningStatusFailed                 BusinessWatchlistScreeningStatus = "failed"
+	BusinessWatchlistScreeningStatusNotApplicable          BusinessWatchlistScreeningStatus = "not_applicable"
+	BusinessWatchlistScreeningStatusManuallyApproved       BusinessWatchlistScreeningStatus = "manually_approved"
+	BusinessWatchlistScreeningStatusManuallyRejected       BusinessWatchlistScreeningStatus = "manually_rejected"
+)
+
+func NewBusinessWatchlistScreeningStatusFromString(s string) (BusinessWatchlistScreeningStatus, error) {
+	switch s {
+	case "waiting_for_prerequisite":
+		return BusinessWatchlistScreeningStatusWaitingForPrerequisite, nil
+	case "active":
+		return BusinessWatchlistScreeningStatusActive, nil
+	case "pending_review":
+		return BusinessWatchlistScreeningStatusPendingReview, nil
+	case "success":
+		return BusinessWatchlistScreeningStatusSuccess, nil
+	case "failed":
+		return BusinessWatchlistScreeningStatusFailed, nil
+	case "not_applicable":
+		return BusinessWatchlistScreeningStatusNotApplicable, nil
+	case "manually_approved":
+		return BusinessWatchlistScreeningStatusManuallyApproved, nil
+	case "manually_rejected":
+		return BusinessWatchlistScreeningStatusManuallyRejected, nil
+	}
+	var t BusinessWatchlistScreeningStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (b BusinessWatchlistScreeningStatus) Ptr() *BusinessWatchlistScreeningStatus {
 	return &b
 }
 
@@ -5875,175 +7050,7 @@ func (b *BusinessWebsite) String() string {
 	return fmt.Sprintf("%#v", b)
 }
 
-var (
-	businessWebsiteAnalysisFieldIsParked           = big.NewInt(1 << 0)
-	businessWebsiteAnalysisFieldEmailIsDeliverable = big.NewInt(1 << 1)
-	businessWebsiteAnalysisFieldWebsiteBuildStatus = big.NewInt(1 << 2)
-	businessWebsiteAnalysisFieldWhoisRecord        = big.NewInt(1 << 3)
-	businessWebsiteAnalysisFieldSsl                = big.NewInt(1 << 4)
-)
-
-// businessWebsiteAnalysisNullableFields maps the wire names of BusinessWebsiteAnalysis's nullable fields (required or optional) to their field bits.
-var businessWebsiteAnalysisNullableFields = map[string]*big.Int{
-	"website_build_status": businessWebsiteAnalysisFieldWebsiteBuildStatus,
-}
-
-// Website analysis details if a website is found for the provided website in the search terms.
-type BusinessWebsiteAnalysis struct {
-	IsParked           BusinessCheckBooleanStatus  `json:"is_parked" url:"is_parked"`
-	EmailIsDeliverable BusinessCheckBooleanStatus  `json:"email_is_deliverable" url:"email_is_deliverable"`
-	WebsiteBuildStatus *BusinessWebsiteBuildStatus `json:"website_build_status,omitempty" url:"website_build_status,omitempty"`
-	WhoisRecord        *BusinessWhoisRecord        `json:"whois_record" url:"whois_record"`
-	Ssl                *BusinessWebsiteSsl         `json:"ssl" url:"ssl"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	ExtraProperties map[string]interface{} `json:"-" url:"-"`
-
-	rawJSON json.RawMessage
-}
-
-func (b *BusinessWebsiteAnalysis) GetIsParked() BusinessCheckBooleanStatus {
-	if b == nil {
-		return ""
-	}
-	return b.IsParked
-}
-
-func (b *BusinessWebsiteAnalysis) GetEmailIsDeliverable() BusinessCheckBooleanStatus {
-	if b == nil {
-		return ""
-	}
-	return b.EmailIsDeliverable
-}
-
-func (b *BusinessWebsiteAnalysis) GetWebsiteBuildStatus() *BusinessWebsiteBuildStatus {
-	if b == nil {
-		return nil
-	}
-	return b.WebsiteBuildStatus
-}
-
-func (b *BusinessWebsiteAnalysis) GetWhoisRecord() *BusinessWhoisRecord {
-	if b == nil {
-		return nil
-	}
-	return b.WhoisRecord
-}
-
-func (b *BusinessWebsiteAnalysis) GetSsl() *BusinessWebsiteSsl {
-	if b == nil {
-		return nil
-	}
-	return b.Ssl
-}
-
-func (b *BusinessWebsiteAnalysis) GetExtraProperties() map[string]interface{} {
-	if b == nil {
-		return nil
-	}
-	return b.ExtraProperties
-}
-
-func (b *BusinessWebsiteAnalysis) require(field *big.Int) {
-	next := new(big.Int)
-	if b.explicitFields != nil {
-		next.Set(b.explicitFields)
-	}
-	next.Or(next, field)
-	b.explicitFields = next
-}
-
-// SetIsParked sets the IsParked field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessWebsiteAnalysis) SetIsParked(isParked BusinessCheckBooleanStatus) {
-	b.IsParked = isParked
-	b.require(businessWebsiteAnalysisFieldIsParked)
-}
-
-// SetEmailIsDeliverable sets the EmailIsDeliverable field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessWebsiteAnalysis) SetEmailIsDeliverable(emailIsDeliverable BusinessCheckBooleanStatus) {
-	b.EmailIsDeliverable = emailIsDeliverable
-	b.require(businessWebsiteAnalysisFieldEmailIsDeliverable)
-}
-
-// SetWebsiteBuildStatus sets the WebsiteBuildStatus field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessWebsiteAnalysis) SetWebsiteBuildStatus(websiteBuildStatus *BusinessWebsiteBuildStatus) {
-	b.WebsiteBuildStatus = websiteBuildStatus
-	b.require(businessWebsiteAnalysisFieldWebsiteBuildStatus)
-}
-
-// SetWhoisRecord sets the WhoisRecord field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessWebsiteAnalysis) SetWhoisRecord(whoisRecord *BusinessWhoisRecord) {
-	b.WhoisRecord = whoisRecord
-	b.require(businessWebsiteAnalysisFieldWhoisRecord)
-}
-
-// SetSsl sets the Ssl field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BusinessWebsiteAnalysis) SetSsl(ssl *BusinessWebsiteSsl) {
-	b.Ssl = ssl
-	b.require(businessWebsiteAnalysisFieldSsl)
-}
-
-func (b *BusinessWebsiteAnalysis) UnmarshalJSON(data []byte) error {
-	type embed BusinessWebsiteAnalysis
-	var unmarshaler = struct {
-		embed
-	}{
-		embed: embed(*b),
-	}
-	if err := json.Unmarshal(data, &unmarshaler); err != nil {
-		return err
-	}
-	*b = BusinessWebsiteAnalysis(unmarshaler.embed)
-	extraProperties, err := internal.ExtractExtraProperties(data, *b)
-	if err != nil {
-		return err
-	}
-	b.ExtraProperties = extraProperties
-	presentFields, err := internal.ExplicitFieldsFromJSON(data, businessWebsiteAnalysisNullableFields)
-	if err != nil {
-		return err
-	}
-	if presentFields != nil {
-		b.require(presentFields)
-	}
-	b.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (b *BusinessWebsiteAnalysis) MarshalJSON() ([]byte, error) {
-	type embed BusinessWebsiteAnalysis
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*b),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
-	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, b.ExtraProperties)
-}
-
-func (b *BusinessWebsiteAnalysis) String() string {
-	if b == nil {
-		return "<nil>"
-	}
-	if len(b.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(b); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", b)
-}
-
-// Build status of the business website. `null` if the build status could not be determined.
+// The website's reported operational status, `active`, `coming_soon`, or `inactive`. `null` if the status could not be determined.
 type BusinessWebsiteBuildStatus string
 
 const (
@@ -6073,7 +7080,7 @@ var (
 	businessWebsiteSslFieldIsValid = big.NewInt(1 << 0)
 )
 
-// SSL status for the business website.
+// Whether the website's SSL certificate is reported as valid and active. `is_valid` uses `yes` for true, `no` for false, and `no_data` when a result is unavailable. SSL validity does not establish the business's legitimacy.
 type BusinessWebsiteSsl struct {
 	IsValid BusinessCheckBooleanStatus `json:"is_valid" url:"is_valid"`
 
@@ -6176,7 +7183,7 @@ var businessWhoisRecordNullableFields = map[string]*big.Int{
 	"registrar":         businessWhoisRecordFieldRegistrar,
 }
 
-// WHOIS metadata for the business website domain.
+// Domain registration information for the business website. `domain_created_at` is when the domain was first registered, `domain_updated_at` is when the registration record was last updated, and `domain_expires_at` is its expiration date. These dates describe the domain's history.
 type BusinessWhoisRecord struct {
 	DomainCreatedAt TimestampNullable `json:"domain_created_at,omitempty" url:"domain_created_at,omitempty"`
 	DomainUpdatedAt TimestampNullable `json:"domain_updated_at,omitempty" url:"domain_updated_at,omitempty"`
@@ -6342,14 +7349,14 @@ var industryClassificationNullableFields = map[string]*big.Int{
 	"confidence": industryClassificationFieldConfidence,
 }
 
-// A predicted NAICS industry classification. Null when classification was not requested or no prediction is available.
+// A predicted NAICS industry classification, with related MCC and SIC codes describing the business's activities. `null` when classification was not requested or no prediction is available.
 type IndustryClassification struct {
 	// NAICS industry code.
 	Code string `json:"code" url:"code"`
 	// Description of the NAICS industry.
 	Description string                      `json:"description" url:"description"`
 	Confidence  *BusinessIndustryConfidence `json:"confidence,omitempty" url:"confidence,omitempty"`
-	// Related Merchant Category Codes. Empty when no codes are available.
+	// Merchant Category Codes associated with the predicted industry; the processor-assigned MCC may differ. Empty when no codes are available.
 	MccCodes []*BusinessMerchantCategoryCode `json:"mcc_codes" url:"mcc_codes"`
 	// Related Standard Industrial Classification codes. Empty when no codes are available.
 	SicCodes []*BusinessStandardIndustrialClassificationCode `json:"sic_codes" url:"sic_codes"`

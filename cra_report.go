@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -26,11 +26,13 @@ var (
 
 type CraReportCreateRequest struct {
 	UserID NewUserID `json:"user_id" url:"-"`
-	// The Plaid Check products, versions, and options to generate for the report.
+	// The Plaid Check products, versions, and options to generate for the report. `cra_base_report`, `cra_home_lending_voa`, `cra_prism`, and `cra_ultrafico` require a `scope` of `CLIENT_USER`.
 	Products []*CraReportProduct `json:"products" url:"-"`
 	// Determines which Items are used to generate the report. `PLAID_NETWORK` uses the Plaid Network view of the user's profile. `CLIENT_USER` uses only the Items linked by this client.
 	Scope         CraReportCreateRequestScope `json:"scope" url:"-"`
 	DecisionStage CraReportDecisionStage      `json:"decision_stage" url:"-"`
+	// Required when the report scope is `PLAID_NETWORK` or `CLIENT_USER`.
+	//
 	// Describes the reason you are generating a Consumer Report for this user. The purpose must be one of the allowable permissible purposes for the `decision_stage`.
 	//
 	// `EXTENSION_OF_CREDIT`: In connection with a credit transaction initiated by and involving the consumer pursuant to FCRA Section 604(a)(3)(A).
@@ -46,7 +48,7 @@ type CraReportCreateRequest struct {
 	// `ELIGIBILITY_FOR_GOVT_BENEFITS`: In connection with an eligibility determination for a government benefit where the entity is required to consider an applicant's financial status pursuant to FCRA Section 604(a)(3)(D).
 	//
 	// `INSURANCE_UNDERWRITING`: In connection with the underwriting of insurance involving the consumer pursuant to FCRA Section 604(a)(3)(C).
-	ConsumerReportPermissiblePurpose CraReportCreateRequestConsumerReportPermissiblePurpose `json:"consumer_report_permissible_purpose" url:"-"`
+	ConsumerReportPermissiblePurpose *CraReportCreateRequestConsumerReportPermissiblePurpose `json:"consumer_report_permissible_purpose,omitempty" url:"-"`
 	// Client-generated identifier, which can be used by lenders to track loan applications.
 	ClientReportID *string `json:"client_report_id,omitempty" url:"-"`
 	// The number of days of history to include in Plaid Check products. Maximum is 731. If a value lower than 180 is provided, a minimum of 180 days of history will be requested.
@@ -103,7 +105,7 @@ func (c *CraReportCreateRequest) SetDecisionStage(decisionStage CraReportDecisio
 
 // SetConsumerReportPermissiblePurpose sets the ConsumerReportPermissiblePurpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraReportCreateRequest) SetConsumerReportPermissiblePurpose(consumerReportPermissiblePurpose CraReportCreateRequestConsumerReportPermissiblePurpose) {
+func (c *CraReportCreateRequest) SetConsumerReportPermissiblePurpose(consumerReportPermissiblePurpose *CraReportCreateRequestConsumerReportPermissiblePurpose) {
 	c.ConsumerReportPermissiblePurpose = consumerReportPermissiblePurpose
 	c.require(craReportCreateRequestFieldConsumerReportPermissiblePurpose)
 }
@@ -182,11 +184,40 @@ var (
 
 type CraReportGetRequest struct {
 	UserID NewUserID `json:"user_id" url:"-"`
-	// The requested products and their versions, e.g. `[{"product":"cra_income_insights","version":"V2"}]`.
-	Products      []*CraReportGetRequestProduct `json:"products" url:"-"`
-	Scope         *CraReportScope               `json:"scope,omitempty" url:"-"`
-	DecisionStage CraReportDecisionStage        `json:"decision_stage" url:"-"`
+	// The requested products and their versions, e.g. `[{"product":"cra_income_insights","version":"V2"}]`. `cra_base_report`, `cra_home_lending_voa`, `cra_prism`, and `cra_ultrafico` require a `scope` of `CLIENT_USER`. `cra_qualify` and `cra_home_lending` require a `scope` of `PLAID_NETWORK`.
+	Products []*CraReportGetRequestProduct `json:"products" url:"-"`
+	Scope    *CraReportScope               `json:"scope,omitempty" url:"-"`
+	// The stage in the credit or other eligibility decisioning lifecycle for which a given report will be utilized.
+	//
+	// Allowable permissible purposes for `PREQUALIFICATION`:
+	//
+	// - `WRITTEN_INSTRUCTION_PREQUALIFICATION`
+	//
+	// Allowable permissible purposes for `DECISIONING`:
+	//
+	// - `ELIGIBILITY_FOR_GOVT_BENEFITS`
+	// - `EXTENSION_OF_CREDIT`
+	// - `INSURANCE_UNDERWRITING`
+	// - `LEGITIMATE_BUSINESS_NEED_OTHER`
+	// - `LEGITIMATE_BUSINESS_NEED_TENANT_SCREENING`
+	// - `WRITTEN_INSTRUCTION_OTHER`
+	//
+	// Allowable permissible purposes for `SERVICING`:
+	//
+	// - `ACCOUNT_REVIEW_CREDIT`
+	// - `ACCOUNT_REVIEW_NON_CREDIT`
+	// - `SECONDARY_INVESTOR`
+	// - `WRITTEN_INSTRUCTION_OTHER`
+	//
+	// If an incompatible `decision_stage` and `consumer_report_permissible_purpose` pairing is requested, an `INVALID_FIELD` error is returned. If your client isn't yet enabled for a given `decision_stage` on a product, a `DECISION_STAGE_NOT_ENABLED` error is returned instead (contact your Plaid account manager to enable it).
+	DecisionStage CraReportGetRequestDecisionStage `json:"decision_stage" url:"-"`
+	// Required when the report scope is `PLAID_NETWORK` or `CLIENT_USER`.
+	//
 	// Describes the reason you are generating a Consumer Report for this user. The purpose must be one of the allowable permissible purposes for the `decision_stage`.
+	//
+	// `ACCOUNT_REVIEW_CREDIT`: In connection with a consumer credit transaction for the review or collection of an account pursuant to FCRA Section 604(a)(3)(A).
+	//
+	// `ACCOUNT_REVIEW_NON_CREDIT`: For a legitimate business need of the information to review a non-credit account provided primarily for personal, family, or household purposes to determine whether the consumer continues to meet the terms of the account pursuant to FCRA Section 604(a)(3)(F)(ii).
 	//
 	// `EXTENSION_OF_CREDIT`: In connection with a credit transaction initiated by and involving the consumer pursuant to FCRA Section 604(a)(3)(A).
 	//
@@ -201,8 +232,10 @@ type CraReportGetRequest struct {
 	// `ELIGIBILITY_FOR_GOVT_BENEFITS`: In connection with an eligibility determination for a government benefit where the entity is required to consider an applicant's financial status pursuant to FCRA Section 604(a)(3)(D).
 	//
 	// `INSURANCE_UNDERWRITING`: In connection with the underwriting of insurance involving the consumer pursuant to FCRA Section 604(a)(3)(C).
-	ConsumerReportPermissiblePurpose CraReportGetRequestConsumerReportPermissiblePurpose `json:"consumer_report_permissible_purpose" url:"-"`
-	// A unique ID identifying a Consumer Report. Like all Plaid identifiers, this ID is case sensitive. Required when `scope` is `CLIENT_USER`. When provided, that specific report is returned. Otherwise, the report is built from the user's latest Plaid Network data, and the request returns a `REPORT_NOT_FOUND` error if that data is missing or expired. Omit this field when retrieving a report without a prior `/cra/report/create` or `/link/token/create` request.
+	//
+	// `SECONDARY_INVESTOR`: As a potential investor or servicer, or current insurer, in connection with a valuation of, or an assessment of the credit or prepayment risks associated with, an existing credit obligation pursuant to FCRA Section 604(a)(3)(E).
+	ConsumerReportPermissiblePurpose *CraReportGetRequestConsumerReportPermissiblePurpose `json:"consumer_report_permissible_purpose,omitempty" url:"-"`
+	// A unique ID identifying a Consumer Report. Like all Plaid identifiers, this ID is case sensitive. Required when `scope` is `CLIENT_USER` or `decision_stage` is `SERVICING`; for `SERVICING`, pass the `report_id` from the `CRA_REPORT_UPDATED` webhook. When provided, that specific report is returned. Otherwise, the report is built from the user's latest Plaid Network data, and the request returns a `REPORT_NOT_FOUND` error if that data is missing or expired. Omit this field when retrieving a report without a prior `/cra/report/create` or `/link/token/create` request.
 	ReportID *string `json:"report_id,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -241,14 +274,14 @@ func (c *CraReportGetRequest) SetScope(scope *CraReportScope) {
 
 // SetDecisionStage sets the DecisionStage field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraReportGetRequest) SetDecisionStage(decisionStage CraReportDecisionStage) {
+func (c *CraReportGetRequest) SetDecisionStage(decisionStage CraReportGetRequestDecisionStage) {
 	c.DecisionStage = decisionStage
 	c.require(craReportGetRequestFieldDecisionStage)
 }
 
 // SetConsumerReportPermissiblePurpose sets the ConsumerReportPermissiblePurpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraReportGetRequest) SetConsumerReportPermissiblePurpose(consumerReportPermissiblePurpose CraReportGetRequestConsumerReportPermissiblePurpose) {
+func (c *CraReportGetRequest) SetConsumerReportPermissiblePurpose(consumerReportPermissiblePurpose *CraReportGetRequestConsumerReportPermissiblePurpose) {
 	c.ConsumerReportPermissiblePurpose = consumerReportPermissiblePurpose
 	c.require(craReportGetRequestFieldConsumerReportPermissiblePurpose)
 }
@@ -466,10 +499,102 @@ func (c *CraCashflowInsightsProduct) String() string {
 }
 
 var (
+	craHomeLendingInsightsProductFieldVersion = big.NewInt(1 << 0)
+)
+
+// Names the Home Lending Insights product at a given version.
+type CraHomeLendingInsightsProduct struct {
+	Version CraProductVersion `json:"version" url:"version"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (c *CraHomeLendingInsightsProduct) GetVersion() CraProductVersion {
+	if c == nil {
+		return ""
+	}
+	return c.Version
+}
+
+func (c *CraHomeLendingInsightsProduct) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.ExtraProperties
+}
+
+func (c *CraHomeLendingInsightsProduct) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CraHomeLendingInsightsProduct) SetVersion(version CraProductVersion) {
+	c.Version = version
+	c.require(craHomeLendingInsightsProductFieldVersion)
+}
+
+func (c *CraHomeLendingInsightsProduct) UnmarshalJSON(data []byte) error {
+	type embed CraHomeLendingInsightsProduct
+	var unmarshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = CraHomeLendingInsightsProduct(unmarshaler.embed)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.ExtraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CraHomeLendingInsightsProduct) MarshalJSON() ([]byte, error) {
+	type embed CraHomeLendingInsightsProduct
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, c.ExtraProperties)
+}
+
+func (c *CraHomeLendingInsightsProduct) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	craHomeLendingProductFieldVersion = big.NewInt(1 << 0)
 )
 
-// Names the Home Lending product at a given version.
+// Deprecated. Identifies a version of Home Lending Insights by its legacy product name. Use `cra_home_lending_insights`.
 type CraHomeLendingProduct struct {
 	Version CraProductVersion `json:"version" url:"version"`
 
@@ -4428,7 +4553,10 @@ type CraReportGetBaseReportTransaction struct {
 	// The string returned by the financial institution to describe the transaction.
 	OriginalDescription *string `json:"original_description,omitempty" url:"original_description,omitempty"`
 	// The merchant name, as enriched by Plaid. `null` for transactions with no meaningful merchant, such as checks or account transfers.
-	MerchantName   *string         `json:"merchant_name,omitempty" url:"merchant_name,omitempty"`
+	MerchantName *string `json:"merchant_name,omitempty" url:"merchant_name,omitempty"`
+	// Information describing the intent of the transaction. Most relevant for credit use cases, but not limited to such use cases.
+	//
+	// For a full list of credit categories, see the [`V1` taxonomy csv file](https://plaid.com/documents/credit-category-taxonomy.csv) for a `V1` Base Report or the [`V2` taxonomy csv file](https://plaid.com/documents/credit-category-v2-taxonomy.csv) for a `V2` Base Report.
 	CreditCategory *CreditCategory `json:"credit_category,omitempty" url:"credit_category,omitempty"`
 	// The check number of the transaction. Only populated for check transactions.
 	CheckNumber *string `json:"check_number,omitempty" url:"check_number,omitempty"`
@@ -5272,7 +5400,7 @@ var craReportGetHomeLendingAccountNullableFields = map[string]*big.Int{
 	"identity_match":  craReportGetHomeLendingAccountFieldIdentityMatch,
 }
 
-// An account used to generate `cra_home_lending`, with its owners, identity match scores, and primary account prediction.
+// An account used to generate `cra_home_lending_insights`, with its owners, identity match scores, and primary account prediction.
 type CraReportGetHomeLendingAccount struct {
 	// Plaid's unique identifier for the account. This value will not change unless Plaid can't reconcile the account with the data returned by the financial institution. If this happens a new `account_id` will be assigned to the account.
 	//
@@ -6190,6 +6318,177 @@ func (c *CraReportGetHomeLendingIncomeSources) String() string {
 }
 
 var (
+	craReportGetHomeLendingInsightsResponseProductFieldVersion    = big.NewInt(1 << 0)
+	craReportGetHomeLendingInsightsResponseProductFieldMetadata   = big.NewInt(1 << 1)
+	craReportGetHomeLendingInsightsResponseProductFieldAttributes = big.NewInt(1 << 2)
+	craReportGetHomeLendingInsightsResponseProductFieldItems      = big.NewInt(1 << 3)
+	craReportGetHomeLendingInsightsResponseProductFieldErrors     = big.NewInt(1 << 4)
+)
+
+// craReportGetHomeLendingInsightsResponseProductNullableFields maps the wire names of CraReportGetHomeLendingInsightsResponseProduct's nullable fields (required or optional) to their field bits.
+var craReportGetHomeLendingInsightsResponseProductNullableFields = map[string]*big.Int{
+	"metadata":   craReportGetHomeLendingInsightsResponseProductFieldMetadata,
+	"attributes": craReportGetHomeLendingInsightsResponseProductFieldAttributes,
+}
+
+// Home Lending Insights data returned by `/cra/report/get`.
+type CraReportGetHomeLendingInsightsResponseProduct struct {
+	Version    CraProductVersion                  `json:"version" url:"version"`
+	Metadata   *CraReportGetHomeLendingMetadata   `json:"metadata,omitempty" url:"metadata,omitempty"`
+	Attributes *CraReportGetHomeLendingAttributes `json:"attributes,omitempty" url:"attributes,omitempty"`
+	// The Items, and their accounts, used to generate this product. Always empty when `scope` is `PLAID_NETWORK`, or if this product failed to generate.
+	Items []*CraReportGetHomeLendingItem `json:"items" url:"items"`
+	// Product-level errors. Non-empty when this product failed to generate; empty on success.
+	Errors []*PlaidError `json:"errors" url:"errors"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (c *CraReportGetHomeLendingInsightsResponseProduct) GetVersion() CraProductVersion {
+	if c == nil {
+		return ""
+	}
+	return c.Version
+}
+
+func (c *CraReportGetHomeLendingInsightsResponseProduct) GetMetadata() *CraReportGetHomeLendingMetadata {
+	if c == nil {
+		return nil
+	}
+	return c.Metadata
+}
+
+func (c *CraReportGetHomeLendingInsightsResponseProduct) GetAttributes() *CraReportGetHomeLendingAttributes {
+	if c == nil {
+		return nil
+	}
+	return c.Attributes
+}
+
+func (c *CraReportGetHomeLendingInsightsResponseProduct) GetItems() []*CraReportGetHomeLendingItem {
+	if c == nil {
+		return nil
+	}
+	return c.Items
+}
+
+func (c *CraReportGetHomeLendingInsightsResponseProduct) GetErrors() []*PlaidError {
+	if c == nil {
+		return nil
+	}
+	return c.Errors
+}
+
+func (c *CraReportGetHomeLendingInsightsResponseProduct) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.ExtraProperties
+}
+
+func (c *CraReportGetHomeLendingInsightsResponseProduct) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CraReportGetHomeLendingInsightsResponseProduct) SetVersion(version CraProductVersion) {
+	c.Version = version
+	c.require(craReportGetHomeLendingInsightsResponseProductFieldVersion)
+}
+
+// SetMetadata sets the Metadata field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CraReportGetHomeLendingInsightsResponseProduct) SetMetadata(metadata *CraReportGetHomeLendingMetadata) {
+	c.Metadata = metadata
+	c.require(craReportGetHomeLendingInsightsResponseProductFieldMetadata)
+}
+
+// SetAttributes sets the Attributes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CraReportGetHomeLendingInsightsResponseProduct) SetAttributes(attributes *CraReportGetHomeLendingAttributes) {
+	c.Attributes = attributes
+	c.require(craReportGetHomeLendingInsightsResponseProductFieldAttributes)
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CraReportGetHomeLendingInsightsResponseProduct) SetItems(items []*CraReportGetHomeLendingItem) {
+	c.Items = items
+	c.require(craReportGetHomeLendingInsightsResponseProductFieldItems)
+}
+
+// SetErrors sets the Errors field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CraReportGetHomeLendingInsightsResponseProduct) SetErrors(errors []*PlaidError) {
+	c.Errors = errors
+	c.require(craReportGetHomeLendingInsightsResponseProductFieldErrors)
+}
+
+func (c *CraReportGetHomeLendingInsightsResponseProduct) UnmarshalJSON(data []byte) error {
+	type embed CraReportGetHomeLendingInsightsResponseProduct
+	var unmarshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = CraReportGetHomeLendingInsightsResponseProduct(unmarshaler.embed)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.ExtraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, craReportGetHomeLendingInsightsResponseProductNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		c.require(presentFields)
+	}
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CraReportGetHomeLendingInsightsResponseProduct) MarshalJSON() ([]byte, error) {
+	type embed CraReportGetHomeLendingInsightsResponseProduct
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, c.ExtraProperties)
+}
+
+func (c *CraReportGetHomeLendingInsightsResponseProduct) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	craReportGetHomeLendingItemFieldInstitutionID   = big.NewInt(1 << 0)
 	craReportGetHomeLendingItemFieldInstitutionName = big.NewInt(1 << 1)
 	craReportGetHomeLendingItemFieldItemID          = big.NewInt(1 << 2)
@@ -6197,7 +6496,7 @@ var (
 	craReportGetHomeLendingItemFieldAccounts        = big.NewInt(1 << 4)
 )
 
-// An Item used to generate `cra_home_lending`, with each account's owners, identity match scores, and primary account prediction.
+// An Item used to generate `cra_home_lending_insights`, with each account's owners, identity match scores, and primary account prediction.
 type CraReportGetHomeLendingItem struct {
 	// The ID of the financial institution associated with the Item.
 	InstitutionID string `json:"institution_id" url:"institution_id"`
@@ -6527,7 +6826,7 @@ var craReportGetHomeLendingResponseProductNullableFields = map[string]*big.Int{
 	"attributes": craReportGetHomeLendingResponseProductFieldAttributes,
 }
 
-// Home Lending data returned by `/cra/report/get`.
+// Deprecated. Home Lending Insights data returned by `/cra/report/get` for the legacy product name. Use `cra_home_lending_insights` for new requests.
 type CraReportGetHomeLendingResponseProduct struct {
 	Version    CraProductVersion                  `json:"version" url:"version"`
 	Metadata   *CraReportGetHomeLendingMetadata   `json:"metadata,omitempty" url:"metadata,omitempty"`
@@ -10232,7 +10531,7 @@ type CraReportGetIncomeInsightsItem struct {
 	ItemID          ItemID `json:"item_id" url:"item_id"`
 	// The time when this Item's data was last retrieved from the financial institution prior to report generation.
 	LastUpdatedTime time.Time `json:"last_updated_time" url:"last_updated_time"`
-	// The accounts on the Item used to generate the product.
+	// The accounts on the Item. Income Insights identifies income streams from `depository` accounts only; accounts of other types, such as investment accounts, are listed but aren't used.
 	Accounts []*CraReportGetIncomeInsightsAccount `json:"accounts" url:"accounts"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -10857,13 +11156,14 @@ func (c *CraReportGetIncomeInsightsResponseProduct) String() string {
 }
 
 var (
-	craReportGetIncomeInsightsStreamFieldIncomeStreamID = big.NewInt(1 << 0)
-	craReportGetIncomeInsightsStreamFieldStartDate      = big.NewInt(1 << 1)
-	craReportGetIncomeInsightsStreamFieldEndDate        = big.NewInt(1 << 2)
-	craReportGetIncomeInsightsStreamFieldDescription    = big.NewInt(1 << 3)
-	craReportGetIncomeInsightsStreamFieldInsights       = big.NewInt(1 << 4)
-	craReportGetIncomeInsightsStreamFieldIncomeMetrics  = big.NewInt(1 << 5)
-	craReportGetIncomeInsightsStreamFieldTransactions   = big.NewInt(1 << 6)
+	craReportGetIncomeInsightsStreamFieldIncomeStreamID   = big.NewInt(1 << 0)
+	craReportGetIncomeInsightsStreamFieldStartDate        = big.NewInt(1 << 1)
+	craReportGetIncomeInsightsStreamFieldEndDate          = big.NewInt(1 << 2)
+	craReportGetIncomeInsightsStreamFieldDescription      = big.NewInt(1 << 3)
+	craReportGetIncomeInsightsStreamFieldInsights         = big.NewInt(1 << 4)
+	craReportGetIncomeInsightsStreamFieldIncomeMetrics    = big.NewInt(1 << 5)
+	craReportGetIncomeInsightsStreamFieldTransactions     = big.NewInt(1 << 6)
+	craReportGetIncomeInsightsStreamFieldTransactionCount = big.NewInt(1 << 7)
 )
 
 // craReportGetIncomeInsightsStreamNullableFields maps the wire names of CraReportGetIncomeInsightsStream's nullable fields (required or optional) to their field bits.
@@ -10887,6 +11187,8 @@ type CraReportGetIncomeInsightsStream struct {
 	IncomeMetrics *CraIncomeMetrics        `json:"income_metrics" url:"income_metrics"`
 	// The transactions data for the income stream ordered by ascending date. Only populated when `scope` is `CLIENT_USER`; empty for any other scope.
 	Transactions []*CraIncomeTransaction `json:"transactions" url:"transactions"`
+	// The number of transactions that make up this income stream over the report's requested lookback window (`days_requested`). Unlike `transactions`, this is populated for every `scope`.
+	TransactionCount int `json:"transaction_count" url:"transaction_count"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -10943,6 +11245,13 @@ func (c *CraReportGetIncomeInsightsStream) GetTransactions() []*CraIncomeTransac
 		return nil
 	}
 	return c.Transactions
+}
+
+func (c *CraReportGetIncomeInsightsStream) GetTransactionCount() int {
+	if c == nil {
+		return 0
+	}
+	return c.TransactionCount
 }
 
 func (c *CraReportGetIncomeInsightsStream) GetExtraProperties() map[string]interface{} {
@@ -11008,6 +11317,13 @@ func (c *CraReportGetIncomeInsightsStream) SetIncomeMetrics(incomeMetrics *CraIn
 func (c *CraReportGetIncomeInsightsStream) SetTransactions(transactions []*CraIncomeTransaction) {
 	c.Transactions = transactions
 	c.require(craReportGetIncomeInsightsStreamFieldTransactions)
+}
+
+// SetTransactionCount sets the TransactionCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CraReportGetIncomeInsightsStream) SetTransactionCount(transactionCount int) {
+	c.TransactionCount = transactionCount
+	c.require(craReportGetIncomeInsightsStreamFieldTransactionCount)
 }
 
 func (c *CraReportGetIncomeInsightsStream) UnmarshalJSON(data []byte) error {
@@ -15379,6 +15695,10 @@ type CraReportGetReport struct {
 	DecisionStage CraReportDecisionStage `json:"decision_stage" url:"decision_stage"`
 	// Describes the reason you are generating a Consumer Report for this user. The purpose must be one of the allowable permissible purposes for the `decision_stage`.
 	//
+	// `ACCOUNT_REVIEW_CREDIT`: In connection with a consumer credit transaction for the review or collection of an account pursuant to FCRA Section 604(a)(3)(A).
+	//
+	// `ACCOUNT_REVIEW_NON_CREDIT`: For a legitimate business need of the information to review a non-credit account provided primarily for personal, family, or household purposes to determine whether the consumer continues to meet the terms of the account pursuant to FCRA Section 604(a)(3)(F)(ii).
+	//
 	// `EXTENSION_OF_CREDIT`: In connection with a credit transaction initiated by and involving the consumer pursuant to FCRA Section 604(a)(3)(A).
 	//
 	// `LEGITIMATE_BUSINESS_NEED_TENANT_SCREENING`: For a legitimate business need in connection with a business transaction initiated by the consumer primarily for personal, family, or household purposes in connection with a property rental assessment pursuant to FCRA Section 604(a)(3)(F)(i).
@@ -15392,7 +15712,9 @@ type CraReportGetReport struct {
 	// `ELIGIBILITY_FOR_GOVT_BENEFITS`: In connection with an eligibility determination for a government benefit where the entity is required to consider an applicant's financial status pursuant to FCRA Section 604(a)(3)(D).
 	//
 	// `INSURANCE_UNDERWRITING`: In connection with the underwriting of insurance involving the consumer pursuant to FCRA Section 604(a)(3)(C).
-	ConsumerReportPermissiblePurpose CraReportGetReportConsumerReportPermissiblePurpose `json:"consumer_report_permissible_purpose" url:"consumer_report_permissible_purpose"`
+	//
+	// `SECONDARY_INVESTOR`: As a potential investor or servicer, or current insurer, in connection with a valuation of, or an assessment of the credit or prepayment risks associated with, an existing credit obligation pursuant to FCRA Section 604(a)(3)(E).
+	ConsumerReportPermissiblePurpose *CraReportGetReportConsumerReportPermissiblePurpose `json:"consumer_report_permissible_purpose,omitempty" url:"consumer_report_permissible_purpose,omitempty"`
 	// Per-product report data. Each entry corresponds to one requested product.
 	Products []*CraReportGetResponseProduct `json:"products" url:"products"`
 
@@ -15439,9 +15761,9 @@ func (c *CraReportGetReport) GetDecisionStage() CraReportDecisionStage {
 	return c.DecisionStage
 }
 
-func (c *CraReportGetReport) GetConsumerReportPermissiblePurpose() CraReportGetReportConsumerReportPermissiblePurpose {
+func (c *CraReportGetReport) GetConsumerReportPermissiblePurpose() *CraReportGetReportConsumerReportPermissiblePurpose {
 	if c == nil {
-		return ""
+		return nil
 	}
 	return c.ConsumerReportPermissiblePurpose
 }
@@ -15506,7 +15828,7 @@ func (c *CraReportGetReport) SetDecisionStage(decisionStage CraReportDecisionSta
 
 // SetConsumerReportPermissiblePurpose sets the ConsumerReportPermissiblePurpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraReportGetReport) SetConsumerReportPermissiblePurpose(consumerReportPermissiblePurpose CraReportGetReportConsumerReportPermissiblePurpose) {
+func (c *CraReportGetReport) SetConsumerReportPermissiblePurpose(consumerReportPermissiblePurpose *CraReportGetReportConsumerReportPermissiblePurpose) {
 	c.ConsumerReportPermissiblePurpose = consumerReportPermissiblePurpose
 	c.require(craReportGetReportFieldConsumerReportPermissiblePurpose)
 }
@@ -15577,6 +15899,10 @@ func (c *CraReportGetReport) String() string {
 
 // Describes the reason you are generating a Consumer Report for this user. The purpose must be one of the allowable permissible purposes for the `decision_stage`.
 //
+// `ACCOUNT_REVIEW_CREDIT`: In connection with a consumer credit transaction for the review or collection of an account pursuant to FCRA Section 604(a)(3)(A).
+//
+// `ACCOUNT_REVIEW_NON_CREDIT`: For a legitimate business need of the information to review a non-credit account provided primarily for personal, family, or household purposes to determine whether the consumer continues to meet the terms of the account pursuant to FCRA Section 604(a)(3)(F)(ii).
+//
 // `EXTENSION_OF_CREDIT`: In connection with a credit transaction initiated by and involving the consumer pursuant to FCRA Section 604(a)(3)(A).
 //
 // `LEGITIMATE_BUSINESS_NEED_TENANT_SCREENING`: For a legitimate business need in connection with a business transaction initiated by the consumer primarily for personal, family, or household purposes in connection with a property rental assessment pursuant to FCRA Section 604(a)(3)(F)(i).
@@ -15590,6 +15916,8 @@ func (c *CraReportGetReport) String() string {
 // `ELIGIBILITY_FOR_GOVT_BENEFITS`: In connection with an eligibility determination for a government benefit where the entity is required to consider an applicant's financial status pursuant to FCRA Section 604(a)(3)(D).
 //
 // `INSURANCE_UNDERWRITING`: In connection with the underwriting of insurance involving the consumer pursuant to FCRA Section 604(a)(3)(C).
+//
+// `SECONDARY_INVESTOR`: As a potential investor or servicer, or current insurer, in connection with a valuation of, or an assessment of the credit or prepayment risks associated with, an existing credit obligation pursuant to FCRA Section 604(a)(3)(E).
 type CraReportGetReportConsumerReportPermissiblePurpose string
 
 const (
@@ -15638,19 +15966,20 @@ func (c CraReportGetReportConsumerReportPermissiblePurpose) Ptr() *CraReportGetR
 
 // CraReportGetRequestProduct specifies one product and version requested from `/cra/report/get`, selected by the `product` discriminator.
 type CraReportGetRequestProduct struct {
-	Product              string
-	CraQualify           *CraQualifyProduct
-	CraIncomeInsights    *CraIncomeInsightsProduct
-	CraHomeLending       *CraHomeLendingProduct
-	CraHomeLendingVoa    *CraHomeLendingVoaProduct
-	CraBaseReport        *CraBaseReportProduct
-	CraLendScore         *CraLendScoreProduct
-	CraCashflowInsights  *CraCashflowInsightsProduct
-	CraNetworkInsights   *CraNetworkInsightsProduct
-	CraLendScoreComplete *CraLendScoreCompleteBundleProduct
-	CraIncomeComplete    *CraIncomeCompleteBundleProduct
-	CraPrism             *CraPrismProduct
-	CraUltrafico         *CraUltraFicoProduct
+	Product                string
+	CraQualify             *CraQualifyProduct
+	CraIncomeInsights      *CraIncomeInsightsProduct
+	CraHomeLending         *CraHomeLendingProduct
+	CraHomeLendingVoa      *CraHomeLendingVoaProduct
+	CraBaseReport          *CraBaseReportProduct
+	CraLendScore           *CraLendScoreProduct
+	CraCashflowInsights    *CraCashflowInsightsProduct
+	CraNetworkInsights     *CraNetworkInsightsProduct
+	CraLendScoreComplete   *CraLendScoreCompleteBundleProduct
+	CraIncomeComplete      *CraIncomeCompleteBundleProduct
+	CraPrism               *CraPrismProduct
+	CraUltrafico           *CraUltraFicoProduct
+	CraHomeLendingInsights *CraHomeLendingInsightsProduct
 
 	rawJSON json.RawMessage
 }
@@ -15746,6 +16075,13 @@ func (c *CraReportGetRequestProduct) GetCraUltrafico() *CraUltraFicoProduct {
 	return c.CraUltrafico
 }
 
+func (c *CraReportGetRequestProduct) GetCraHomeLendingInsights() *CraHomeLendingInsightsProduct {
+	if c == nil {
+		return nil
+	}
+	return c.CraHomeLendingInsights
+}
+
 func (c *CraReportGetRequestProduct) UnmarshalJSON(data []byte) error {
 	var unmarshaler struct {
 		Product string `json:"product"`
@@ -15830,6 +16166,12 @@ func (c *CraReportGetRequestProduct) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		c.CraUltrafico = value
+	case "cra_home_lending_insights":
+		value := new(CraHomeLendingInsightsProduct)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		c.CraHomeLendingInsights = value
 	}
 	c.rawJSON = json.RawMessage(data)
 	return nil
@@ -15875,6 +16217,9 @@ func (c CraReportGetRequestProduct) MarshalJSON() ([]byte, error) {
 	if c.CraUltrafico != nil {
 		return internal.MarshalJSONWithExtraProperty(c.CraUltrafico, "product", "cra_ultrafico")
 	}
+	if c.CraHomeLendingInsights != nil {
+		return internal.MarshalJSONWithExtraProperty(c.CraHomeLendingInsights, "product", "cra_home_lending_insights")
+	}
 	if len(c.rawJSON) > 0 {
 		return c.rawJSON, nil
 	}
@@ -15894,6 +16239,7 @@ type CraReportGetRequestProductVisitor interface {
 	VisitCraIncomeComplete(*CraIncomeCompleteBundleProduct) error
 	VisitCraPrism(*CraPrismProduct) error
 	VisitCraUltrafico(*CraUltraFicoProduct) error
+	VisitCraHomeLendingInsights(*CraHomeLendingInsightsProduct) error
 }
 
 func (c *CraReportGetRequestProduct) Accept(visitor CraReportGetRequestProductVisitor) error {
@@ -15932,6 +16278,9 @@ func (c *CraReportGetRequestProduct) Accept(visitor CraReportGetRequestProductVi
 	}
 	if c.CraUltrafico != nil {
 		return visitor.VisitCraUltrafico(c.CraUltrafico)
+	}
+	if c.CraHomeLendingInsights != nil {
+		return visitor.VisitCraHomeLendingInsights(c.CraHomeLendingInsights)
 	}
 	return fmt.Errorf("type %T does not define a non-empty union type", c)
 }
@@ -15976,6 +16325,9 @@ func (c *CraReportGetRequestProduct) validate() error {
 	}
 	if c.CraUltrafico != nil {
 		fields = append(fields, "cra_ultrafico")
+	}
+	if c.CraHomeLendingInsights != nil {
+		fields = append(fields, "cra_home_lending_insights")
 	}
 	if len(fields) == 0 {
 		if c.Product != "" {
@@ -16175,19 +16527,20 @@ func (c *CraReportGetResponse) String() string {
 
 // Per-product report data, selected by the `product` discriminator.
 type CraReportGetResponseProduct struct {
-	Product              string
-	CraQualify           *CraReportGetQualifyResponseProduct
-	CraIncomeInsights    *CraReportGetIncomeInsightsResponseProduct
-	CraHomeLending       *CraReportGetHomeLendingResponseProduct
-	CraHomeLendingVoa    *CraReportGetHomeLendingVoaResponseProduct
-	CraCashflowInsights  *CraReportGetCashflowInsightsResponseProduct
-	CraNetworkInsights   *CraReportGetNetworkInsightsResponseProduct
-	CraLendScore         *CraReportGetLendScoreResponseProduct
-	CraBaseReport        *CraReportGetBaseReportResponseProduct
-	CraLendScoreComplete *CraReportGetLendScoreCompleteResponseProduct
-	CraIncomeComplete    *CraReportGetIncomeCompleteResponseProduct
-	CraPrism             *CraReportGetPrismResponseProduct
-	CraUltrafico         *CraReportGetUltraFicoResponseProduct
+	Product                string
+	CraQualify             *CraReportGetQualifyResponseProduct
+	CraIncomeInsights      *CraReportGetIncomeInsightsResponseProduct
+	CraHomeLending         *CraReportGetHomeLendingResponseProduct
+	CraHomeLendingVoa      *CraReportGetHomeLendingVoaResponseProduct
+	CraCashflowInsights    *CraReportGetCashflowInsightsResponseProduct
+	CraNetworkInsights     *CraReportGetNetworkInsightsResponseProduct
+	CraLendScore           *CraReportGetLendScoreResponseProduct
+	CraBaseReport          *CraReportGetBaseReportResponseProduct
+	CraLendScoreComplete   *CraReportGetLendScoreCompleteResponseProduct
+	CraIncomeComplete      *CraReportGetIncomeCompleteResponseProduct
+	CraPrism               *CraReportGetPrismResponseProduct
+	CraUltrafico           *CraReportGetUltraFicoResponseProduct
+	CraHomeLendingInsights *CraReportGetHomeLendingInsightsResponseProduct
 
 	rawJSON json.RawMessage
 }
@@ -16283,6 +16636,13 @@ func (c *CraReportGetResponseProduct) GetCraUltrafico() *CraReportGetUltraFicoRe
 	return c.CraUltrafico
 }
 
+func (c *CraReportGetResponseProduct) GetCraHomeLendingInsights() *CraReportGetHomeLendingInsightsResponseProduct {
+	if c == nil {
+		return nil
+	}
+	return c.CraHomeLendingInsights
+}
+
 func (c *CraReportGetResponseProduct) UnmarshalJSON(data []byte) error {
 	var unmarshaler struct {
 		Product string `json:"product"`
@@ -16367,6 +16727,12 @@ func (c *CraReportGetResponseProduct) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		c.CraUltrafico = value
+	case "cra_home_lending_insights":
+		value := new(CraReportGetHomeLendingInsightsResponseProduct)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		c.CraHomeLendingInsights = value
 	}
 	c.rawJSON = json.RawMessage(data)
 	return nil
@@ -16412,6 +16778,9 @@ func (c CraReportGetResponseProduct) MarshalJSON() ([]byte, error) {
 	if c.CraUltrafico != nil {
 		return internal.MarshalJSONWithExtraProperty(c.CraUltrafico, "product", "cra_ultrafico")
 	}
+	if c.CraHomeLendingInsights != nil {
+		return internal.MarshalJSONWithExtraProperty(c.CraHomeLendingInsights, "product", "cra_home_lending_insights")
+	}
 	if len(c.rawJSON) > 0 {
 		return c.rawJSON, nil
 	}
@@ -16431,6 +16800,7 @@ type CraReportGetResponseProductVisitor interface {
 	VisitCraIncomeComplete(*CraReportGetIncomeCompleteResponseProduct) error
 	VisitCraPrism(*CraReportGetPrismResponseProduct) error
 	VisitCraUltrafico(*CraReportGetUltraFicoResponseProduct) error
+	VisitCraHomeLendingInsights(*CraReportGetHomeLendingInsightsResponseProduct) error
 }
 
 func (c *CraReportGetResponseProduct) Accept(visitor CraReportGetResponseProductVisitor) error {
@@ -16469,6 +16839,9 @@ func (c *CraReportGetResponseProduct) Accept(visitor CraReportGetResponseProduct
 	}
 	if c.CraUltrafico != nil {
 		return visitor.VisitCraUltrafico(c.CraUltrafico)
+	}
+	if c.CraHomeLendingInsights != nil {
+		return visitor.VisitCraHomeLendingInsights(c.CraHomeLendingInsights)
 	}
 	return fmt.Errorf("type %T does not define a non-empty union type", c)
 }
@@ -16513,6 +16886,9 @@ func (c *CraReportGetResponseProduct) validate() error {
 	}
 	if c.CraUltrafico != nil {
 		fields = append(fields, "cra_ultrafico")
+	}
+	if c.CraHomeLendingInsights != nil {
+		fields = append(fields, "cra_home_lending_insights")
 	}
 	if len(fields) == 0 {
 		if c.Product != "" {
@@ -18467,6 +18843,8 @@ func (c *CraUltraFicoProduct) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
+// Required when the report scope is `PLAID_NETWORK` or `CLIENT_USER`.
+//
 // Describes the reason you are generating a Consumer Report for this user. The purpose must be one of the allowable permissible purposes for the `decision_stage`.
 //
 // `EXTENSION_OF_CREDIT`: In connection with a credit transaction initiated by and involving the consumer pursuant to FCRA Section 604(a)(3)(A).
@@ -18534,6 +18912,7 @@ type CraReportCreateRequestScope string
 const (
 	CraReportCreateRequestScopePlaidNetwork CraReportCreateRequestScope = "PLAID_NETWORK"
 	CraReportCreateRequestScopeClientUser   CraReportCreateRequestScope = "CLIENT_USER"
+	CraReportCreateRequestScopeOnUs         CraReportCreateRequestScope = "ON_US"
 )
 
 func NewCraReportCreateRequestScopeFromString(s string) (CraReportCreateRequestScope, error) {
@@ -18542,6 +18921,8 @@ func NewCraReportCreateRequestScopeFromString(s string) (CraReportCreateRequestS
 		return CraReportCreateRequestScopePlaidNetwork, nil
 	case "CLIENT_USER":
 		return CraReportCreateRequestScopeClientUser, nil
+	case "ON_US":
+		return CraReportCreateRequestScopeOnUs, nil
 	}
 	var t CraReportCreateRequestScope
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -18551,7 +18932,13 @@ func (c CraReportCreateRequestScope) Ptr() *CraReportCreateRequestScope {
 	return &c
 }
 
+// Required when the report scope is `PLAID_NETWORK` or `CLIENT_USER`.
+//
 // Describes the reason you are generating a Consumer Report for this user. The purpose must be one of the allowable permissible purposes for the `decision_stage`.
+//
+// `ACCOUNT_REVIEW_CREDIT`: In connection with a consumer credit transaction for the review or collection of an account pursuant to FCRA Section 604(a)(3)(A).
+//
+// `ACCOUNT_REVIEW_NON_CREDIT`: For a legitimate business need of the information to review a non-credit account provided primarily for personal, family, or household purposes to determine whether the consumer continues to meet the terms of the account pursuant to FCRA Section 604(a)(3)(F)(ii).
 //
 // `EXTENSION_OF_CREDIT`: In connection with a credit transaction initiated by and involving the consumer pursuant to FCRA Section 604(a)(3)(A).
 //
@@ -18566,6 +18953,8 @@ func (c CraReportCreateRequestScope) Ptr() *CraReportCreateRequestScope {
 // `ELIGIBILITY_FOR_GOVT_BENEFITS`: In connection with an eligibility determination for a government benefit where the entity is required to consider an applicant's financial status pursuant to FCRA Section 604(a)(3)(D).
 //
 // `INSURANCE_UNDERWRITING`: In connection with the underwriting of insurance involving the consumer pursuant to FCRA Section 604(a)(3)(C).
+//
+// `SECONDARY_INVESTOR`: As a potential investor or servicer, or current insurer, in connection with a valuation of, or an assessment of the credit or prepayment risks associated with, an existing credit obligation pursuant to FCRA Section 604(a)(3)(E).
 type CraReportGetRequestConsumerReportPermissiblePurpose string
 
 const (
@@ -18609,5 +18998,53 @@ func NewCraReportGetRequestConsumerReportPermissiblePurposeFromString(s string) 
 }
 
 func (c CraReportGetRequestConsumerReportPermissiblePurpose) Ptr() *CraReportGetRequestConsumerReportPermissiblePurpose {
+	return &c
+}
+
+// The stage in the credit or other eligibility decisioning lifecycle for which a given report will be utilized.
+//
+// Allowable permissible purposes for `PREQUALIFICATION`:
+//
+// - `WRITTEN_INSTRUCTION_PREQUALIFICATION`
+//
+// Allowable permissible purposes for `DECISIONING`:
+//
+// - `ELIGIBILITY_FOR_GOVT_BENEFITS`
+// - `EXTENSION_OF_CREDIT`
+// - `INSURANCE_UNDERWRITING`
+// - `LEGITIMATE_BUSINESS_NEED_OTHER`
+// - `LEGITIMATE_BUSINESS_NEED_TENANT_SCREENING`
+// - `WRITTEN_INSTRUCTION_OTHER`
+//
+// Allowable permissible purposes for `SERVICING`:
+//
+// - `ACCOUNT_REVIEW_CREDIT`
+// - `ACCOUNT_REVIEW_NON_CREDIT`
+// - `SECONDARY_INVESTOR`
+// - `WRITTEN_INSTRUCTION_OTHER`
+//
+// If an incompatible `decision_stage` and `consumer_report_permissible_purpose` pairing is requested, an `INVALID_FIELD` error is returned. If your client isn't yet enabled for a given `decision_stage` on a product, a `DECISION_STAGE_NOT_ENABLED` error is returned instead (contact your Plaid account manager to enable it).
+type CraReportGetRequestDecisionStage string
+
+const (
+	CraReportGetRequestDecisionStagePrequalification CraReportGetRequestDecisionStage = "PREQUALIFICATION"
+	CraReportGetRequestDecisionStageDecisioning      CraReportGetRequestDecisionStage = "DECISIONING"
+	CraReportGetRequestDecisionStageServicing        CraReportGetRequestDecisionStage = "SERVICING"
+)
+
+func NewCraReportGetRequestDecisionStageFromString(s string) (CraReportGetRequestDecisionStage, error) {
+	switch s {
+	case "PREQUALIFICATION":
+		return CraReportGetRequestDecisionStagePrequalification, nil
+	case "DECISIONING":
+		return CraReportGetRequestDecisionStageDecisioning, nil
+	case "SERVICING":
+		return CraReportGetRequestDecisionStageServicing, nil
+	}
+	var t CraReportGetRequestDecisionStage
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CraReportGetRequestDecisionStage) Ptr() *CraReportGetRequestDecisionStage {
 	return &c
 }

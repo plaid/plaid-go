@@ -4,7 +4,7 @@ package servicing
 
 import (
 	json "encoding/json"
-	v51 "github.com/plaid/plaid-go/v51"
+	v52 "github.com/plaid/plaid-go/v52"
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 	testing "testing"
@@ -13,7 +13,7 @@ import (
 func TestSettersCraServicingSubscriptionCreateRequest(t *testing.T) {
 	t.Run("SetUserID", func(t *testing.T) {
 		obj := &CraServicingSubscriptionCreateRequest{}
-		var fernTestValueUserID v51.NewUserID
+		var fernTestValueUserID v52.NewUserID
 		obj.SetUserID(fernTestValueUserID)
 		assert.Equal(t, fernTestValueUserID, obj.UserID)
 		assert.NotNil(t, obj.explicitFields)
@@ -21,7 +21,7 @@ func TestSettersCraServicingSubscriptionCreateRequest(t *testing.T) {
 
 	t.Run("SetScope", func(t *testing.T) {
 		obj := &CraServicingSubscriptionCreateRequest{}
-		var fernTestValueScope v51.CraReportScope
+		var fernTestValueScope v52.CraReportScope
 		obj.SetScope(fernTestValueScope)
 		assert.Equal(t, fernTestValueScope, obj.Scope)
 		assert.NotNil(t, obj.explicitFields)
@@ -29,7 +29,7 @@ func TestSettersCraServicingSubscriptionCreateRequest(t *testing.T) {
 
 	t.Run("SetCadence", func(t *testing.T) {
 		obj := &CraServicingSubscriptionCreateRequest{}
-		var fernTestValueCadence *v51.CraSubscriptionCadence
+		var fernTestValueCadence *v52.CraSubscriptionCadence
 		obj.SetCadence(fernTestValueCadence)
 		assert.Equal(t, fernTestValueCadence, obj.Cadence)
 		assert.NotNil(t, obj.explicitFields)
@@ -45,9 +45,17 @@ func TestSettersCraServicingSubscriptionCreateRequest(t *testing.T) {
 
 	t.Run("SetProducts", func(t *testing.T) {
 		obj := &CraServicingSubscriptionCreateRequest{}
-		var fernTestValueProducts []*v51.CraSubscriptionProductConfig
+		var fernTestValueProducts []*v52.CraReportProduct
 		obj.SetProducts(fernTestValueProducts)
 		assert.Equal(t, fernTestValueProducts, obj.Products)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetDaysRequested", func(t *testing.T) {
+		obj := &CraServicingSubscriptionCreateRequest{}
+		var fernTestValueDaysRequested *int
+		obj.SetDaysRequested(fernTestValueDaysRequested)
+		assert.Equal(t, fernTestValueDaysRequested, obj.DaysRequested)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -58,7 +66,7 @@ func TestSettersMarkExplicitCraServicingSubscriptionCreateRequest(t *testing.T) 
 		t.Parallel()
 		// Arrange
 		obj := &CraServicingSubscriptionCreateRequest{}
-		var fernTestValueUserID v51.NewUserID
+		var fernTestValueUserID v52.NewUserID
 
 		// Act
 		obj.SetUserID(fernTestValueUserID)
@@ -89,7 +97,7 @@ func TestSettersMarkExplicitCraServicingSubscriptionCreateRequest(t *testing.T) 
 		t.Parallel()
 		// Arrange
 		obj := &CraServicingSubscriptionCreateRequest{}
-		var fernTestValueScope v51.CraReportScope
+		var fernTestValueScope v52.CraReportScope
 
 		// Act
 		obj.SetScope(fernTestValueScope)
@@ -120,7 +128,7 @@ func TestSettersMarkExplicitCraServicingSubscriptionCreateRequest(t *testing.T) 
 		t.Parallel()
 		// Arrange
 		obj := &CraServicingSubscriptionCreateRequest{}
-		var fernTestValueCadence *v51.CraSubscriptionCadence
+		var fernTestValueCadence *v52.CraSubscriptionCadence
 
 		// Act
 		obj.SetCadence(fernTestValueCadence)
@@ -182,10 +190,41 @@ func TestSettersMarkExplicitCraServicingSubscriptionCreateRequest(t *testing.T) 
 		t.Parallel()
 		// Arrange
 		obj := &CraServicingSubscriptionCreateRequest{}
-		var fernTestValueProducts []*v51.CraSubscriptionProductConfig
+		var fernTestValueProducts []*v52.CraReportProduct
 
 		// Act
 		obj.SetProducts(fernTestValueProducts)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetDaysRequested_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraServicingSubscriptionCreateRequest{}
+		var fernTestValueDaysRequested *int
+
+		// Act
+		obj.SetDaysRequested(fernTestValueDaysRequested)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -214,7 +253,7 @@ func TestSettersMarkExplicitCraServicingSubscriptionCreateRequest(t *testing.T) 
 func TestSettersCraServicingSubscriptionDeleteRequest(t *testing.T) {
 	t.Run("SetSubscriptionID", func(t *testing.T) {
 		obj := &CraServicingSubscriptionDeleteRequest{}
-		var fernTestValueSubscriptionID v51.CraSubscriptionID
+		var fernTestValueSubscriptionID v52.CraSubscriptionID
 		obj.SetSubscriptionID(fernTestValueSubscriptionID)
 		assert.Equal(t, fernTestValueSubscriptionID, obj.SubscriptionID)
 		assert.NotNil(t, obj.explicitFields)
@@ -227,7 +266,7 @@ func TestSettersMarkExplicitCraServicingSubscriptionDeleteRequest(t *testing.T) 
 		t.Parallel()
 		// Arrange
 		obj := &CraServicingSubscriptionDeleteRequest{}
-		var fernTestValueSubscriptionID v51.CraSubscriptionID
+		var fernTestValueSubscriptionID v52.CraSubscriptionID
 
 		// Act
 		obj.SetSubscriptionID(fernTestValueSubscriptionID)
@@ -259,7 +298,7 @@ func TestSettersMarkExplicitCraServicingSubscriptionDeleteRequest(t *testing.T) 
 func TestSettersCraServicingSubscriptionGetRequest(t *testing.T) {
 	t.Run("SetSubscriptionID", func(t *testing.T) {
 		obj := &CraServicingSubscriptionGetRequest{}
-		var fernTestValueSubscriptionID v51.CraSubscriptionID
+		var fernTestValueSubscriptionID v52.CraSubscriptionID
 		obj.SetSubscriptionID(fernTestValueSubscriptionID)
 		assert.Equal(t, fernTestValueSubscriptionID, obj.SubscriptionID)
 		assert.NotNil(t, obj.explicitFields)
@@ -272,7 +311,7 @@ func TestSettersMarkExplicitCraServicingSubscriptionGetRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CraServicingSubscriptionGetRequest{}
-		var fernTestValueSubscriptionID v51.CraSubscriptionID
+		var fernTestValueSubscriptionID v52.CraSubscriptionID
 
 		// Act
 		obj.SetSubscriptionID(fernTestValueSubscriptionID)
@@ -304,7 +343,7 @@ func TestSettersMarkExplicitCraServicingSubscriptionGetRequest(t *testing.T) {
 func TestSettersCraServicingSubscriptionListRequest(t *testing.T) {
 	t.Run("SetUserID", func(t *testing.T) {
 		obj := &CraServicingSubscriptionListRequest{}
-		var fernTestValueUserID v51.NewUserID
+		var fernTestValueUserID v52.NewUserID
 		obj.SetUserID(fernTestValueUserID)
 		assert.Equal(t, fernTestValueUserID, obj.UserID)
 		assert.NotNil(t, obj.explicitFields)
@@ -317,7 +356,7 @@ func TestSettersMarkExplicitCraServicingSubscriptionListRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CraServicingSubscriptionListRequest{}
-		var fernTestValueUserID v51.NewUserID
+		var fernTestValueUserID v52.NewUserID
 
 		// Act
 		obj.SetUserID(fernTestValueUserID)
@@ -349,7 +388,7 @@ func TestSettersMarkExplicitCraServicingSubscriptionListRequest(t *testing.T) {
 func TestSettersCraServicingSubscriptionUpdateRequest(t *testing.T) {
 	t.Run("SetSubscriptionID", func(t *testing.T) {
 		obj := &CraServicingSubscriptionUpdateRequest{}
-		var fernTestValueSubscriptionID v51.CraSubscriptionID
+		var fernTestValueSubscriptionID v52.CraSubscriptionID
 		obj.SetSubscriptionID(fernTestValueSubscriptionID)
 		assert.Equal(t, fernTestValueSubscriptionID, obj.SubscriptionID)
 		assert.NotNil(t, obj.explicitFields)
@@ -365,15 +404,23 @@ func TestSettersCraServicingSubscriptionUpdateRequest(t *testing.T) {
 
 	t.Run("SetProducts", func(t *testing.T) {
 		obj := &CraServicingSubscriptionUpdateRequest{}
-		var fernTestValueProducts []*v51.CraSubscriptionProductConfig
+		var fernTestValueProducts []*v52.CraReportProduct
 		obj.SetProducts(fernTestValueProducts)
 		assert.Equal(t, fernTestValueProducts, obj.Products)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetDaysRequested", func(t *testing.T) {
+		obj := &CraServicingSubscriptionUpdateRequest{}
+		var fernTestValueDaysRequested *int
+		obj.SetDaysRequested(fernTestValueDaysRequested)
+		assert.Equal(t, fernTestValueDaysRequested, obj.DaysRequested)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetResetFields", func(t *testing.T) {
 		obj := &CraServicingSubscriptionUpdateRequest{}
-		var fernTestValueResetFields *v51.CraServicingSubscriptionUpdateRequestResettableFieldList
+		var fernTestValueResetFields *v52.CraServicingSubscriptionUpdateRequestResettableFieldList
 		obj.SetResetFields(fernTestValueResetFields)
 		assert.Equal(t, fernTestValueResetFields, obj.ResetFields)
 		assert.NotNil(t, obj.explicitFields)
@@ -386,7 +433,7 @@ func TestSettersMarkExplicitCraServicingSubscriptionUpdateRequest(t *testing.T) 
 		t.Parallel()
 		// Arrange
 		obj := &CraServicingSubscriptionUpdateRequest{}
-		var fernTestValueSubscriptionID v51.CraSubscriptionID
+		var fernTestValueSubscriptionID v52.CraSubscriptionID
 
 		// Act
 		obj.SetSubscriptionID(fernTestValueSubscriptionID)
@@ -448,10 +495,41 @@ func TestSettersMarkExplicitCraServicingSubscriptionUpdateRequest(t *testing.T) 
 		t.Parallel()
 		// Arrange
 		obj := &CraServicingSubscriptionUpdateRequest{}
-		var fernTestValueProducts []*v51.CraSubscriptionProductConfig
+		var fernTestValueProducts []*v52.CraReportProduct
 
 		// Act
 		obj.SetProducts(fernTestValueProducts)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetDaysRequested_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraServicingSubscriptionUpdateRequest{}
+		var fernTestValueDaysRequested *int
+
+		// Act
+		obj.SetDaysRequested(fernTestValueDaysRequested)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -479,7 +557,7 @@ func TestSettersMarkExplicitCraServicingSubscriptionUpdateRequest(t *testing.T) 
 		t.Parallel()
 		// Arrange
 		obj := &CraServicingSubscriptionUpdateRequest{}
-		var fernTestValueResetFields *v51.CraServicingSubscriptionUpdateRequestResettableFieldList
+		var fernTestValueResetFields *v52.CraServicingSubscriptionUpdateRequestResettableFieldList
 
 		// Act
 		obj.SetResetFields(fernTestValueResetFields)

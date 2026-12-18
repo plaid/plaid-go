@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -331,9 +331,11 @@ type BusinessAccount struct {
 	// The name of the account, either assigned by the user or by the financial institution itself
 	Name string `json:"name" url:"name"`
 	// The official name of the account as given by the financial institution
-	OfficialName *string         `json:"official_name,omitempty" url:"official_name,omitempty"`
-	Type         AccountType     `json:"type" url:"type"`
-	Subtype      *AccountSubtype `json:"subtype,omitempty" url:"subtype,omitempty"`
+	OfficialName *string `json:"official_name,omitempty" url:"official_name,omitempty"`
+	// Plaid updates this value each time it refreshes the account's data, so it can change after the account is first linked. Read it from each response instead of storing the value from the initial Link session. Plaid doesn't send a webhook when this value changes.
+	Type AccountType `json:"type" url:"type"`
+	// Plaid updates this value each time it refreshes the account's data, so it can change after the account is first linked. Read it from each response instead of storing the value from the initial Link session. Plaid doesn't send a webhook when this value changes.
+	Subtype *AccountSubtype `json:"subtype,omitempty" url:"subtype,omitempty"`
 	// Indicates an Item's micro-deposit-based verification or database verification status. This field is only populated when using Auth and falling back to micro-deposit or database verification. Possible values are:
 	//
 	// `pending_automatic_verification`: The Item is pending automatic verification.
@@ -361,7 +363,7 @@ type BusinessAccount struct {
 	// Omitted or empty string: Neither micro-deposit-based verification nor database verification are being used for the Item.
 	VerificationStatus   *AccountBaseVerificationStatus `json:"verification_status,omitempty" url:"verification_status,omitempty"`
 	VerificationInsights *AccountVerificationInsights   `json:"verification_insights,omitempty" url:"verification_insights,omitempty"`
-	// A unique and persistent identifier for accounts that can be used to trace multiple instances of the same account across different Items for depository accounts. This field is currently supported only for Items at institutions that use Tokenized Account Numbers (i.e., Chase, PNC, and US Bank). Because these accounts have a different account number each time they are linked, this field may be used instead of the account number to uniquely identify an account across multiple Items for payments use cases, helping to reduce duplicate Items or attempted fraud. In Sandbox, this field is populated for TAN-based institutions (`ins_56`, `ins_13`, `ins_127990`) as well as the OAuth Sandbox institution (`ins_127287`); in Production, it will only be populated for accounts at applicable institutions.
+	// A unique and persistent identifier for depository accounts that can be used to trace multiple instances of the same account across different Items. This field is currently supported only for Items at institutions that use Tokenized Account Numbers (Chase, PNC, and US Bank). Because these accounts have a different account number each time they are linked, this field may be used instead of the account number to uniquely identify an account across multiple Items for payments use cases, helping to reduce duplicate Items or attempted fraud. In Sandbox, this field is populated at Chase (`ins_56`), PNC (`ins_13`), US Bank (`ins_127990`), and Platypus OAuth Bank (`ins_127287`).
 	PersistentAccountID *string `json:"persistent_account_id,omitempty" url:"persistent_account_id,omitempty"`
 	// The annual percentage yield (APY) on an interest-bearing deposit account, expressed as a percentage (e.g. `4.25` means 4.25%). In the event that the APY is not provided by the financial institution, Plaid will return a value of `null`.
 	Apy            *float64               `json:"apy,omitempty" url:"apy,omitempty"`
@@ -3138,19 +3140,19 @@ var cashflowReportPaymentMetaNullableFields = map[string]*big.Int{
 type CashflowReportPaymentMeta struct {
 	// The transaction reference number supplied by the financial institution.
 	ReferenceNumber *string `json:"reference_number,omitempty" url:"reference_number,omitempty"`
-	// The ACH PPD ID for the payer.
+	// The ACH PPD ID for the payer. This field is not currently populated and is always `null`.
 	PpdID *string `json:"ppd_id,omitempty" url:"ppd_id,omitempty"`
-	// For transfers, the party that is receiving the transaction.
+	// For transfers, the party that is receiving the transaction. This field is not currently populated and is always `null`.
 	Payee *string `json:"payee,omitempty" url:"payee,omitempty"`
-	// The party initiating a wire transfer. Will be `null` if the transaction is not a wire transfer.
+	// The party initiating a wire transfer. This field is not currently populated and is always `null`.
 	ByOrderOf *string `json:"by_order_of,omitempty" url:"by_order_of,omitempty"`
-	// For transfers, the party that is paying the transaction.
+	// For transfers, the party that is paying the transaction. This field is not currently populated and is always `null`.
 	Payer *string `json:"payer,omitempty" url:"payer,omitempty"`
 	// The type of transfer, e.g. 'ACH'
 	PaymentMethod *string `json:"payment_method,omitempty" url:"payment_method,omitempty"`
 	// The name of the payment processor
 	PaymentProcessor *string `json:"payment_processor,omitempty" url:"payment_processor,omitempty"`
-	// The payer-supplied description of the transfer.
+	// The payer-supplied description of the transfer. This field is not currently populated and is always `null`.
 	Reason *string `json:"reason,omitempty" url:"reason,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted

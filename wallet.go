@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -59,6 +59,73 @@ func (w *WalletCreateRequest) MarshalJSON() ([]byte, error) {
 }
 
 var (
+	walletPayeeVerificationCreateRequestFieldIdempotencyKey = big.NewInt(1 << 0)
+	walletPayeeVerificationCreateRequestFieldWalletID       = big.NewInt(1 << 1)
+	walletPayeeVerificationCreateRequestFieldCounterparty   = big.NewInt(1 << 2)
+)
+
+type WalletPayeeVerificationCreateRequest struct {
+	IdempotencyKey WalletPayeeVerificationIdempotencyKey `json:"idempotency_key" url:"-"`
+	// The ID of the e-wallet the payout would be sent from
+	WalletID     string                                     `json:"wallet_id" url:"-"`
+	Counterparty *WalletPayeeVerificationCreateCounterparty `json:"counterparty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (w *WalletPayeeVerificationCreateRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if w.explicitFields != nil {
+		next.Set(w.explicitFields)
+	}
+	next.Or(next, field)
+	w.explicitFields = next
+}
+
+// SetIdempotencyKey sets the IdempotencyKey field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationCreateRequest) SetIdempotencyKey(idempotencyKey WalletPayeeVerificationIdempotencyKey) {
+	w.IdempotencyKey = idempotencyKey
+	w.require(walletPayeeVerificationCreateRequestFieldIdempotencyKey)
+}
+
+// SetWalletID sets the WalletID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationCreateRequest) SetWalletID(walletID string) {
+	w.WalletID = walletID
+	w.require(walletPayeeVerificationCreateRequestFieldWalletID)
+}
+
+// SetCounterparty sets the Counterparty field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationCreateRequest) SetCounterparty(counterparty *WalletPayeeVerificationCreateCounterparty) {
+	w.Counterparty = counterparty
+	w.require(walletPayeeVerificationCreateRequestFieldCounterparty)
+}
+
+func (w *WalletPayeeVerificationCreateRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler WalletPayeeVerificationCreateRequest
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*w = WalletPayeeVerificationCreateRequest(body)
+	return nil
+}
+
+func (w *WalletPayeeVerificationCreateRequest) MarshalJSON() ([]byte, error) {
+	type embed WalletPayeeVerificationCreateRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*w),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, w.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	walletTransactionExecuteRequestFieldIdempotencyKey        = big.NewInt(1 << 0)
 	walletTransactionExecuteRequestFieldWalletID              = big.NewInt(1 << 1)
 	walletTransactionExecuteRequestFieldCounterparty          = big.NewInt(1 << 2)
@@ -66,6 +133,7 @@ var (
 	walletTransactionExecuteRequestFieldUserID                = big.NewInt(1 << 4)
 	walletTransactionExecuteRequestFieldReference             = big.NewInt(1 << 5)
 	walletTransactionExecuteRequestFieldOriginatingFundSource = big.NewInt(1 << 6)
+	walletTransactionExecuteRequestFieldPayeeVerificationID   = big.NewInt(1 << 7)
 )
 
 type WalletTransactionExecuteRequest struct {
@@ -76,10 +144,12 @@ type WalletTransactionExecuteRequest struct {
 	Amount       *WalletTransactionAmount       `json:"amount" url:"-"`
 	// The `user_id` of the end user the transaction is for, as returned by [`/user/create`](https://plaid.com/docs/api/users/#usercreate). The user must have a `name` and either an email address or a phone number. Required for new integrations.
 	UserID *string `json:"user_id,omitempty" url:"-"`
-	// A reference for the transaction. This must be a string of 6 to 18 characters containing only letters, numbers, and spaces.
+	// A reference for the transaction. This must be a string of 6 to 18 characters containing only letters, numbers, and spaces. The characters must not all be the same.
 	// Ensure that the `reference` field is unique for each transaction.
 	Reference             string                 `json:"reference" url:"-"`
 	OriginatingFundSource *OriginatingFundSource `json:"originating_fund_source,omitempty" url:"-"`
+	// The ID of a payee verification from `/wallet/payee/verification/create`. The payout uses that check's result and does not run another check. Plaid rejects the request if the check is for a different wallet or a different payee account, or if the check's status is `ERROR`.
+	PayeeVerificationID *string `json:"payee_verification_id,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -143,6 +213,13 @@ func (w *WalletTransactionExecuteRequest) SetOriginatingFundSource(originatingFu
 	w.require(walletTransactionExecuteRequestFieldOriginatingFundSource)
 }
 
+// SetPayeeVerificationID sets the PayeeVerificationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletTransactionExecuteRequest) SetPayeeVerificationID(payeeVerificationID *string) {
+	w.PayeeVerificationID = payeeVerificationID
+	w.require(walletTransactionExecuteRequestFieldPayeeVerificationID)
+}
+
 func (w *WalletTransactionExecuteRequest) UnmarshalJSON(data []byte) error {
 	type unmarshaler WalletTransactionExecuteRequest
 	var body unmarshaler
@@ -204,6 +281,55 @@ func (w *WalletGetRequest) UnmarshalJSON(data []byte) error {
 
 func (w *WalletGetRequest) MarshalJSON() ([]byte, error) {
 	type embed WalletGetRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*w),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, w.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	walletPayeeVerificationGetRequestFieldPayeeVerificationID = big.NewInt(1 << 0)
+)
+
+type WalletPayeeVerificationGetRequest struct {
+	// The ID of the payee verification, as returned by `/wallet/payee/verification/create`
+	PayeeVerificationID string `json:"payee_verification_id" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (w *WalletPayeeVerificationGetRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if w.explicitFields != nil {
+		next.Set(w.explicitFields)
+	}
+	next.Or(next, field)
+	w.explicitFields = next
+}
+
+// SetPayeeVerificationID sets the PayeeVerificationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationGetRequest) SetPayeeVerificationID(payeeVerificationID string) {
+	w.PayeeVerificationID = payeeVerificationID
+	w.require(walletPayeeVerificationGetRequestFieldPayeeVerificationID)
+}
+
+func (w *WalletPayeeVerificationGetRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler WalletPayeeVerificationGetRequest
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*w = WalletPayeeVerificationGetRequest(body)
+	return nil
+}
+
+func (w *WalletPayeeVerificationGetRequest) MarshalJSON() ([]byte, error) {
+	type embed WalletPayeeVerificationGetRequest
 	var marshaler = struct {
 		embed
 	}{
@@ -1571,6 +1697,1020 @@ func (w *WalletNumbers) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", w)
+}
+
+var (
+	walletPayeeVerificationFieldPayeeVerificationID   = big.NewInt(1 << 0)
+	walletPayeeVerificationFieldWalletID              = big.NewInt(1 << 1)
+	walletPayeeVerificationFieldVerificationScheme    = big.NewInt(1 << 2)
+	walletPayeeVerificationFieldStatus                = big.NewInt(1 << 3)
+	walletPayeeVerificationFieldResultCode            = big.NewInt(1 << 4)
+	walletPayeeVerificationFieldMatchedName           = big.NewInt(1 << 5)
+	walletPayeeVerificationFieldMatchedHolderCategory = big.NewInt(1 << 6)
+	walletPayeeVerificationFieldCreatedAt             = big.NewInt(1 << 7)
+)
+
+// walletPayeeVerificationNullableFields maps the wire names of WalletPayeeVerification's nullable fields (required or optional) to their field bits.
+var walletPayeeVerificationNullableFields = map[string]*big.Int{
+	"result_code":             walletPayeeVerificationFieldResultCode,
+	"matched_name":            walletPayeeVerificationFieldMatchedName,
+	"matched_holder_category": walletPayeeVerificationFieldMatchedHolderCategory,
+}
+
+// The result of a payee verification check
+type WalletPayeeVerification struct {
+	// The ID of the payee verification
+	PayeeVerificationID string `json:"payee_verification_id" url:"payee_verification_id"`
+	// The ID of the e-wallet the check was run for
+	WalletID           string                             `json:"wallet_id" url:"wallet_id"`
+	VerificationScheme WalletPayeeVerificationScheme      `json:"verification_scheme" url:"verification_scheme"`
+	Status             WalletPayeeVerificationStatus      `json:"status" url:"status"`
+	ResultCode         *WalletPayeeVerificationResultCode `json:"result_code,omitempty" url:"result_code,omitempty"`
+	// The account holder name returned by the payee's bank, or `null` if none was returned.
+	MatchedName           *string                                       `json:"matched_name,omitempty" url:"matched_name,omitempty"`
+	MatchedHolderCategory *WalletPayeeVerificationMatchedHolderCategory `json:"matched_holder_category,omitempty" url:"matched_holder_category,omitempty"`
+	// Timestamp when the check was created, in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format.
+	CreatedAt time.Time `json:"created_at" url:"created_at"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (w *WalletPayeeVerification) GetPayeeVerificationID() string {
+	if w == nil {
+		return ""
+	}
+	return w.PayeeVerificationID
+}
+
+func (w *WalletPayeeVerification) GetWalletID() string {
+	if w == nil {
+		return ""
+	}
+	return w.WalletID
+}
+
+func (w *WalletPayeeVerification) GetVerificationScheme() WalletPayeeVerificationScheme {
+	if w == nil {
+		return ""
+	}
+	return w.VerificationScheme
+}
+
+func (w *WalletPayeeVerification) GetStatus() WalletPayeeVerificationStatus {
+	if w == nil {
+		return ""
+	}
+	return w.Status
+}
+
+func (w *WalletPayeeVerification) GetResultCode() *WalletPayeeVerificationResultCode {
+	if w == nil {
+		return nil
+	}
+	return w.ResultCode
+}
+
+func (w *WalletPayeeVerification) GetMatchedName() *string {
+	if w == nil {
+		return nil
+	}
+	return w.MatchedName
+}
+
+func (w *WalletPayeeVerification) GetMatchedHolderCategory() *WalletPayeeVerificationMatchedHolderCategory {
+	if w == nil {
+		return nil
+	}
+	return w.MatchedHolderCategory
+}
+
+func (w *WalletPayeeVerification) GetCreatedAt() time.Time {
+	if w == nil {
+		return time.Time{}
+	}
+	return w.CreatedAt
+}
+
+func (w *WalletPayeeVerification) GetExtraProperties() map[string]interface{} {
+	if w == nil {
+		return nil
+	}
+	return w.ExtraProperties
+}
+
+func (w *WalletPayeeVerification) require(field *big.Int) {
+	next := new(big.Int)
+	if w.explicitFields != nil {
+		next.Set(w.explicitFields)
+	}
+	next.Or(next, field)
+	w.explicitFields = next
+}
+
+// SetPayeeVerificationID sets the PayeeVerificationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerification) SetPayeeVerificationID(payeeVerificationID string) {
+	w.PayeeVerificationID = payeeVerificationID
+	w.require(walletPayeeVerificationFieldPayeeVerificationID)
+}
+
+// SetWalletID sets the WalletID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerification) SetWalletID(walletID string) {
+	w.WalletID = walletID
+	w.require(walletPayeeVerificationFieldWalletID)
+}
+
+// SetVerificationScheme sets the VerificationScheme field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerification) SetVerificationScheme(verificationScheme WalletPayeeVerificationScheme) {
+	w.VerificationScheme = verificationScheme
+	w.require(walletPayeeVerificationFieldVerificationScheme)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerification) SetStatus(status WalletPayeeVerificationStatus) {
+	w.Status = status
+	w.require(walletPayeeVerificationFieldStatus)
+}
+
+// SetResultCode sets the ResultCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerification) SetResultCode(resultCode *WalletPayeeVerificationResultCode) {
+	w.ResultCode = resultCode
+	w.require(walletPayeeVerificationFieldResultCode)
+}
+
+// SetMatchedName sets the MatchedName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerification) SetMatchedName(matchedName *string) {
+	w.MatchedName = matchedName
+	w.require(walletPayeeVerificationFieldMatchedName)
+}
+
+// SetMatchedHolderCategory sets the MatchedHolderCategory field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerification) SetMatchedHolderCategory(matchedHolderCategory *WalletPayeeVerificationMatchedHolderCategory) {
+	w.MatchedHolderCategory = matchedHolderCategory
+	w.require(walletPayeeVerificationFieldMatchedHolderCategory)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerification) SetCreatedAt(createdAt time.Time) {
+	w.CreatedAt = createdAt
+	w.require(walletPayeeVerificationFieldCreatedAt)
+}
+
+func (w *WalletPayeeVerification) UnmarshalJSON(data []byte) error {
+	type embed WalletPayeeVerification
+	var unmarshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+	}{
+		embed: embed(*w),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*w = WalletPayeeVerification(unmarshaler.embed)
+	w.CreatedAt = unmarshaler.CreatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *w)
+	if err != nil {
+		return err
+	}
+	w.ExtraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, walletPayeeVerificationNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		w.require(presentFields)
+	}
+	w.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (w *WalletPayeeVerification) MarshalJSON() ([]byte, error) {
+	type embed WalletPayeeVerification
+	var marshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+	}{
+		embed:     embed(*w),
+		CreatedAt: internal.NewDateTime(w.CreatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, w.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, w.ExtraProperties)
+}
+
+func (w *WalletPayeeVerification) String() string {
+	if w == nil {
+		return "<nil>"
+	}
+	if len(w.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(w.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(w); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", w)
+}
+
+var (
+	walletPayeeVerificationCreateCounterpartyFieldName           = big.NewInt(1 << 0)
+	walletPayeeVerificationCreateCounterpartyFieldHolderCategory = big.NewInt(1 << 1)
+	walletPayeeVerificationCreateCounterpartyFieldNumbers        = big.NewInt(1 << 2)
+)
+
+// The payee to check. `holder_category` is required when `numbers.bacs` is set.
+type WalletPayeeVerificationCreateCounterparty struct {
+	// The name of the payee
+	Name           string                                       `json:"name" url:"name"`
+	HolderCategory *WalletTransactionCounterpartyHolderCategory `json:"holder_category,omitempty" url:"holder_category,omitempty"`
+	Numbers        *WalletTransactionCounterpartyNumbers        `json:"numbers" url:"numbers"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (w *WalletPayeeVerificationCreateCounterparty) GetName() string {
+	if w == nil {
+		return ""
+	}
+	return w.Name
+}
+
+func (w *WalletPayeeVerificationCreateCounterparty) GetHolderCategory() *WalletTransactionCounterpartyHolderCategory {
+	if w == nil {
+		return nil
+	}
+	return w.HolderCategory
+}
+
+func (w *WalletPayeeVerificationCreateCounterparty) GetNumbers() *WalletTransactionCounterpartyNumbers {
+	if w == nil {
+		return nil
+	}
+	return w.Numbers
+}
+
+func (w *WalletPayeeVerificationCreateCounterparty) GetExtraProperties() map[string]interface{} {
+	if w == nil {
+		return nil
+	}
+	return w.ExtraProperties
+}
+
+func (w *WalletPayeeVerificationCreateCounterparty) require(field *big.Int) {
+	next := new(big.Int)
+	if w.explicitFields != nil {
+		next.Set(w.explicitFields)
+	}
+	next.Or(next, field)
+	w.explicitFields = next
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationCreateCounterparty) SetName(name string) {
+	w.Name = name
+	w.require(walletPayeeVerificationCreateCounterpartyFieldName)
+}
+
+// SetHolderCategory sets the HolderCategory field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationCreateCounterparty) SetHolderCategory(holderCategory *WalletTransactionCounterpartyHolderCategory) {
+	w.HolderCategory = holderCategory
+	w.require(walletPayeeVerificationCreateCounterpartyFieldHolderCategory)
+}
+
+// SetNumbers sets the Numbers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationCreateCounterparty) SetNumbers(numbers *WalletTransactionCounterpartyNumbers) {
+	w.Numbers = numbers
+	w.require(walletPayeeVerificationCreateCounterpartyFieldNumbers)
+}
+
+func (w *WalletPayeeVerificationCreateCounterparty) UnmarshalJSON(data []byte) error {
+	type embed WalletPayeeVerificationCreateCounterparty
+	var unmarshaler = struct {
+		embed
+	}{
+		embed: embed(*w),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*w = WalletPayeeVerificationCreateCounterparty(unmarshaler.embed)
+	extraProperties, err := internal.ExtractExtraProperties(data, *w)
+	if err != nil {
+		return err
+	}
+	w.ExtraProperties = extraProperties
+	w.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (w *WalletPayeeVerificationCreateCounterparty) MarshalJSON() ([]byte, error) {
+	type embed WalletPayeeVerificationCreateCounterparty
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*w),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, w.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, w.ExtraProperties)
+}
+
+func (w *WalletPayeeVerificationCreateCounterparty) String() string {
+	if w == nil {
+		return "<nil>"
+	}
+	if len(w.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(w.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(w); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", w)
+}
+
+var (
+	walletPayeeVerificationCreateResponseFieldPayeeVerificationID   = big.NewInt(1 << 0)
+	walletPayeeVerificationCreateResponseFieldWalletID              = big.NewInt(1 << 1)
+	walletPayeeVerificationCreateResponseFieldVerificationScheme    = big.NewInt(1 << 2)
+	walletPayeeVerificationCreateResponseFieldStatus                = big.NewInt(1 << 3)
+	walletPayeeVerificationCreateResponseFieldResultCode            = big.NewInt(1 << 4)
+	walletPayeeVerificationCreateResponseFieldMatchedName           = big.NewInt(1 << 5)
+	walletPayeeVerificationCreateResponseFieldMatchedHolderCategory = big.NewInt(1 << 6)
+	walletPayeeVerificationCreateResponseFieldCreatedAt             = big.NewInt(1 << 7)
+	walletPayeeVerificationCreateResponseFieldRequestID             = big.NewInt(1 << 8)
+)
+
+// walletPayeeVerificationCreateResponseNullableFields maps the wire names of WalletPayeeVerificationCreateResponse's nullable fields (required or optional) to their field bits.
+var walletPayeeVerificationCreateResponseNullableFields = map[string]*big.Int{
+	"result_code":             walletPayeeVerificationCreateResponseFieldResultCode,
+	"matched_name":            walletPayeeVerificationCreateResponseFieldMatchedName,
+	"matched_holder_category": walletPayeeVerificationCreateResponseFieldMatchedHolderCategory,
+}
+
+// WalletPayeeVerificationCreateResponse defines the response schema for `/wallet/payee/verification/create`
+type WalletPayeeVerificationCreateResponse struct {
+	// The ID of the payee verification
+	PayeeVerificationID string `json:"payee_verification_id" url:"payee_verification_id"`
+	// The ID of the e-wallet the check was run for
+	WalletID           string                             `json:"wallet_id" url:"wallet_id"`
+	VerificationScheme WalletPayeeVerificationScheme      `json:"verification_scheme" url:"verification_scheme"`
+	Status             WalletPayeeVerificationStatus      `json:"status" url:"status"`
+	ResultCode         *WalletPayeeVerificationResultCode `json:"result_code,omitempty" url:"result_code,omitempty"`
+	// The account holder name returned by the payee's bank, or `null` if none was returned.
+	MatchedName           *string                                       `json:"matched_name,omitempty" url:"matched_name,omitempty"`
+	MatchedHolderCategory *WalletPayeeVerificationMatchedHolderCategory `json:"matched_holder_category,omitempty" url:"matched_holder_category,omitempty"`
+	// Timestamp when the check was created, in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format.
+	CreatedAt time.Time `json:"created_at" url:"created_at"`
+	RequestID RequestID `json:"request_id" url:"request_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (w *WalletPayeeVerificationCreateResponse) GetPayeeVerificationID() string {
+	if w == nil {
+		return ""
+	}
+	return w.PayeeVerificationID
+}
+
+func (w *WalletPayeeVerificationCreateResponse) GetWalletID() string {
+	if w == nil {
+		return ""
+	}
+	return w.WalletID
+}
+
+func (w *WalletPayeeVerificationCreateResponse) GetVerificationScheme() WalletPayeeVerificationScheme {
+	if w == nil {
+		return ""
+	}
+	return w.VerificationScheme
+}
+
+func (w *WalletPayeeVerificationCreateResponse) GetStatus() WalletPayeeVerificationStatus {
+	if w == nil {
+		return ""
+	}
+	return w.Status
+}
+
+func (w *WalletPayeeVerificationCreateResponse) GetResultCode() *WalletPayeeVerificationResultCode {
+	if w == nil {
+		return nil
+	}
+	return w.ResultCode
+}
+
+func (w *WalletPayeeVerificationCreateResponse) GetMatchedName() *string {
+	if w == nil {
+		return nil
+	}
+	return w.MatchedName
+}
+
+func (w *WalletPayeeVerificationCreateResponse) GetMatchedHolderCategory() *WalletPayeeVerificationMatchedHolderCategory {
+	if w == nil {
+		return nil
+	}
+	return w.MatchedHolderCategory
+}
+
+func (w *WalletPayeeVerificationCreateResponse) GetCreatedAt() time.Time {
+	if w == nil {
+		return time.Time{}
+	}
+	return w.CreatedAt
+}
+
+func (w *WalletPayeeVerificationCreateResponse) GetRequestID() RequestID {
+	if w == nil {
+		return ""
+	}
+	return w.RequestID
+}
+
+func (w *WalletPayeeVerificationCreateResponse) GetExtraProperties() map[string]interface{} {
+	if w == nil {
+		return nil
+	}
+	return w.ExtraProperties
+}
+
+func (w *WalletPayeeVerificationCreateResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if w.explicitFields != nil {
+		next.Set(w.explicitFields)
+	}
+	next.Or(next, field)
+	w.explicitFields = next
+}
+
+// SetPayeeVerificationID sets the PayeeVerificationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationCreateResponse) SetPayeeVerificationID(payeeVerificationID string) {
+	w.PayeeVerificationID = payeeVerificationID
+	w.require(walletPayeeVerificationCreateResponseFieldPayeeVerificationID)
+}
+
+// SetWalletID sets the WalletID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationCreateResponse) SetWalletID(walletID string) {
+	w.WalletID = walletID
+	w.require(walletPayeeVerificationCreateResponseFieldWalletID)
+}
+
+// SetVerificationScheme sets the VerificationScheme field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationCreateResponse) SetVerificationScheme(verificationScheme WalletPayeeVerificationScheme) {
+	w.VerificationScheme = verificationScheme
+	w.require(walletPayeeVerificationCreateResponseFieldVerificationScheme)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationCreateResponse) SetStatus(status WalletPayeeVerificationStatus) {
+	w.Status = status
+	w.require(walletPayeeVerificationCreateResponseFieldStatus)
+}
+
+// SetResultCode sets the ResultCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationCreateResponse) SetResultCode(resultCode *WalletPayeeVerificationResultCode) {
+	w.ResultCode = resultCode
+	w.require(walletPayeeVerificationCreateResponseFieldResultCode)
+}
+
+// SetMatchedName sets the MatchedName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationCreateResponse) SetMatchedName(matchedName *string) {
+	w.MatchedName = matchedName
+	w.require(walletPayeeVerificationCreateResponseFieldMatchedName)
+}
+
+// SetMatchedHolderCategory sets the MatchedHolderCategory field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationCreateResponse) SetMatchedHolderCategory(matchedHolderCategory *WalletPayeeVerificationMatchedHolderCategory) {
+	w.MatchedHolderCategory = matchedHolderCategory
+	w.require(walletPayeeVerificationCreateResponseFieldMatchedHolderCategory)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationCreateResponse) SetCreatedAt(createdAt time.Time) {
+	w.CreatedAt = createdAt
+	w.require(walletPayeeVerificationCreateResponseFieldCreatedAt)
+}
+
+// SetRequestID sets the RequestID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationCreateResponse) SetRequestID(requestID RequestID) {
+	w.RequestID = requestID
+	w.require(walletPayeeVerificationCreateResponseFieldRequestID)
+}
+
+func (w *WalletPayeeVerificationCreateResponse) UnmarshalJSON(data []byte) error {
+	type embed WalletPayeeVerificationCreateResponse
+	var unmarshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+	}{
+		embed: embed(*w),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*w = WalletPayeeVerificationCreateResponse(unmarshaler.embed)
+	w.CreatedAt = unmarshaler.CreatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *w)
+	if err != nil {
+		return err
+	}
+	w.ExtraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, walletPayeeVerificationCreateResponseNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		w.require(presentFields)
+	}
+	w.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (w *WalletPayeeVerificationCreateResponse) MarshalJSON() ([]byte, error) {
+	type embed WalletPayeeVerificationCreateResponse
+	var marshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+	}{
+		embed:     embed(*w),
+		CreatedAt: internal.NewDateTime(w.CreatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, w.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, w.ExtraProperties)
+}
+
+func (w *WalletPayeeVerificationCreateResponse) String() string {
+	if w == nil {
+		return "<nil>"
+	}
+	if len(w.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(w.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(w); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", w)
+}
+
+var (
+	walletPayeeVerificationGetResponseFieldPayeeVerificationID   = big.NewInt(1 << 0)
+	walletPayeeVerificationGetResponseFieldWalletID              = big.NewInt(1 << 1)
+	walletPayeeVerificationGetResponseFieldVerificationScheme    = big.NewInt(1 << 2)
+	walletPayeeVerificationGetResponseFieldStatus                = big.NewInt(1 << 3)
+	walletPayeeVerificationGetResponseFieldResultCode            = big.NewInt(1 << 4)
+	walletPayeeVerificationGetResponseFieldMatchedName           = big.NewInt(1 << 5)
+	walletPayeeVerificationGetResponseFieldMatchedHolderCategory = big.NewInt(1 << 6)
+	walletPayeeVerificationGetResponseFieldCreatedAt             = big.NewInt(1 << 7)
+	walletPayeeVerificationGetResponseFieldRequestID             = big.NewInt(1 << 8)
+)
+
+// walletPayeeVerificationGetResponseNullableFields maps the wire names of WalletPayeeVerificationGetResponse's nullable fields (required or optional) to their field bits.
+var walletPayeeVerificationGetResponseNullableFields = map[string]*big.Int{
+	"result_code":             walletPayeeVerificationGetResponseFieldResultCode,
+	"matched_name":            walletPayeeVerificationGetResponseFieldMatchedName,
+	"matched_holder_category": walletPayeeVerificationGetResponseFieldMatchedHolderCategory,
+}
+
+// WalletPayeeVerificationGetResponse defines the response schema for `/wallet/payee/verification/get`
+type WalletPayeeVerificationGetResponse struct {
+	// The ID of the payee verification
+	PayeeVerificationID string `json:"payee_verification_id" url:"payee_verification_id"`
+	// The ID of the e-wallet the check was run for
+	WalletID           string                             `json:"wallet_id" url:"wallet_id"`
+	VerificationScheme WalletPayeeVerificationScheme      `json:"verification_scheme" url:"verification_scheme"`
+	Status             WalletPayeeVerificationStatus      `json:"status" url:"status"`
+	ResultCode         *WalletPayeeVerificationResultCode `json:"result_code,omitempty" url:"result_code,omitempty"`
+	// The account holder name returned by the payee's bank, or `null` if none was returned.
+	MatchedName           *string                                       `json:"matched_name,omitempty" url:"matched_name,omitempty"`
+	MatchedHolderCategory *WalletPayeeVerificationMatchedHolderCategory `json:"matched_holder_category,omitempty" url:"matched_holder_category,omitempty"`
+	// Timestamp when the check was created, in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format.
+	CreatedAt time.Time `json:"created_at" url:"created_at"`
+	RequestID RequestID `json:"request_id" url:"request_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (w *WalletPayeeVerificationGetResponse) GetPayeeVerificationID() string {
+	if w == nil {
+		return ""
+	}
+	return w.PayeeVerificationID
+}
+
+func (w *WalletPayeeVerificationGetResponse) GetWalletID() string {
+	if w == nil {
+		return ""
+	}
+	return w.WalletID
+}
+
+func (w *WalletPayeeVerificationGetResponse) GetVerificationScheme() WalletPayeeVerificationScheme {
+	if w == nil {
+		return ""
+	}
+	return w.VerificationScheme
+}
+
+func (w *WalletPayeeVerificationGetResponse) GetStatus() WalletPayeeVerificationStatus {
+	if w == nil {
+		return ""
+	}
+	return w.Status
+}
+
+func (w *WalletPayeeVerificationGetResponse) GetResultCode() *WalletPayeeVerificationResultCode {
+	if w == nil {
+		return nil
+	}
+	return w.ResultCode
+}
+
+func (w *WalletPayeeVerificationGetResponse) GetMatchedName() *string {
+	if w == nil {
+		return nil
+	}
+	return w.MatchedName
+}
+
+func (w *WalletPayeeVerificationGetResponse) GetMatchedHolderCategory() *WalletPayeeVerificationMatchedHolderCategory {
+	if w == nil {
+		return nil
+	}
+	return w.MatchedHolderCategory
+}
+
+func (w *WalletPayeeVerificationGetResponse) GetCreatedAt() time.Time {
+	if w == nil {
+		return time.Time{}
+	}
+	return w.CreatedAt
+}
+
+func (w *WalletPayeeVerificationGetResponse) GetRequestID() RequestID {
+	if w == nil {
+		return ""
+	}
+	return w.RequestID
+}
+
+func (w *WalletPayeeVerificationGetResponse) GetExtraProperties() map[string]interface{} {
+	if w == nil {
+		return nil
+	}
+	return w.ExtraProperties
+}
+
+func (w *WalletPayeeVerificationGetResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if w.explicitFields != nil {
+		next.Set(w.explicitFields)
+	}
+	next.Or(next, field)
+	w.explicitFields = next
+}
+
+// SetPayeeVerificationID sets the PayeeVerificationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationGetResponse) SetPayeeVerificationID(payeeVerificationID string) {
+	w.PayeeVerificationID = payeeVerificationID
+	w.require(walletPayeeVerificationGetResponseFieldPayeeVerificationID)
+}
+
+// SetWalletID sets the WalletID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationGetResponse) SetWalletID(walletID string) {
+	w.WalletID = walletID
+	w.require(walletPayeeVerificationGetResponseFieldWalletID)
+}
+
+// SetVerificationScheme sets the VerificationScheme field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationGetResponse) SetVerificationScheme(verificationScheme WalletPayeeVerificationScheme) {
+	w.VerificationScheme = verificationScheme
+	w.require(walletPayeeVerificationGetResponseFieldVerificationScheme)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationGetResponse) SetStatus(status WalletPayeeVerificationStatus) {
+	w.Status = status
+	w.require(walletPayeeVerificationGetResponseFieldStatus)
+}
+
+// SetResultCode sets the ResultCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationGetResponse) SetResultCode(resultCode *WalletPayeeVerificationResultCode) {
+	w.ResultCode = resultCode
+	w.require(walletPayeeVerificationGetResponseFieldResultCode)
+}
+
+// SetMatchedName sets the MatchedName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationGetResponse) SetMatchedName(matchedName *string) {
+	w.MatchedName = matchedName
+	w.require(walletPayeeVerificationGetResponseFieldMatchedName)
+}
+
+// SetMatchedHolderCategory sets the MatchedHolderCategory field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationGetResponse) SetMatchedHolderCategory(matchedHolderCategory *WalletPayeeVerificationMatchedHolderCategory) {
+	w.MatchedHolderCategory = matchedHolderCategory
+	w.require(walletPayeeVerificationGetResponseFieldMatchedHolderCategory)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationGetResponse) SetCreatedAt(createdAt time.Time) {
+	w.CreatedAt = createdAt
+	w.require(walletPayeeVerificationGetResponseFieldCreatedAt)
+}
+
+// SetRequestID sets the RequestID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WalletPayeeVerificationGetResponse) SetRequestID(requestID RequestID) {
+	w.RequestID = requestID
+	w.require(walletPayeeVerificationGetResponseFieldRequestID)
+}
+
+func (w *WalletPayeeVerificationGetResponse) UnmarshalJSON(data []byte) error {
+	type embed WalletPayeeVerificationGetResponse
+	var unmarshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+	}{
+		embed: embed(*w),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*w = WalletPayeeVerificationGetResponse(unmarshaler.embed)
+	w.CreatedAt = unmarshaler.CreatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *w)
+	if err != nil {
+		return err
+	}
+	w.ExtraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, walletPayeeVerificationGetResponseNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		w.require(presentFields)
+	}
+	w.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (w *WalletPayeeVerificationGetResponse) MarshalJSON() ([]byte, error) {
+	type embed WalletPayeeVerificationGetResponse
+	var marshaler = struct {
+		embed
+		CreatedAt *internal.DateTime `json:"created_at"`
+	}{
+		embed:     embed(*w),
+		CreatedAt: internal.NewDateTime(w.CreatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, w.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, w.ExtraProperties)
+}
+
+func (w *WalletPayeeVerificationGetResponse) String() string {
+	if w == nil {
+		return "<nil>"
+	}
+	if len(w.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(w.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(w); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", w)
+}
+
+// A random key provided by the client, per unique payee verification. Maximum of 128 characters.
+//
+// The API supports idempotency for safely retrying requests without running the same check twice. If a request to create a payee verification fails due to a network connection error, then after a minimum delay of one minute, you can retry the request with the same idempotency key to guarantee that only a single payee verification is created. If the request was successfully processed, a request that uses the same idempotency key and was received within 48 hours of the first request returns the first payee verification instead of running a new check.
+type WalletPayeeVerificationIdempotencyKey = string
+
+// The type of account holder the bank reported for the account. It is set only when it differs from the holder category in the request.
+type WalletPayeeVerificationMatchedHolderCategory string
+
+const (
+	WalletPayeeVerificationMatchedHolderCategoryPersonal WalletPayeeVerificationMatchedHolderCategory = "personal"
+	WalletPayeeVerificationMatchedHolderCategoryBusiness WalletPayeeVerificationMatchedHolderCategory = "business"
+)
+
+func NewWalletPayeeVerificationMatchedHolderCategoryFromString(s string) (WalletPayeeVerificationMatchedHolderCategory, error) {
+	switch s {
+	case "personal":
+		return WalletPayeeVerificationMatchedHolderCategoryPersonal, nil
+	case "business":
+		return WalletPayeeVerificationMatchedHolderCategoryBusiness, nil
+	}
+	var t WalletPayeeVerificationMatchedHolderCategory
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (w WalletPayeeVerificationMatchedHolderCategory) Ptr() *WalletPayeeVerificationMatchedHolderCategory {
+	return &w
+}
+
+// The reason for the `status`. It is `null` when `status` is `ERROR`. Use the code, not its description, for programmatic decisions.
+//
+// `FULL_MATCH`: The payee name matches the account holder name. The account type also matches where it was checked. Status is `FULL_MATCH`.
+//
+// `NAME_PARTIAL_MATCH`: The payee name is similar to the account holder name but is not a full match. Status is `PARTIAL_MATCH`.
+//
+// `ACCOUNT_TYPE_MISMATCH`: The name matches, but the account is personal when business was specified, or the other way round. Status is `PARTIAL_MATCH`.
+//
+// `NAME_PARTIAL_MATCH_ACCOUNT_TYPE_MISMATCH`: The name is a partial match and the account type also differs. Status is `PARTIAL_MATCH`.
+//
+// `NO_MATCH`: The details do not match the account records, and no more specific reason is available. Status is `NO_MATCH`.
+//
+// `ACCOUNT_NOT_FOUND`: The payee's bank reports that no account exists for the account details provided. Status is `NO_MATCH`.
+//
+// `SECONDARY_REFERENCE_INVALID`: The secondary reference for the account, such as a building society roll number, could not identify the account. Status is `CHECK_NOT_POSSIBLE`.
+//
+// `ACCOUNT_NOT_SUPPORTED`: The account does not support payee verification. Status is `CHECK_NOT_POSSIBLE`.
+//
+// `ACCOUNT_SWITCHED`: The account has been switched to another bank through the Current Account Switch Service. Get updated account details before checking again. Status is `CHECK_NOT_POSSIBLE`.
+//
+// `INSTITUTION_NOT_ENROLLED`: The payee's bank does not take part in the verification scheme. Status is `CHECK_NOT_POSSIBLE`.
+//
+// `INSTITUTION_NO_RESPONSE`: The payee's bank did not respond to the check, so no conclusion about a match is available. Status is `CHECK_NOT_POSSIBLE`.
+//
+// `PAYEE_OPTED_OUT`: The payee has opted out of name checks at their bank. Status is `CHECK_NOT_POSSIBLE`.
+//
+// `CHECK_NOT_POSSIBLE`: The check could not be performed and no more specific reason is available. This does not mean the details are incorrect. Status is `CHECK_NOT_POSSIBLE`.
+type WalletPayeeVerificationResultCode string
+
+const (
+	WalletPayeeVerificationResultCodeFullMatch                           WalletPayeeVerificationResultCode = "FULL_MATCH"
+	WalletPayeeVerificationResultCodeNamePartialMatch                    WalletPayeeVerificationResultCode = "NAME_PARTIAL_MATCH"
+	WalletPayeeVerificationResultCodeAccountTypeMismatch                 WalletPayeeVerificationResultCode = "ACCOUNT_TYPE_MISMATCH"
+	WalletPayeeVerificationResultCodeNamePartialMatchAccountTypeMismatch WalletPayeeVerificationResultCode = "NAME_PARTIAL_MATCH_ACCOUNT_TYPE_MISMATCH"
+	WalletPayeeVerificationResultCodeNoMatch                             WalletPayeeVerificationResultCode = "NO_MATCH"
+	WalletPayeeVerificationResultCodeAccountNotFound                     WalletPayeeVerificationResultCode = "ACCOUNT_NOT_FOUND"
+	WalletPayeeVerificationResultCodeSecondaryReferenceInvalid           WalletPayeeVerificationResultCode = "SECONDARY_REFERENCE_INVALID"
+	WalletPayeeVerificationResultCodeAccountNotSupported                 WalletPayeeVerificationResultCode = "ACCOUNT_NOT_SUPPORTED"
+	WalletPayeeVerificationResultCodeAccountSwitched                     WalletPayeeVerificationResultCode = "ACCOUNT_SWITCHED"
+	WalletPayeeVerificationResultCodeInstitutionNotEnrolled              WalletPayeeVerificationResultCode = "INSTITUTION_NOT_ENROLLED"
+	WalletPayeeVerificationResultCodeInstitutionNoResponse               WalletPayeeVerificationResultCode = "INSTITUTION_NO_RESPONSE"
+	WalletPayeeVerificationResultCodePayeeOptedOut                       WalletPayeeVerificationResultCode = "PAYEE_OPTED_OUT"
+	WalletPayeeVerificationResultCodeCheckNotPossible                    WalletPayeeVerificationResultCode = "CHECK_NOT_POSSIBLE"
+)
+
+func NewWalletPayeeVerificationResultCodeFromString(s string) (WalletPayeeVerificationResultCode, error) {
+	switch s {
+	case "FULL_MATCH":
+		return WalletPayeeVerificationResultCodeFullMatch, nil
+	case "NAME_PARTIAL_MATCH":
+		return WalletPayeeVerificationResultCodeNamePartialMatch, nil
+	case "ACCOUNT_TYPE_MISMATCH":
+		return WalletPayeeVerificationResultCodeAccountTypeMismatch, nil
+	case "NAME_PARTIAL_MATCH_ACCOUNT_TYPE_MISMATCH":
+		return WalletPayeeVerificationResultCodeNamePartialMatchAccountTypeMismatch, nil
+	case "NO_MATCH":
+		return WalletPayeeVerificationResultCodeNoMatch, nil
+	case "ACCOUNT_NOT_FOUND":
+		return WalletPayeeVerificationResultCodeAccountNotFound, nil
+	case "SECONDARY_REFERENCE_INVALID":
+		return WalletPayeeVerificationResultCodeSecondaryReferenceInvalid, nil
+	case "ACCOUNT_NOT_SUPPORTED":
+		return WalletPayeeVerificationResultCodeAccountNotSupported, nil
+	case "ACCOUNT_SWITCHED":
+		return WalletPayeeVerificationResultCodeAccountSwitched, nil
+	case "INSTITUTION_NOT_ENROLLED":
+		return WalletPayeeVerificationResultCodeInstitutionNotEnrolled, nil
+	case "INSTITUTION_NO_RESPONSE":
+		return WalletPayeeVerificationResultCodeInstitutionNoResponse, nil
+	case "PAYEE_OPTED_OUT":
+		return WalletPayeeVerificationResultCodePayeeOptedOut, nil
+	case "CHECK_NOT_POSSIBLE":
+		return WalletPayeeVerificationResultCodeCheckNotPossible, nil
+	}
+	var t WalletPayeeVerificationResultCode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (w WalletPayeeVerificationResultCode) Ptr() *WalletPayeeVerificationResultCode {
+	return &w
+}
+
+// The payee verification scheme Plaid used for the check. It is chosen from the account details you provide.
+//
+// `COP`: Confirmation of Payee, used for UK accounts.
+//
+// `VOP`: Verification of Payee, used for accounts identified by an IBAN.
+type WalletPayeeVerificationScheme string
+
+const (
+	WalletPayeeVerificationSchemeCop WalletPayeeVerificationScheme = "COP"
+	WalletPayeeVerificationSchemeVop WalletPayeeVerificationScheme = "VOP"
+)
+
+func NewWalletPayeeVerificationSchemeFromString(s string) (WalletPayeeVerificationScheme, error) {
+	switch s {
+	case "COP":
+		return WalletPayeeVerificationSchemeCop, nil
+	case "VOP":
+		return WalletPayeeVerificationSchemeVop, nil
+	}
+	var t WalletPayeeVerificationScheme
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (w WalletPayeeVerificationScheme) Ptr() *WalletPayeeVerificationScheme {
+	return &w
+}
+
+// The outcome of a payee verification check. The values match `payee_verification_status` on wallet transactions.
+//
+// `FULL_MATCH`: The payee name fully matches the account holder.
+//
+// `PARTIAL_MATCH`: The payee name partially matches the account holder, or the account type differs.
+//
+// `NO_MATCH`: The payee name does not match the account holder, or the account was not found.
+//
+// `ERROR`: An error occurred during payee verification.
+//
+// `CHECK_NOT_POSSIBLE`: Payee verification could not be performed.
+type WalletPayeeVerificationStatus string
+
+const (
+	WalletPayeeVerificationStatusFullMatch        WalletPayeeVerificationStatus = "FULL_MATCH"
+	WalletPayeeVerificationStatusPartialMatch     WalletPayeeVerificationStatus = "PARTIAL_MATCH"
+	WalletPayeeVerificationStatusNoMatch          WalletPayeeVerificationStatus = "NO_MATCH"
+	WalletPayeeVerificationStatusError            WalletPayeeVerificationStatus = "ERROR"
+	WalletPayeeVerificationStatusCheckNotPossible WalletPayeeVerificationStatus = "CHECK_NOT_POSSIBLE"
+)
+
+func NewWalletPayeeVerificationStatusFromString(s string) (WalletPayeeVerificationStatus, error) {
+	switch s {
+	case "FULL_MATCH":
+		return WalletPayeeVerificationStatusFullMatch, nil
+	case "PARTIAL_MATCH":
+		return WalletPayeeVerificationStatusPartialMatch, nil
+	case "NO_MATCH":
+		return WalletPayeeVerificationStatusNoMatch, nil
+	case "ERROR":
+		return WalletPayeeVerificationStatusError, nil
+	case "CHECK_NOT_POSSIBLE":
+		return WalletPayeeVerificationStatusCheckNotPossible, nil
+	}
+	var t WalletPayeeVerificationStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (w WalletPayeeVerificationStatus) Ptr() *WalletPayeeVerificationStatus {
+	return &w
 }
 
 // The payment scheme used to execute this transaction. This is present only for transaction types `PAYOUT` and `REFUND`.

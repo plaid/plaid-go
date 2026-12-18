@@ -7,26 +7,26 @@ import (
 	http "net/http"
 	os "os"
 
-	plaid "github.com/plaid/plaid-go/v51"
-	core "github.com/plaid/plaid-go/v51/core"
-	internal "github.com/plaid/plaid-go/v51/internal"
-	option "github.com/plaid/plaid-go/v51/option"
-	authorization "github.com/plaid/plaid-go/v51/transfer/authorization"
-	balance "github.com/plaid/plaid-go/v51/transfer/balance"
-	capabilities "github.com/plaid/plaid-go/v51/transfer/capabilities"
-	configuration "github.com/plaid/plaid-go/v51/transfer/configuration"
-	diligence "github.com/plaid/plaid-go/v51/transfer/diligence"
-	event "github.com/plaid/plaid-go/v51/transfer/event"
-	intent "github.com/plaid/plaid-go/v51/transfer/intent"
-	ledger "github.com/plaid/plaid-go/v51/transfer/ledger"
-	metrics "github.com/plaid/plaid-go/v51/transfer/metrics"
-	originator "github.com/plaid/plaid-go/v51/transfer/originator"
-	platform "github.com/plaid/plaid-go/v51/transfer/platform"
-	questionnaire "github.com/plaid/plaid-go/v51/transfer/questionnaire"
-	recurring "github.com/plaid/plaid-go/v51/transfer/recurring"
-	refund "github.com/plaid/plaid-go/v51/transfer/refund"
-	repayment "github.com/plaid/plaid-go/v51/transfer/repayment"
-	sweep "github.com/plaid/plaid-go/v51/transfer/sweep"
+	plaid "github.com/plaid/plaid-go/v52"
+	core "github.com/plaid/plaid-go/v52/core"
+	internal "github.com/plaid/plaid-go/v52/internal"
+	option "github.com/plaid/plaid-go/v52/option"
+	authorization "github.com/plaid/plaid-go/v52/transfer/authorization"
+	balance "github.com/plaid/plaid-go/v52/transfer/balance"
+	capabilities "github.com/plaid/plaid-go/v52/transfer/capabilities"
+	configuration "github.com/plaid/plaid-go/v52/transfer/configuration"
+	diligence "github.com/plaid/plaid-go/v52/transfer/diligence"
+	event "github.com/plaid/plaid-go/v52/transfer/event"
+	intent "github.com/plaid/plaid-go/v52/transfer/intent"
+	ledger "github.com/plaid/plaid-go/v52/transfer/ledger"
+	metrics "github.com/plaid/plaid-go/v52/transfer/metrics"
+	originator "github.com/plaid/plaid-go/v52/transfer/originator"
+	platform "github.com/plaid/plaid-go/v52/transfer/platform"
+	questionnaire "github.com/plaid/plaid-go/v52/transfer/questionnaire"
+	recurring "github.com/plaid/plaid-go/v52/transfer/recurring"
+	refund "github.com/plaid/plaid-go/v52/transfer/refund"
+	repayment "github.com/plaid/plaid-go/v52/transfer/repayment"
+	sweep "github.com/plaid/plaid-go/v52/transfer/sweep"
 )
 
 type Client struct {
@@ -280,7 +280,7 @@ func (c *Client) MigrateAccount(
 
 // Use the `/transfer/return/recover` endpoint to notify Plaid that you have recovered some or all of the loss on a returned guaranteed transfer.
 //
-// Recovery can be reported in full or in parts; the sum of recovered amounts across calls cannot exceed the guaranteed amount of the original transfer.
+// Recovery can be reported in full or in parts. Plaid debits your Ledger for at most the guaranteed amount of the original transfer. If a call would bring the total recovered past the guaranteed amount, only the remaining amount will be debited. If earlier calls already add up to the guaranteed amount, the call succeeds without a debit or a `client_return_recovered` event.
 //
 // This endpoint is available only if joint return recovery is enabled for your client. To enable it, contact your account manager.
 //

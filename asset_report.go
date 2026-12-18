@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 )
 
@@ -86,7 +86,7 @@ var (
 
 type AssetReportAuditCopyCreateRequest struct {
 	AssetReportToken AssetReportToken `json:"asset_report_token" url:"-"`
-	// The `auditor_id` of the third party with whom you would like to share the Asset Report.
+	// The `auditor_id` of the third party with whom you would like to share the Asset Report. If omitted, the Audit Copy is shared with both Fannie Mae and Freddie Mac.
 	AuditorID *string `json:"auditor_id,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted

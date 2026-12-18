@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -32,9 +32,9 @@ var (
 type PartnerCustomerCreateRequest struct {
 	// The company name of the end customer being created. This will be used to display the end customer in the Plaid Dashboard. It will not be shown to end users.
 	CompanyName string `json:"company_name" url:"-"`
-	// Denotes whether or not the partner has completed attestation of diligence for the end customer to be created.
+	// Must be `true`. Confirms that the partner has completed diligence on the end customer to be created.
 	IsDiligenceAttested bool `json:"is_diligence_attested" url:"-"`
-	// The products to be enabled for the end customer. If empty or `null`, this field will default to the products enabled for the reseller at the time this endpoint is called.
+	// The products to be enabled for the end customer. If empty or `null`, defaults to the products enabled for the reseller in the end customer's country, excluding Transfer.
 	Products []Products `json:"products,omitempty" url:"-"`
 	// If `true`, the end customer's default Link customization will be set to match the partner's. You can always change the end customer's Link customization in the Plaid Dashboard. See the [Link Customization docs](https://plaid.com/docs/link/customization/) for more information. If you require the ability to programmatically create end customers using multiple different Link customization profiles, contact your Plaid account manager for assistance.
 	//
@@ -52,7 +52,7 @@ type PartnerCustomerCreateRequest struct {
 	BillingContact      *PartnerEndCustomerBillingContact      `json:"billing_contact,omitempty" url:"-"`
 	CustomerSupportInfo *PartnerEndCustomerCustomerSupportInfo `json:"customer_support_info,omitempty" url:"-"`
 	Address             *PartnerEndCustomerAddress             `json:"address" url:"-"`
-	// Denotes whether the partner has forwarded the Plaid bank addendum to the end customer.
+	// Must be `true`. Confirms that the partner has forwarded the Plaid bank addendum to the end customer.
 	IsBankAddendumCompleted bool                                     `json:"is_bank_addendum_completed" url:"-"`
 	AssetsUnderManagement   *PartnerEndCustomerAssetsUnderManagement `json:"assets_under_management,omitempty" url:"-"`
 	// A list of URIs indicating the destination(s) where a user can be forwarded after completing the Link flow; used to support OAuth authentication flows when launching Link in the browser or another app. URIs should not contain any query parameters. When used in Production, URIs must use https. To modify redirect URIs for an end customer after creating them, go to the end customer's [API page](https://dashboard.plaid.com/team/api) in the Dashboard.
@@ -2349,8 +2349,9 @@ var (
 
 // Assets under management for the given end customer. Required for end customers with monthly service commitments.
 type PartnerEndCustomerAssetsUnderManagement struct {
-	Amount          float64 `json:"amount" url:"amount"`
-	IsoCurrencyCode string  `json:"iso_currency_code" url:"iso_currency_code"`
+	Amount float64 `json:"amount" url:"amount"`
+	// The ISO-4217 currency code. Only `USD` is supported.
+	IsoCurrencyCode string `json:"iso_currency_code" url:"iso_currency_code"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`

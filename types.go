@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -842,7 +842,7 @@ var accountBalanceNullableFields = map[string]*big.Int{
 
 // A set of fields describing the balance for an account. For real-time values, use `/accounts/balance/get` or `/signal/evaluate` (with a Balance-only ruleset), which are fetched live from the institution at request time. Values returned by other endpoints may be cached, or adjusted by Plaid to reflect transaction activity received since the last refresh.
 type AccountBalance struct {
-	// The amount of funds available to be withdrawn from the account, as determined by the financial institution.
+	// The amount of funds available to be withdrawn from the account, as determined by the financial institution. If an institution reports only one balance, Plaid may return that value as both `available` and `current`.
 	//
 	// For `credit`-type accounts, the `available` balance typically equals the `limit` less the `current` balance, less any pending outflows plus any pending inflows.
 	//
@@ -856,7 +856,7 @@ type AccountBalance struct {
 	//
 	// If `current` is `null` this field is guaranteed not to be `null`, unless you have opted into enabling [limited-purpose checking accounts](https://plaid.com/docs/auth/#enabling-limited-purpose-checking-accounts), which always have `null` values for both `available` and `current` balance.
 	Available *float64 `json:"available,omitempty" url:"available,omitempty"`
-	// The total amount of funds in or owed by the account.
+	// The total amount of funds in or owed by the account. If an institution reports only one balance, Plaid may return that value as both `available` and `current`.
 	//
 	// For `credit`-type accounts, a positive balance indicates the amount owed; a negative amount indicates the lender owing the account holder.
 	//
@@ -882,7 +882,7 @@ type AccountBalance struct {
 	UnofficialCurrencyCode *string `json:"unofficial_currency_code,omitempty" url:"unofficial_currency_code,omitempty"`
 	// Timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format (`YYYY-MM-DDTHH:mm:ssZ`) indicating the last time the balance was updated.
 	//
-	// This field is returned only when the institution is `ins_128026` (Capital One) or `ins_136439` (Apple Card).
+	// This field is returned only when the institution is `ins_136439` (Apple Card).
 	LastUpdatedDatetime *time.Time `json:"last_updated_datetime,omitempty" url:"last_updated_datetime,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -1096,9 +1096,11 @@ type AccountBase struct {
 	// The name of the account, either assigned by the user or by the financial institution itself
 	Name string `json:"name" url:"name"`
 	// The official name of the account as given by the financial institution
-	OfficialName *string         `json:"official_name,omitempty" url:"official_name,omitempty"`
-	Type         AccountType     `json:"type" url:"type"`
-	Subtype      *AccountSubtype `json:"subtype,omitempty" url:"subtype,omitempty"`
+	OfficialName *string `json:"official_name,omitempty" url:"official_name,omitempty"`
+	// Plaid updates this value each time it refreshes the account's data, so it can change after the account is first linked. Read it from each response instead of storing the value from the initial Link session. Plaid doesn't send a webhook when this value changes.
+	Type AccountType `json:"type" url:"type"`
+	// Plaid updates this value each time it refreshes the account's data, so it can change after the account is first linked. Read it from each response instead of storing the value from the initial Link session. Plaid doesn't send a webhook when this value changes.
+	Subtype *AccountSubtype `json:"subtype,omitempty" url:"subtype,omitempty"`
 	// Indicates an Item's micro-deposit-based verification or database verification status. This field is only populated when using Auth and falling back to micro-deposit or database verification. Possible values are:
 	//
 	// `pending_automatic_verification`: The Item is pending automatic verification.
@@ -1128,7 +1130,7 @@ type AccountBase struct {
 	// The account holder name that was used for micro-deposit and/or database verification. Only returned for Auth Items created via micro-deposit or database verification. This name was manually-entered by the user during Link, unless it was otherwise provided via the `user.legal_name` request field in `/link/token/create` for the Link session that created the Item.
 	VerificationName     *string                      `json:"verification_name,omitempty" url:"verification_name,omitempty"`
 	VerificationInsights *AccountVerificationInsights `json:"verification_insights,omitempty" url:"verification_insights,omitempty"`
-	// A unique and persistent identifier for accounts that can be used to trace multiple instances of the same account across different Items for depository accounts. This field is currently supported only for Items at institutions that use Tokenized Account Numbers (i.e., Chase, PNC, and US Bank). Because these accounts have a different account number each time they are linked, this field may be used instead of the account number to uniquely identify an account across multiple Items for payments use cases, helping to reduce duplicate Items or attempted fraud. In Sandbox, this field is populated for TAN-based institutions (`ins_56`, `ins_13`, `ins_127990`) as well as the OAuth Sandbox institution (`ins_127287`); in Production, it will only be populated for accounts at applicable institutions.
+	// A unique and persistent identifier for depository accounts that can be used to trace multiple instances of the same account across different Items. This field is currently supported only for Items at institutions that use Tokenized Account Numbers (Chase, PNC, and US Bank). Because these accounts have a different account number each time they are linked, this field may be used instead of the account number to uniquely identify an account across multiple Items for payments use cases, helping to reduce duplicate Items or attempted fraud. In Sandbox, this field is populated at Chase (`ins_56`), PNC (`ins_13`), US Bank (`ins_127990`), and Platypus OAuth Bank (`ins_127287`).
 	PersistentAccountID *string `json:"persistent_account_id,omitempty" url:"persistent_account_id,omitempty"`
 	// The annual percentage yield (APY) on an interest-bearing deposit account, expressed as a percentage (e.g. `4.25` means 4.25%). In the event that the APY is not provided by the financial institution, Plaid will return a value of `null`.
 	Apy            *float64               `json:"apy,omitempty" url:"apy,omitempty"`
@@ -1698,9 +1700,11 @@ type AccountIdentity struct {
 	// The name of the account, either assigned by the user or by the financial institution itself
 	Name string `json:"name" url:"name"`
 	// The official name of the account as given by the financial institution
-	OfficialName *string         `json:"official_name,omitempty" url:"official_name,omitempty"`
-	Type         AccountType     `json:"type" url:"type"`
-	Subtype      *AccountSubtype `json:"subtype,omitempty" url:"subtype,omitempty"`
+	OfficialName *string `json:"official_name,omitempty" url:"official_name,omitempty"`
+	// Plaid updates this value each time it refreshes the account's data, so it can change after the account is first linked. Read it from each response instead of storing the value from the initial Link session. Plaid doesn't send a webhook when this value changes.
+	Type AccountType `json:"type" url:"type"`
+	// Plaid updates this value each time it refreshes the account's data, so it can change after the account is first linked. Read it from each response instead of storing the value from the initial Link session. Plaid doesn't send a webhook when this value changes.
+	Subtype *AccountSubtype `json:"subtype,omitempty" url:"subtype,omitempty"`
 	// Indicates an Item's micro-deposit-based verification or database verification status. This field is only populated when using Auth and falling back to micro-deposit or database verification. Possible values are:
 	//
 	// `pending_automatic_verification`: The Item is pending automatic verification.
@@ -1728,7 +1732,7 @@ type AccountIdentity struct {
 	// Omitted or empty string: Neither micro-deposit-based verification nor database verification are being used for the Item.
 	VerificationStatus   *AccountBaseVerificationStatus `json:"verification_status,omitempty" url:"verification_status,omitempty"`
 	VerificationInsights *AccountVerificationInsights   `json:"verification_insights,omitempty" url:"verification_insights,omitempty"`
-	// A unique and persistent identifier for accounts that can be used to trace multiple instances of the same account across different Items for depository accounts. This field is currently supported only for Items at institutions that use Tokenized Account Numbers (i.e., Chase, PNC, and US Bank). Because these accounts have a different account number each time they are linked, this field may be used instead of the account number to uniquely identify an account across multiple Items for payments use cases, helping to reduce duplicate Items or attempted fraud. In Sandbox, this field is populated for TAN-based institutions (`ins_56`, `ins_13`, `ins_127990`) as well as the OAuth Sandbox institution (`ins_127287`); in Production, it will only be populated for accounts at applicable institutions.
+	// A unique and persistent identifier for depository accounts that can be used to trace multiple instances of the same account across different Items. This field is currently supported only for Items at institutions that use Tokenized Account Numbers (Chase, PNC, and US Bank). Because these accounts have a different account number each time they are linked, this field may be used instead of the account number to uniquely identify an account across multiple Items for payments use cases, helping to reduce duplicate Items or attempted fraud. In Sandbox, this field is populated at Chase (`ins_56`), PNC (`ins_13`), US Bank (`ins_127990`), and Platypus OAuth Bank (`ins_127287`).
 	PersistentAccountID *string `json:"persistent_account_id,omitempty" url:"persistent_account_id,omitempty"`
 	// The annual percentage yield (APY) on an interest-bearing deposit account, expressed as a percentage (e.g. `4.25` means 4.25%). In the event that the APY is not provided by the financial institution, Plaid will return a value of `null`.
 	Apy            *float64               `json:"apy,omitempty" url:"apy,omitempty"`
@@ -2074,9 +2078,11 @@ type AccountIdentityMatchScore struct {
 	// The name of the account, either assigned by the user or by the financial institution itself
 	Name string `json:"name" url:"name"`
 	// The official name of the account as given by the financial institution
-	OfficialName *string         `json:"official_name,omitempty" url:"official_name,omitempty"`
-	Type         AccountType     `json:"type" url:"type"`
-	Subtype      *AccountSubtype `json:"subtype,omitempty" url:"subtype,omitempty"`
+	OfficialName *string `json:"official_name,omitempty" url:"official_name,omitempty"`
+	// Plaid updates this value each time it refreshes the account's data, so it can change after the account is first linked. Read it from each response instead of storing the value from the initial Link session. Plaid doesn't send a webhook when this value changes.
+	Type AccountType `json:"type" url:"type"`
+	// Plaid updates this value each time it refreshes the account's data, so it can change after the account is first linked. Read it from each response instead of storing the value from the initial Link session. Plaid doesn't send a webhook when this value changes.
+	Subtype *AccountSubtype `json:"subtype,omitempty" url:"subtype,omitempty"`
 	// Indicates an Item's micro-deposit-based verification or database verification status. This field is only populated when using Auth and falling back to micro-deposit or database verification. Possible values are:
 	//
 	// `pending_automatic_verification`: The Item is pending automatic verification.
@@ -2104,7 +2110,7 @@ type AccountIdentityMatchScore struct {
 	// Omitted or empty string: Neither micro-deposit-based verification nor database verification are being used for the Item.
 	VerificationStatus   *AccountBaseVerificationStatus `json:"verification_status,omitempty" url:"verification_status,omitempty"`
 	VerificationInsights *AccountVerificationInsights   `json:"verification_insights,omitempty" url:"verification_insights,omitempty"`
-	// A unique and persistent identifier for accounts that can be used to trace multiple instances of the same account across different Items for depository accounts. This field is currently supported only for Items at institutions that use Tokenized Account Numbers (i.e., Chase, PNC, and US Bank). Because these accounts have a different account number each time they are linked, this field may be used instead of the account number to uniquely identify an account across multiple Items for payments use cases, helping to reduce duplicate Items or attempted fraud. In Sandbox, this field is populated for TAN-based institutions (`ins_56`, `ins_13`, `ins_127990`) as well as the OAuth Sandbox institution (`ins_127287`); in Production, it will only be populated for accounts at applicable institutions.
+	// A unique and persistent identifier for depository accounts that can be used to trace multiple instances of the same account across different Items. This field is currently supported only for Items at institutions that use Tokenized Account Numbers (Chase, PNC, and US Bank). Because these accounts have a different account number each time they are linked, this field may be used instead of the account number to uniquely identify an account across multiple Items for payments use cases, helping to reduce duplicate Items or attempted fraud. In Sandbox, this field is populated at Chase (`ins_56`), PNC (`ins_13`), US Bank (`ins_127990`), and Platypus OAuth Bank (`ins_127287`).
 	PersistentAccountID *string `json:"persistent_account_id,omitempty" url:"persistent_account_id,omitempty"`
 	// The annual percentage yield (APY) on an interest-bearing deposit account, expressed as a percentage (e.g. `4.25` means 4.25%). In the event that the APY is not provided by the financial institution, Plaid will return a value of `null`.
 	Apy            *float64               `json:"apy,omitempty" url:"apy,omitempty"`
@@ -2615,6 +2621,7 @@ const (
 	AccountSubtypeAuto                           AccountSubtype = "auto"
 	AccountSubtypeBrokerage                      AccountSubtype = "brokerage"
 	AccountSubtypeBusiness                       AccountSubtype = "business"
+	AccountSubtypeBuyNowPayLater                 AccountSubtype = "buy now pay later"
 	AccountSubtypeCashIsa                        AccountSubtype = "cash isa"
 	AccountSubtypeCashManagement                 AccountSubtype = "cash management"
 	AccountSubtypeCd                             AccountSubtype = "cd"
@@ -2710,6 +2717,8 @@ func NewAccountSubtypeFromString(s string) (AccountSubtype, error) {
 		return AccountSubtypeBrokerage, nil
 	case "business":
 		return AccountSubtypeBusiness, nil
+	case "buy now pay later":
+		return AccountSubtypeBuyNowPayLater, nil
 	case "cash isa":
 		return AccountSubtypeCashIsa, nil
 	case "cash management":
@@ -3357,7 +3366,7 @@ var (
 type Address struct {
 	Data *AddressData `json:"data" url:"data"`
 	// When `true`, identifies the address as the primary address on an account.
-	Primary *bool `json:"primary,omitempty" url:"primary,omitempty"`
+	Primary bool `json:"primary" url:"primary"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -3374,9 +3383,9 @@ func (a *Address) GetData() *AddressData {
 	return a.Data
 }
 
-func (a *Address) GetPrimary() *bool {
+func (a *Address) GetPrimary() bool {
 	if a == nil {
-		return nil
+		return false
 	}
 	return a.Primary
 }
@@ -3406,7 +3415,7 @@ func (a *Address) SetData(data *AddressData) {
 
 // SetPrimary sets the Primary field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *Address) SetPrimary(primary *bool) {
+func (a *Address) SetPrimary(primary bool) {
 	a.Primary = primary
 	a.require(addressFieldPrimary)
 }
@@ -4284,7 +4293,7 @@ var (
 type AddressNullable struct {
 	Data *AddressData `json:"data" url:"data"`
 	// When `true`, identifies the address as the primary address on an account.
-	Primary *bool `json:"primary,omitempty" url:"primary,omitempty"`
+	Primary bool `json:"primary" url:"primary"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -4300,9 +4309,9 @@ func (a *AddressNullable) GetData() *AddressData {
 	return a.Data
 }
 
-func (a *AddressNullable) GetPrimary() *bool {
+func (a *AddressNullable) GetPrimary() bool {
 	if a == nil {
-		return nil
+		return false
 	}
 	return a.Primary
 }
@@ -4332,7 +4341,7 @@ func (a *AddressNullable) SetData(data *AddressData) {
 
 // SetPrimary sets the Primary field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (a *AddressNullable) SetPrimary(primary *bool) {
+func (a *AddressNullable) SetPrimary(primary bool) {
 	a.Primary = primary
 	a.require(addressNullableFieldPrimary)
 }
@@ -4513,6 +4522,204 @@ func NewAddressPurposeLabelFromString(s string) (AddressPurposeLabel, error) {
 }
 
 func (a AddressPurposeLabel) Ptr() *AddressPurposeLabel {
+	return &a
+}
+
+var (
+	adverseMediaArticleFieldURL         = big.NewInt(1 << 0)
+	adverseMediaArticleFieldTitle       = big.NewInt(1 << 1)
+	adverseMediaArticleFieldPublishedAt = big.NewInt(1 << 2)
+	adverseMediaArticleFieldSnippets    = big.NewInt(1 << 3)
+)
+
+// adverseMediaArticleNullableFields maps the wire names of AdverseMediaArticle's nullable fields (required or optional) to their field bits.
+var adverseMediaArticleNullableFields = map[string]*big.Int{
+	"title":        adverseMediaArticleFieldTitle,
+	"published_at": adverseMediaArticleFieldPublishedAt,
+}
+
+// A news article that mentions the person or business matched by an adverse media hit.
+type AdverseMediaArticle struct {
+	// The article's URL.
+	URL string `json:"url" url:"url"`
+	// The article's headline, or `null` when it is not available.
+	Title *string `json:"title,omitempty" url:"title,omitempty"`
+	// When the article was published, as an ISO 8601 timestamp in UTC, or `null` when it is not available.
+	PublishedAt *time.Time `json:"published_at,omitempty" url:"published_at,omitempty"`
+	// Excerpts of the article that mention the matched person or business. May be empty.
+	Snippets []string `json:"snippets" url:"snippets"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (a *AdverseMediaArticle) GetURL() string {
+	if a == nil {
+		return ""
+	}
+	return a.URL
+}
+
+func (a *AdverseMediaArticle) GetTitle() *string {
+	if a == nil {
+		return nil
+	}
+	return a.Title
+}
+
+func (a *AdverseMediaArticle) GetPublishedAt() *time.Time {
+	if a == nil {
+		return nil
+	}
+	return a.PublishedAt
+}
+
+func (a *AdverseMediaArticle) GetSnippets() []string {
+	if a == nil {
+		return nil
+	}
+	return a.Snippets
+}
+
+func (a *AdverseMediaArticle) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.ExtraProperties
+}
+
+func (a *AdverseMediaArticle) require(field *big.Int) {
+	next := new(big.Int)
+	if a.explicitFields != nil {
+		next.Set(a.explicitFields)
+	}
+	next.Or(next, field)
+	a.explicitFields = next
+}
+
+// SetURL sets the URL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AdverseMediaArticle) SetURL(url string) {
+	a.URL = url
+	a.require(adverseMediaArticleFieldURL)
+}
+
+// SetTitle sets the Title field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AdverseMediaArticle) SetTitle(title *string) {
+	a.Title = title
+	a.require(adverseMediaArticleFieldTitle)
+}
+
+// SetPublishedAt sets the PublishedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AdverseMediaArticle) SetPublishedAt(publishedAt *time.Time) {
+	a.PublishedAt = publishedAt
+	a.require(adverseMediaArticleFieldPublishedAt)
+}
+
+// SetSnippets sets the Snippets field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AdverseMediaArticle) SetSnippets(snippets []string) {
+	a.Snippets = snippets
+	a.require(adverseMediaArticleFieldSnippets)
+}
+
+func (a *AdverseMediaArticle) UnmarshalJSON(data []byte) error {
+	type embed AdverseMediaArticle
+	var unmarshaler = struct {
+		embed
+		PublishedAt *internal.DateTime `json:"published_at,omitempty"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = AdverseMediaArticle(unmarshaler.embed)
+	a.PublishedAt = unmarshaler.PublishedAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.ExtraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, adverseMediaArticleNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		a.require(presentFields)
+	}
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AdverseMediaArticle) MarshalJSON() ([]byte, error) {
+	type embed AdverseMediaArticle
+	var marshaler = struct {
+		embed
+		PublishedAt *internal.DateTime `json:"published_at,omitempty"`
+	}{
+		embed:       embed(*a),
+		PublishedAt: internal.NewOptionalDateTime(a.PublishedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, a.ExtraProperties)
+}
+
+func (a *AdverseMediaArticle) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+// An adverse media risk type.
+//
+//	`terrorist_financing`: Funding or other financial support for terrorist individuals, groups, or acts.
+//
+//	`money_laundering`: Money laundering and the crimes that generate the money being laundered, such as bribery and corruption, tax crimes, drug, arms, or human trafficking, organized crime, cybercrime, extortion, forgery, insider trading and market manipulation, robbery and theft, kidnapping, and violent crime.
+//
+//	`regulatory_reputational`: Breaches of AML/CFT, financial, or other regulations, financial difficulty, and criminal conduct that doesn't generate illicit funds, any of which may affect the matched person's or business's reputation.
+//
+//	`fraud`: Deception for unlawful gain, such as scams, identity fraud, and other fraudulent activity.
+type AdverseMediaRiskType string
+
+const (
+	AdverseMediaRiskTypeTerroristFinancing     AdverseMediaRiskType = "terrorist_financing"
+	AdverseMediaRiskTypeMoneyLaundering        AdverseMediaRiskType = "money_laundering"
+	AdverseMediaRiskTypeRegulatoryReputational AdverseMediaRiskType = "regulatory_reputational"
+	AdverseMediaRiskTypeFraud                  AdverseMediaRiskType = "fraud"
+)
+
+func NewAdverseMediaRiskTypeFromString(s string) (AdverseMediaRiskType, error) {
+	switch s {
+	case "terrorist_financing":
+		return AdverseMediaRiskTypeTerroristFinancing, nil
+	case "money_laundering":
+		return AdverseMediaRiskTypeMoneyLaundering, nil
+	case "regulatory_reputational":
+		return AdverseMediaRiskTypeRegulatoryReputational, nil
+	case "fraud":
+		return AdverseMediaRiskTypeFraud, nil
+	}
+	var t AdverseMediaRiskType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AdverseMediaRiskType) Ptr() *AdverseMediaRiskType {
 	return &a
 }
 
@@ -5615,7 +5822,7 @@ var (
 // AssetReportGetResponse defines the response schema for `/asset_report/get`
 type AssetReportGetResponse struct {
 	Report *AssetReport `json:"report" url:"report"`
-	// If the Asset Report generation was successful but identity information cannot be returned, this array will contain information about the errors causing identity information to be missing
+	// Warnings about data Plaid couldn't retrieve for a report that otherwise generated successfully, such as missing owner, transactions, investments, or Bank Income Insights data.
 	Warnings  []*Warning `json:"warnings" url:"warnings"`
 	RequestID RequestID  `json:"request_id" url:"request_id"`
 
@@ -14834,8 +15041,11 @@ type BaseReportTransaction struct {
 	// Note: This is a legacy field that is not actively maintained. Use `merchant_name` instead for the merchant name.
 	Name *string `json:"name,omitempty" url:"name,omitempty"`
 	// The string returned by the financial institution to describe the transaction.
-	OriginalDescription *string         `json:"original_description,omitempty" url:"original_description,omitempty"`
-	CreditCategory      *CreditCategory `json:"credit_category,omitempty" url:"credit_category,omitempty"`
+	OriginalDescription *string `json:"original_description,omitempty" url:"original_description,omitempty"`
+	// Information describing the intent of the transaction. Most relevant for credit use cases, but not limited to such use cases.
+	//
+	// For a full list of credit categories, see the [`V1` taxonomy csv file](https://plaid.com/documents/credit-category-taxonomy.csv) for a `V1` Base Report or the [`V2` taxonomy csv file](https://plaid.com/documents/credit-category-v2-taxonomy.csv) for a `V2` Base Report, as set by `base_report_version` in `/cra/check_report/create` or `cra_options.base_report` in `/link/token/create` when the report is created.
+	CreditCategory *CreditCategory `json:"credit_category,omitempty" url:"credit_category,omitempty"`
 	// The check number of the transaction. This field is only populated for check transactions.
 	CheckNumber *string `json:"check_number,omitempty" url:"check_number,omitempty"`
 	// For pending transactions, the date that the transaction occurred; for posted transactions, the date that the transaction posted. Both dates are returned in an [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format ( `YYYY-MM-DD` ).
@@ -15240,7 +15450,7 @@ func (b BaseReportTransactionType) Ptr() *BaseReportTransactionType {
 	return &b
 }
 
-// The version of the Base Report to use. `V1` and `V2` are supported. Defaults to `V1`.
+// The version of the Base Report to use. `V1` and `V2` are supported. Defaults to `V1`. Requests that set `V2` and also request GSE or Home Lending reports are rejected with an `INVALID_FIELD` error.
 type BaseReportVersion string
 
 const (
@@ -17522,6 +17732,151 @@ func (b *BusinessFinanceCategory) String() string {
 	return fmt.Sprintf("%#v", b)
 }
 
+var (
+	businessVerificationStatusUpdatedWebhookFieldWebhookType            = big.NewInt(1 << 0)
+	businessVerificationStatusUpdatedWebhookFieldWebhookCode            = big.NewInt(1 << 1)
+	businessVerificationStatusUpdatedWebhookFieldBusinessVerificationID = big.NewInt(1 << 2)
+	businessVerificationStatusUpdatedWebhookFieldEnvironment            = big.NewInt(1 << 3)
+)
+
+// Sent when the status of a business verification changes: when it moves to `pending_review` because watchlist screening hits need review, when it reaches a final status of `success` or `failed`, and if it returns to `active` after a review while other checks are still running. To subscribe, configure a webhook receiver in the [Plaid Dashboard](https://dashboard.plaid.com/developers/webhooks) and select **Business verification status updated**.
+//
+// Use the payload's `business_verification_id` to call `/business_verification/get` in the Plaid environment specified by `environment` and retrieve the current status and results. Plaid can send more than one webhook for a verification, and webhooks can arrive more than once or out of order, so always read the status from `/business_verification/get` rather than inferring it from the webhook. When the status is `pending_review`, the verification's `watchlist_screening` gives the screening's status and the `entity_watchlist_screening_id` to review.
+type BusinessVerificationStatusUpdatedWebhook struct {
+	// `BUSINESS_VERIFICATION`
+	WebhookType string `json:"webhook_type" url:"webhook_type"`
+	// `STATUS_UPDATED`
+	WebhookCode string `json:"webhook_code" url:"webhook_code"`
+	// The ID of the associated Business Verification attempt.
+	BusinessVerificationID string                   `json:"business_verification_id" url:"business_verification_id"`
+	Environment            WebhookEnvironmentValues `json:"environment" url:"environment"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (b *BusinessVerificationStatusUpdatedWebhook) GetWebhookType() string {
+	if b == nil {
+		return ""
+	}
+	return b.WebhookType
+}
+
+func (b *BusinessVerificationStatusUpdatedWebhook) GetWebhookCode() string {
+	if b == nil {
+		return ""
+	}
+	return b.WebhookCode
+}
+
+func (b *BusinessVerificationStatusUpdatedWebhook) GetBusinessVerificationID() string {
+	if b == nil {
+		return ""
+	}
+	return b.BusinessVerificationID
+}
+
+func (b *BusinessVerificationStatusUpdatedWebhook) GetEnvironment() WebhookEnvironmentValues {
+	if b == nil {
+		return ""
+	}
+	return b.Environment
+}
+
+func (b *BusinessVerificationStatusUpdatedWebhook) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.ExtraProperties
+}
+
+func (b *BusinessVerificationStatusUpdatedWebhook) require(field *big.Int) {
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
+	}
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetWebhookType sets the WebhookType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessVerificationStatusUpdatedWebhook) SetWebhookType(webhookType string) {
+	b.WebhookType = webhookType
+	b.require(businessVerificationStatusUpdatedWebhookFieldWebhookType)
+}
+
+// SetWebhookCode sets the WebhookCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessVerificationStatusUpdatedWebhook) SetWebhookCode(webhookCode string) {
+	b.WebhookCode = webhookCode
+	b.require(businessVerificationStatusUpdatedWebhookFieldWebhookCode)
+}
+
+// SetBusinessVerificationID sets the BusinessVerificationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessVerificationStatusUpdatedWebhook) SetBusinessVerificationID(businessVerificationID string) {
+	b.BusinessVerificationID = businessVerificationID
+	b.require(businessVerificationStatusUpdatedWebhookFieldBusinessVerificationID)
+}
+
+// SetEnvironment sets the Environment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BusinessVerificationStatusUpdatedWebhook) SetEnvironment(environment WebhookEnvironmentValues) {
+	b.Environment = environment
+	b.require(businessVerificationStatusUpdatedWebhookFieldEnvironment)
+}
+
+func (b *BusinessVerificationStatusUpdatedWebhook) UnmarshalJSON(data []byte) error {
+	type embed BusinessVerificationStatusUpdatedWebhook
+	var unmarshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*b = BusinessVerificationStatusUpdatedWebhook(unmarshaler.embed)
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.ExtraProperties = extraProperties
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BusinessVerificationStatusUpdatedWebhook) MarshalJSON() ([]byte, error) {
+	type embed BusinessVerificationStatusUpdatedWebhook
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, b.ExtraProperties)
+}
+
+func (b *BusinessVerificationStatusUpdatedWebhook) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
+}
+
 // An insight that can be detected by the Cash Flow Updates product
 type CashFlowInsight string
 
@@ -19396,16 +19751,21 @@ func (c *Cause) String() string {
 }
 
 var (
-	checkReportRepairableItemFieldErrorType      = big.NewInt(1 << 0)
-	checkReportRepairableItemFieldErrorCode      = big.NewInt(1 << 1)
-	checkReportRepairableItemFieldErrorMessage   = big.NewInt(1 << 2)
-	checkReportRepairableItemFieldDisplayMessage = big.NewInt(1 << 3)
-	checkReportRepairableItemFieldItemID         = big.NewInt(1 << 4)
+	checkReportRepairableItemFieldErrorType        = big.NewInt(1 << 0)
+	checkReportRepairableItemFieldErrorCode        = big.NewInt(1 << 1)
+	checkReportRepairableItemFieldErrorCodeReason  = big.NewInt(1 << 2)
+	checkReportRepairableItemFieldErrorMessage     = big.NewInt(1 << 3)
+	checkReportRepairableItemFieldDisplayMessage   = big.NewInt(1 << 4)
+	checkReportRepairableItemFieldDocumentationURL = big.NewInt(1 << 5)
+	checkReportRepairableItemFieldSuggestedAction  = big.NewInt(1 << 6)
+	checkReportRepairableItemFieldItemID           = big.NewInt(1 << 7)
 )
 
 // checkReportRepairableItemNullableFields maps the wire names of CheckReportRepairableItem's nullable fields (required or optional) to their field bits.
 var checkReportRepairableItemNullableFields = map[string]*big.Int{
-	"display_message": checkReportRepairableItemFieldDisplayMessage,
+	"error_code_reason": checkReportRepairableItemFieldErrorCodeReason,
+	"display_message":   checkReportRepairableItemFieldDisplayMessage,
+	"suggested_action":  checkReportRepairableItemFieldSuggestedAction,
 }
 
 // An error object plus the `item_id` of an Item that the end user can repair via Link [update mode](https://plaid.com/docs/link/update-mode). The `error_code` will be in the `ITEM_LOGIN_REQUIRED` family.
@@ -19413,11 +19773,27 @@ type CheckReportRepairableItem struct {
 	ErrorType PlaidErrorType `json:"error_type" url:"error_type"`
 	// The particular error code. Safe for programmatic use.
 	ErrorCode string `json:"error_code" url:"error_code"`
+	// The specific reason for the error code. Currently, reasons are only supported for OAuth-based item errors and expired Sandbox Items; the field is omitted otherwise. Safe for programmatic use.
+	//
+	// Possible values:
+	//
+	// `OAUTH_INVALID_TOKEN`: The user's OAuth connection to this institution has been invalidated.
+	//
+	// `OAUTH_CONSENT_EXPIRED`: The user's access consent for this OAuth connection to this institution has expired.
+	//
+	// `OAUTH_USER_REVOKED`: The user's OAuth connection to this institution is invalid because the user revoked their connection.
+	//
+	// `SANDBOX_ITEM_EXPIRED`: The Sandbox Item reached the end of its 30-day lifetime. Sandbox only.
+	ErrorCodeReason *string `json:"error_code_reason,omitempty" url:"error_code_reason,omitempty"`
 	// A developer-friendly representation of the error code. This may change over time and is not safe for programmatic use.
 	ErrorMessage string `json:"error_message" url:"error_message"`
 	// A user-friendly representation of the error code. `null` if the error is not related to user action.
 	DisplayMessage *string `json:"display_message,omitempty" url:"display_message,omitempty"`
-	ItemID         ItemID  `json:"item_id" url:"item_id"`
+	// The URL of a Plaid documentation page with more information about the error
+	DocumentationURL *string `json:"documentation_url,omitempty" url:"documentation_url,omitempty"`
+	// Suggested steps for resolving the error
+	SuggestedAction *string `json:"suggested_action,omitempty" url:"suggested_action,omitempty"`
+	ItemID          ItemID  `json:"item_id" url:"item_id"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -19441,6 +19817,13 @@ func (c *CheckReportRepairableItem) GetErrorCode() string {
 	return c.ErrorCode
 }
 
+func (c *CheckReportRepairableItem) GetErrorCodeReason() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ErrorCodeReason
+}
+
 func (c *CheckReportRepairableItem) GetErrorMessage() string {
 	if c == nil {
 		return ""
@@ -19453,6 +19836,20 @@ func (c *CheckReportRepairableItem) GetDisplayMessage() *string {
 		return nil
 	}
 	return c.DisplayMessage
+}
+
+func (c *CheckReportRepairableItem) GetDocumentationURL() *string {
+	if c == nil {
+		return nil
+	}
+	return c.DocumentationURL
+}
+
+func (c *CheckReportRepairableItem) GetSuggestedAction() *string {
+	if c == nil {
+		return nil
+	}
+	return c.SuggestedAction
 }
 
 func (c *CheckReportRepairableItem) GetItemID() ItemID {
@@ -19492,6 +19889,13 @@ func (c *CheckReportRepairableItem) SetErrorCode(errorCode string) {
 	c.require(checkReportRepairableItemFieldErrorCode)
 }
 
+// SetErrorCodeReason sets the ErrorCodeReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckReportRepairableItem) SetErrorCodeReason(errorCodeReason *string) {
+	c.ErrorCodeReason = errorCodeReason
+	c.require(checkReportRepairableItemFieldErrorCodeReason)
+}
+
 // SetErrorMessage sets the ErrorMessage field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *CheckReportRepairableItem) SetErrorMessage(errorMessage string) {
@@ -19504,6 +19908,20 @@ func (c *CheckReportRepairableItem) SetErrorMessage(errorMessage string) {
 func (c *CheckReportRepairableItem) SetDisplayMessage(displayMessage *string) {
 	c.DisplayMessage = displayMessage
 	c.require(checkReportRepairableItemFieldDisplayMessage)
+}
+
+// SetDocumentationURL sets the DocumentationURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckReportRepairableItem) SetDocumentationURL(documentationURL *string) {
+	c.DocumentationURL = documentationURL
+	c.require(checkReportRepairableItemFieldDocumentationURL)
+}
+
+// SetSuggestedAction sets the SuggestedAction field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CheckReportRepairableItem) SetSuggestedAction(suggestedAction *string) {
+	c.SuggestedAction = suggestedAction
+	c.require(checkReportRepairableItemFieldSuggestedAction)
 }
 
 // SetItemID sets the ItemID field and marks it as non-optional;
@@ -19710,12 +20128,15 @@ func (c *CheckReportWarning) String() string {
 // `TRANSACTIONS_UNAVAILABLE`: Transactions information associated with Credit and Depository accounts are unavailable.
 //
 // `USER_FRAUD_ALERT`: The user has placed a fraud alert on their Plaid Check consumer report due to suspected fraud. Please note that when a fraud alert is in place, the recipient of the consumer report has an obligation to verify the consumer's identity.
+//
+// `ITEMS_OMITTED`: An Item was left out of the report because it had an error, expired consent or no shared accounts when the report was created. The `cause` contains the Item's `item_id` and its error. Send the user through Link update mode to repair the Item, then refresh the report. Returned only by `/cra/report/get`, and not for `PLAID_NETWORK` reports.
 type CheckReportWarningCode string
 
 const (
 	CheckReportWarningCodeIdentityUnavailable     CheckReportWarningCode = "IDENTITY_UNAVAILABLE"
 	CheckReportWarningCodeTransactionsUnavailable CheckReportWarningCode = "TRANSACTIONS_UNAVAILABLE"
 	CheckReportWarningCodeUserFraudAlert          CheckReportWarningCode = "USER_FRAUD_ALERT"
+	CheckReportWarningCodeItemsOmitted            CheckReportWarningCode = "ITEMS_OMITTED"
 )
 
 func NewCheckReportWarningCodeFromString(s string) (CheckReportWarningCode, error) {
@@ -19726,6 +20147,8 @@ func NewCheckReportWarningCodeFromString(s string) (CheckReportWarningCode, erro
 		return CheckReportWarningCodeTransactionsUnavailable, nil
 	case "USER_FRAUD_ALERT":
 		return CheckReportWarningCodeUserFraudAlert, nil
+	case "ITEMS_OMITTED":
+		return CheckReportWarningCodeItemsOmitted, nil
 	}
 	var t CheckReportWarningCode
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -19834,10 +20257,10 @@ func (c *ClientCustomization) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
-// A unique ID that identifies the end user in your system. Either a `user_id` or the `client_user_id` must be provided. This ID can also be used to associate user-specific data from other Plaid products. Financial Account Matching requires this field and the `/link/token/create` `client_user_id` to be consistent. Personally identifiable information, such as an email address or phone number, should not be used in the `client_user_id`.
+// A unique ID that identifies the end user in your system. This ID can also be used to associate user-specific data from other Plaid products. Financial Account Matching requires this field and the `/link/token/create` `client_user_id` to be consistent. Personally identifiable information, such as an email address or phone number, should not be used in the `client_user_id`.
 type ClientUserID = string
 
-// A unique ID that identifies the end user in your system. Either a `user_id` or the `client_user_id` must be provided. This ID can also be used to associate user-specific data from other Plaid products. Financial Account Matching requires this field and the `/link/token/create` `client_user_id` to be consistent. Personally identifiable information, such as an email address or phone number, should not be used in the `client_user_id`.
+// A unique ID that identifies the end user in your system. This ID can also be used to associate user-specific data from other Plaid products. Financial Account Matching requires this field and the `/link/token/create` `client_user_id` to be consistent. Personally identifiable information, such as an email address or phone number, should not be used in the `client_user_id`.
 type ClientUserIDNullable = *string
 
 var (
@@ -19854,7 +20277,7 @@ var consentUpdatedWebhookNullableFields = map[string]*big.Int{
 	"consent_expiration_time": consentUpdatedWebhookFieldConsentExpirationTime,
 }
 
-// Fired when the user changes the consent duration at their institution, and the change updates the Item's `consent_expiration_time`. The payload carries the new `consent_expiration_time` value. The `consent_expiration_time` can still be sourced from `/item/get`. `PENDING_DISCONNECT` will still be fired 7 days before the Item is scheduled to disconnect. This webhook is in beta. Currently, it is fired only for Chase items.
+// Fired when the user changes the consent duration at their institution, and the change updates the Item's `consent_expiration_time`. The payload carries the new `consent_expiration_time` value. The `consent_expiration_time` can still be sourced from `/item/get`. `PENDING_DISCONNECT` will still be fired 7 days before the Item is scheduled to disconnect. Currently, it is fired only for Chase items.
 type ConsentUpdatedWebhook struct {
 	// `ITEM`
 	WebhookType string `json:"webhook_type" url:"webhook_type"`
@@ -20765,7 +21188,7 @@ var (
 
 // Modeled estimate of the annual income.
 type CraAnnualIncomeValues struct {
-	// Gross Income modeled from trends of observed transactions.
+	// Estimated gross income. For `EARNED_INCOME.SALARY` streams, Plaid estimates gross income from net income by adding back estimated income tax, Social Security, Medicare, and estimated 401(k) and health insurance withholdings. For `RETIREMENT.*` streams, Plaid adds back estimated income tax only. For all other income categories, `gross_income` equals `net_income`.
 	GrossIncome float64 `json:"gross_income" url:"gross_income"`
 	// Net Income estimated from observed transactions.
 	NetIncome float64 `json:"net_income" url:"net_income"`
@@ -21309,9 +21732,9 @@ func (c *CraBankIncomeIncomeProvider) String() string {
 
 // The status of the income sources.
 //
-// `ACTIVE`: The income source is active.
+// `ACTIVE`: An income stream is active when its most recent transaction is within a set number of days of the report date. The number of days depends on the pay frequency: 8 days for `DAILY`, 15 days for `WEEKLY` or `UNKNOWN`, 23 days for `BIWEEKLY` or `SEMI_MONTHLY`, and 38 days for `MONTHLY`.
 //
-// `INACTIVE`: The income source is inactive.
+// `INACTIVE`: An income stream is inactive when its most recent transaction is not within the number of days listed for its pay frequency under `ACTIVE`.
 //
 // `UNKNOWN`: The income source status is unknown.
 type CraBankIncomeStatus string
@@ -21337,98 +21760,6 @@ func NewCraBankIncomeStatusFromString(s string) (CraBankIncomeStatus, error) {
 
 func (c CraBankIncomeStatus) Ptr() *CraBankIncomeStatus {
 	return &c
-}
-
-var (
-	craBaseReportProductConfigFieldVersion = big.NewInt(1 << 0)
-)
-
-// The Base Report product at a given version. Base Report accepts no additional configuration today.
-type CraBaseReportProductConfig struct {
-	Version CraProductVersion `json:"version" url:"version"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	ExtraProperties map[string]interface{} `json:"-" url:"-"`
-
-	rawJSON json.RawMessage
-}
-
-func (c *CraBaseReportProductConfig) GetVersion() CraProductVersion {
-	if c == nil {
-		return ""
-	}
-	return c.Version
-}
-
-func (c *CraBaseReportProductConfig) GetExtraProperties() map[string]interface{} {
-	if c == nil {
-		return nil
-	}
-	return c.ExtraProperties
-}
-
-func (c *CraBaseReportProductConfig) require(field *big.Int) {
-	next := new(big.Int)
-	if c.explicitFields != nil {
-		next.Set(c.explicitFields)
-	}
-	next.Or(next, field)
-	c.explicitFields = next
-}
-
-// SetVersion sets the Version field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraBaseReportProductConfig) SetVersion(version CraProductVersion) {
-	c.Version = version
-	c.require(craBaseReportProductConfigFieldVersion)
-}
-
-func (c *CraBaseReportProductConfig) UnmarshalJSON(data []byte) error {
-	type embed CraBaseReportProductConfig
-	var unmarshaler = struct {
-		embed
-	}{
-		embed: embed(*c),
-	}
-	if err := json.Unmarshal(data, &unmarshaler); err != nil {
-		return err
-	}
-	*c = CraBaseReportProductConfig(unmarshaler.embed)
-	extraProperties, err := internal.ExtractExtraProperties(data, *c)
-	if err != nil {
-		return err
-	}
-	c.ExtraProperties = extraProperties
-	c.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (c *CraBaseReportProductConfig) MarshalJSON() ([]byte, error) {
-	type embed CraBaseReportProductConfig
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*c),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
-	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, c.ExtraProperties)
-}
-
-func (c *CraBaseReportProductConfig) String() string {
-	if c == nil {
-		return "<nil>"
-	}
-	if len(c.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(c); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", c)
 }
 
 var (
@@ -21505,122 +21836,6 @@ func (c *CraCheckReportCreateEmploymentRefreshOptions) MarshalJSON() ([]byte, er
 }
 
 func (c *CraCheckReportCreateEmploymentRefreshOptions) String() string {
-	if c == nil {
-		return "<nil>"
-	}
-	if len(c.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(c); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", c)
-}
-
-var (
-	craCheckReportCreateIncomeInsightsOptionsFieldIncomeInsightsFilter  = big.NewInt(1 << 0)
-	craCheckReportCreateIncomeInsightsOptionsFieldIncomeInsightsVersion = big.NewInt(1 << 1)
-)
-
-// craCheckReportCreateIncomeInsightsOptionsNullableFields maps the wire names of CraCheckReportCreateIncomeInsightsOptions's nullable fields (required or optional) to their field bits.
-var craCheckReportCreateIncomeInsightsOptionsNullableFields = map[string]*big.Int{
-	"income_insights_filter":  craCheckReportCreateIncomeInsightsOptionsFieldIncomeInsightsFilter,
-	"income_insights_version": craCheckReportCreateIncomeInsightsOptionsFieldIncomeInsightsVersion,
-}
-
-// Defines configuration options to generate Income Insights.
-type CraCheckReportCreateIncomeInsightsOptions struct {
-	IncomeInsightsFilter  *IncomeInsightsFilter  `json:"income_insights_filter,omitempty" url:"income_insights_filter,omitempty"`
-	IncomeInsightsVersion *IncomeInsightsVersion `json:"income_insights_version,omitempty" url:"income_insights_version,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (c *CraCheckReportCreateIncomeInsightsOptions) GetIncomeInsightsFilter() *IncomeInsightsFilter {
-	if c == nil {
-		return nil
-	}
-	return c.IncomeInsightsFilter
-}
-
-func (c *CraCheckReportCreateIncomeInsightsOptions) GetIncomeInsightsVersion() *IncomeInsightsVersion {
-	if c == nil {
-		return nil
-	}
-	return c.IncomeInsightsVersion
-}
-
-func (c *CraCheckReportCreateIncomeInsightsOptions) GetExtraProperties() map[string]interface{} {
-	if c == nil {
-		return nil
-	}
-	return c.extraProperties
-}
-
-func (c *CraCheckReportCreateIncomeInsightsOptions) require(field *big.Int) {
-	next := new(big.Int)
-	if c.explicitFields != nil {
-		next.Set(c.explicitFields)
-	}
-	next.Or(next, field)
-	c.explicitFields = next
-}
-
-// SetIncomeInsightsFilter sets the IncomeInsightsFilter field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraCheckReportCreateIncomeInsightsOptions) SetIncomeInsightsFilter(incomeInsightsFilter *IncomeInsightsFilter) {
-	c.IncomeInsightsFilter = incomeInsightsFilter
-	c.require(craCheckReportCreateIncomeInsightsOptionsFieldIncomeInsightsFilter)
-}
-
-// SetIncomeInsightsVersion sets the IncomeInsightsVersion field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraCheckReportCreateIncomeInsightsOptions) SetIncomeInsightsVersion(incomeInsightsVersion *IncomeInsightsVersion) {
-	c.IncomeInsightsVersion = incomeInsightsVersion
-	c.require(craCheckReportCreateIncomeInsightsOptionsFieldIncomeInsightsVersion)
-}
-
-func (c *CraCheckReportCreateIncomeInsightsOptions) UnmarshalJSON(data []byte) error {
-	type unmarshaler CraCheckReportCreateIncomeInsightsOptions
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*c = CraCheckReportCreateIncomeInsightsOptions(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *c)
-	if err != nil {
-		return err
-	}
-	c.extraProperties = extraProperties
-	presentFields, err := internal.ExplicitFieldsFromJSON(data, craCheckReportCreateIncomeInsightsOptionsNullableFields)
-	if err != nil {
-		return err
-	}
-	if presentFields != nil {
-		c.require(presentFields)
-	}
-	c.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (c *CraCheckReportCreateIncomeInsightsOptions) MarshalJSON() ([]byte, error) {
-	type embed CraCheckReportCreateIncomeInsightsOptions
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*c),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (c *CraCheckReportCreateIncomeInsightsOptions) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -22614,12 +22829,14 @@ var (
 	craCreditProfileLendScoreFieldReasonCodes = big.NewInt(1 << 1)
 	craCreditProfileLendScoreFieldVariant     = big.NewInt(1 << 2)
 	craCreditProfileLendScoreFieldErrorReason = big.NewInt(1 << 3)
+	craCreditProfileLendScoreFieldErrorCode   = big.NewInt(1 << 4)
 )
 
 // craCreditProfileLendScoreNullableFields maps the wire names of CraCreditProfileLendScore's nullable fields (required or optional) to their field bits.
 var craCreditProfileLendScoreNullableFields = map[string]*big.Int{
 	"score":        craCreditProfileLendScoreFieldScore,
 	"error_reason": craCreditProfileLendScoreFieldErrorReason,
+	"error_code":   craCreditProfileLendScoreFieldErrorCode,
 }
 
 // An individual LendScore result within a credit profile report.
@@ -22632,6 +22849,24 @@ type CraCreditProfileLendScore struct {
 	Variant string `json:"variant" url:"variant"`
 	// Human-readable description of why the LendScore could not be computed.
 	ErrorReason *string `json:"error_reason,omitempty" url:"error_reason,omitempty"`
+	// The error code explaining why the LendScore could not be computed. `null` on success. Possible values:
+	//
+	// `INSUFFICIENT_TRANSACTION_HISTORY_30D`: User must have at least 30 days of transaction history
+	//
+	// `INSUFFICIENT_TRANSACTIONS_30D`: User must have at least 1 transaction in the past 30 days
+	//
+	// `INSUFFICIENT_INFLOW_TRANSACTIONS_30D`: User must have at least 1 inflow transaction in the past 30 days
+	//
+	// `INSUFFICIENT_INFLOW_TRANSACTIONS_180D`: User must have at least 2 inflow transactions in the past 180 days
+	//
+	// `INSUFFICIENT_OUTFLOW_TRANSACTIONS_30D`: User must have at least 2 outflow transactions in the past 30 days
+	//
+	// `INSUFFICIENT_OUTFLOW_TRANSACTIONS_180D`: User must have at least 4 outflow transactions in the past 180 days
+	//
+	// `BALANCE_UNAVAILABLE`: Balance unavailable for one or more of the user's accounts
+	//
+	// Other failures return `PRODUCT_GENERATION_FAILED`. New codes may be added over time, so treat an unrecognized value as a generic failure.
+	ErrorCode *string `json:"error_code,omitempty" url:"error_code,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -22667,6 +22902,13 @@ func (c *CraCreditProfileLendScore) GetErrorReason() *string {
 		return nil
 	}
 	return c.ErrorReason
+}
+
+func (c *CraCreditProfileLendScore) GetErrorCode() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ErrorCode
 }
 
 func (c *CraCreditProfileLendScore) GetExtraProperties() map[string]interface{} {
@@ -22711,6 +22953,13 @@ func (c *CraCreditProfileLendScore) SetVariant(variant string) {
 func (c *CraCreditProfileLendScore) SetErrorReason(errorReason *string) {
 	c.ErrorReason = errorReason
 	c.require(craCreditProfileLendScoreFieldErrorReason)
+}
+
+// SetErrorCode sets the ErrorCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CraCreditProfileLendScore) SetErrorCode(errorCode *string) {
+	c.ErrorCode = errorCode
+	c.require(craCreditProfileLendScoreFieldErrorCode)
 }
 
 func (c *CraCreditProfileLendScore) UnmarshalJSON(data []byte) error {
@@ -23698,126 +23947,6 @@ func (c *CraIncomeCategory) String() string {
 }
 
 var (
-	craIncomeInsightsProductConfigFieldVersion = big.NewInt(1 << 0)
-	craIncomeInsightsProductConfigFieldOptions = big.NewInt(1 << 1)
-)
-
-// craIncomeInsightsProductConfigNullableFields maps the wire names of CraIncomeInsightsProductConfig's nullable fields (required or optional) to their field bits.
-var craIncomeInsightsProductConfigNullableFields = map[string]*big.Int{
-	"options": craIncomeInsightsProductConfigFieldOptions,
-}
-
-// The Income Insights product at a given version, together with options for additional configuration.
-type CraIncomeInsightsProductConfig struct {
-	Version CraProductVersion                          `json:"version" url:"version"`
-	Options *CraCheckReportCreateIncomeInsightsOptions `json:"options,omitempty" url:"options,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	ExtraProperties map[string]interface{} `json:"-" url:"-"`
-
-	rawJSON json.RawMessage
-}
-
-func (c *CraIncomeInsightsProductConfig) GetVersion() CraProductVersion {
-	if c == nil {
-		return ""
-	}
-	return c.Version
-}
-
-func (c *CraIncomeInsightsProductConfig) GetOptions() *CraCheckReportCreateIncomeInsightsOptions {
-	if c == nil {
-		return nil
-	}
-	return c.Options
-}
-
-func (c *CraIncomeInsightsProductConfig) GetExtraProperties() map[string]interface{} {
-	if c == nil {
-		return nil
-	}
-	return c.ExtraProperties
-}
-
-func (c *CraIncomeInsightsProductConfig) require(field *big.Int) {
-	next := new(big.Int)
-	if c.explicitFields != nil {
-		next.Set(c.explicitFields)
-	}
-	next.Or(next, field)
-	c.explicitFields = next
-}
-
-// SetVersion sets the Version field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraIncomeInsightsProductConfig) SetVersion(version CraProductVersion) {
-	c.Version = version
-	c.require(craIncomeInsightsProductConfigFieldVersion)
-}
-
-// SetOptions sets the Options field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraIncomeInsightsProductConfig) SetOptions(options *CraCheckReportCreateIncomeInsightsOptions) {
-	c.Options = options
-	c.require(craIncomeInsightsProductConfigFieldOptions)
-}
-
-func (c *CraIncomeInsightsProductConfig) UnmarshalJSON(data []byte) error {
-	type embed CraIncomeInsightsProductConfig
-	var unmarshaler = struct {
-		embed
-	}{
-		embed: embed(*c),
-	}
-	if err := json.Unmarshal(data, &unmarshaler); err != nil {
-		return err
-	}
-	*c = CraIncomeInsightsProductConfig(unmarshaler.embed)
-	extraProperties, err := internal.ExtractExtraProperties(data, *c)
-	if err != nil {
-		return err
-	}
-	c.ExtraProperties = extraProperties
-	presentFields, err := internal.ExplicitFieldsFromJSON(data, craIncomeInsightsProductConfigNullableFields)
-	if err != nil {
-		return err
-	}
-	if presentFields != nil {
-		c.require(presentFields)
-	}
-	c.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (c *CraIncomeInsightsProductConfig) MarshalJSON() ([]byte, error) {
-	type embed CraIncomeInsightsProductConfig
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*c),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
-	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, c.ExtraProperties)
-}
-
-func (c *CraIncomeInsightsProductConfig) String() string {
-	if c == nil {
-		return "<nil>"
-	}
-	if len(c.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(c); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", c)
-}
-
-var (
 	craIncomeInsightsUserSummaryFieldIncomeMetrics = big.NewInt(1 << 0)
 )
 
@@ -24741,7 +24870,7 @@ var (
 
 // Modeled estimate of the monthly income.
 type CraMonthlyIncomeValues struct {
-	// Gross Income modeled from trends of observed transactions.
+	// Estimated gross income. For `EARNED_INCOME.SALARY` streams, Plaid estimates gross income from net income by adding back estimated income tax, Social Security, Medicare, and estimated 401(k) and health insurance withholdings. For `RETIREMENT.*` streams, Plaid adds back estimated income tax only. For all other income categories, `gross_income` equals `net_income`.
 	GrossIncome float64 `json:"gross_income" url:"gross_income"`
 	// Net Income estimated from observed transactions.
 	NetIncome float64 `json:"net_income" url:"net_income"`
@@ -27878,98 +28007,6 @@ func (c *CraProjectedModeledIncome) String() string {
 }
 
 var (
-	craQualifyProductConfigFieldVersion = big.NewInt(1 << 0)
-)
-
-// The Qualify product at a given version. Qualify accepts no additional configuration today.
-type CraQualifyProductConfig struct {
-	Version CraProductVersion `json:"version" url:"version"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	ExtraProperties map[string]interface{} `json:"-" url:"-"`
-
-	rawJSON json.RawMessage
-}
-
-func (c *CraQualifyProductConfig) GetVersion() CraProductVersion {
-	if c == nil {
-		return ""
-	}
-	return c.Version
-}
-
-func (c *CraQualifyProductConfig) GetExtraProperties() map[string]interface{} {
-	if c == nil {
-		return nil
-	}
-	return c.ExtraProperties
-}
-
-func (c *CraQualifyProductConfig) require(field *big.Int) {
-	next := new(big.Int)
-	if c.explicitFields != nil {
-		next.Set(c.explicitFields)
-	}
-	next.Or(next, field)
-	c.explicitFields = next
-}
-
-// SetVersion sets the Version field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraQualifyProductConfig) SetVersion(version CraProductVersion) {
-	c.Version = version
-	c.require(craQualifyProductConfigFieldVersion)
-}
-
-func (c *CraQualifyProductConfig) UnmarshalJSON(data []byte) error {
-	type embed CraQualifyProductConfig
-	var unmarshaler = struct {
-		embed
-	}{
-		embed: embed(*c),
-	}
-	if err := json.Unmarshal(data, &unmarshaler); err != nil {
-		return err
-	}
-	*c = CraQualifyProductConfig(unmarshaler.embed)
-	extraProperties, err := internal.ExtractExtraProperties(data, *c)
-	if err != nil {
-		return err
-	}
-	c.ExtraProperties = extraProperties
-	c.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (c *CraQualifyProductConfig) MarshalJSON() ([]byte, error) {
-	type embed CraQualifyProductConfig
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*c),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
-	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, c.ExtraProperties)
-}
-
-func (c *CraQualifyProductConfig) String() string {
-	if c == nil {
-		return "<nil>"
-	}
-	if len(c.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(c); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", c)
-}
-
-var (
 	craReportCreateBaseReportOptionsFieldRequireIdentity     = big.NewInt(1 << 0)
 	craReportCreateBaseReportOptionsFieldExcludeTransactions = big.NewInt(1 << 1)
 )
@@ -27984,7 +28021,7 @@ var craReportCreateBaseReportOptionsNullableFields = map[string]*big.Int{
 type CraReportCreateBaseReportOptions struct {
 	// Require the report to include identity information. If identity information is not available, report generation fails.
 	RequireIdentity *bool `json:"require_identity,omitempty" url:"require_identity,omitempty"`
-	// Exclude transactions from the Base Report. Each account's `transactions` field is returned as an empty array. Insights and other products in the report are not affected.
+	// Exclude transactions from the Base Report. Each account's `transactions` field is returned as an empty array. Insights and other products in the report are not affected. Requests that also set `include_investments` to `true` are rejected with an `INVALID_FIELD` error.
 	ExcludeTransactions *bool `json:"exclude_transactions,omitempty" url:"exclude_transactions,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -28300,10 +28337,102 @@ func (c *CraReportCreateCashflowInsightsProductConfig) String() string {
 }
 
 var (
+	craReportCreateHomeLendingInsightsProductConfigFieldVersion = big.NewInt(1 << 0)
+)
+
+// Requests the given version of the Home Lending Insights product. Home Lending Insights accepts no additional configuration today.
+type CraReportCreateHomeLendingInsightsProductConfig struct {
+	Version CraProductVersion `json:"version" url:"version"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (c *CraReportCreateHomeLendingInsightsProductConfig) GetVersion() CraProductVersion {
+	if c == nil {
+		return ""
+	}
+	return c.Version
+}
+
+func (c *CraReportCreateHomeLendingInsightsProductConfig) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.ExtraProperties
+}
+
+func (c *CraReportCreateHomeLendingInsightsProductConfig) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CraReportCreateHomeLendingInsightsProductConfig) SetVersion(version CraProductVersion) {
+	c.Version = version
+	c.require(craReportCreateHomeLendingInsightsProductConfigFieldVersion)
+}
+
+func (c *CraReportCreateHomeLendingInsightsProductConfig) UnmarshalJSON(data []byte) error {
+	type embed CraReportCreateHomeLendingInsightsProductConfig
+	var unmarshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = CraReportCreateHomeLendingInsightsProductConfig(unmarshaler.embed)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.ExtraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CraReportCreateHomeLendingInsightsProductConfig) MarshalJSON() ([]byte, error) {
+	type embed CraReportCreateHomeLendingInsightsProductConfig
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, c.ExtraProperties)
+}
+
+func (c *CraReportCreateHomeLendingInsightsProductConfig) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	craReportCreateHomeLendingProductConfigFieldVersion = big.NewInt(1 << 0)
 )
 
-// Requests the given version of the Home Lending product. Home Lending accepts no additional configuration today.
+// Deprecated. Requests a version of Home Lending Insights by its legacy product name. Use `cra_home_lending_insights`. Home Lending Insights accepts no additional configuration.
 type CraReportCreateHomeLendingProductConfig struct {
 	Version CraProductVersion `json:"version" url:"version"`
 
@@ -30013,7 +30142,7 @@ type CraReportCreateUltraFicoBaseFicoScore struct {
 	Score int `json:"score" url:"score"`
 	// The reason codes associated with the score, in priority order.
 	ReasonCodes []string `json:"reason_codes" url:"reason_codes"`
-	// Whether inquiries adversely affected the score but were not represented in the reason codes. Sometimes referred to as the FACTA Flag.
+	// Whether inquiries adversely affected the score but were not represented in the reason codes. Sometimes referred to as the FACTA Flag. If `true`, `reason_codes` must contain exactly four entries.
 	DidInquiriesAdverselyAffectScore *bool                            `json:"did_inquiries_adversely_affect_score,omitempty" url:"did_inquiries_adversely_affect_score,omitempty"`
 	BaseFicoScoreVersion             CraUltraFicoBaseFicoScoreVersion `json:"base_fico_score_version" url:"base_fico_score_version"`
 
@@ -30174,7 +30303,7 @@ var (
 type CraReportCreateUltraFicoOptions struct {
 	// The FICO-provided identifier for the lender, sometimes called the Lender Org ID.
 	FicoLenderID string `json:"fico_lender_id" url:"fico_lender_id"`
-	// Client-generated identifier for the application across FICO systems.
+	// Client-generated identifier for the application across FICO systems. Maximum length is 40 bytes.
 	LenderApplicationID string `json:"lender_application_id" url:"lender_application_id"`
 	// The UltraFICO scoring requests to evaluate.
 	UltraficoScoreRequests []*CraReportCreateUltraFicoScoreRequest `json:"ultrafico_score_requests" url:"ultrafico_score_requests"`
@@ -30409,7 +30538,7 @@ var (
 // Configuration for one UltraFICO scoring request.
 type CraReportCreateUltraFicoScoreRequest struct {
 	UltraficoScoreVersion CraUltraFicoScoreVersion `json:"ultrafico_score_version" url:"ultrafico_score_version"`
-	// Client-generated identifier used to correlate a scoring request with its result.
+	// Client-generated identifier used to correlate a scoring request with its result. Nonempty values must be unique within `ultrafico_score_requests`.
 	RequestCorrelationID *string `json:"request_correlation_id,omitempty" url:"request_correlation_id,omitempty"`
 	// FICO-provided identifier for a scoring request. Only provide this for a FICO-led flow.
 	FicoScoringRequestID *string                                `json:"fico_scoring_request_id,omitempty" url:"fico_scoring_request_id,omitempty"`
@@ -30614,19 +30743,20 @@ type CraReportID = string
 
 // A Plaid Check product and version to generate for the report, with the options that apply to that product, selected by the `product` field.
 type CraReportProduct struct {
-	Product              string
-	CraBaseReport        *CraReportCreateBaseReportProductConfig
-	CraCashflowInsights  *CraReportCreateCashflowInsightsProductConfig
-	CraHomeLending       *CraReportCreateHomeLendingProductConfig
-	CraHomeLendingVoa    *CraReportCreateHomeLendingVoaProductConfig
-	CraIncomeInsights    *CraReportCreateIncomeInsightsProductConfig
-	CraLendScore         *CraReportCreateLendScoreProductConfig
-	CraNetworkInsights   *CraReportCreateNetworkInsightsProductConfig
-	CraPrism             *CraReportCreatePrismProductConfig
-	CraUltrafico         *CraReportCreateUltraFicoProductConfig
-	CraQualify           *CraReportCreateQualifyProductConfig
-	CraLendScoreComplete *CraReportCreateLendScoreCompleteBundleProductConfig
-	CraIncomeComplete    *CraReportCreateIncomeCompleteBundleProductConfig
+	Product                string
+	CraBaseReport          *CraReportCreateBaseReportProductConfig
+	CraCashflowInsights    *CraReportCreateCashflowInsightsProductConfig
+	CraHomeLending         *CraReportCreateHomeLendingProductConfig
+	CraHomeLendingVoa      *CraReportCreateHomeLendingVoaProductConfig
+	CraIncomeInsights      *CraReportCreateIncomeInsightsProductConfig
+	CraLendScore           *CraReportCreateLendScoreProductConfig
+	CraNetworkInsights     *CraReportCreateNetworkInsightsProductConfig
+	CraPrism               *CraReportCreatePrismProductConfig
+	CraUltrafico           *CraReportCreateUltraFicoProductConfig
+	CraQualify             *CraReportCreateQualifyProductConfig
+	CraLendScoreComplete   *CraReportCreateLendScoreCompleteBundleProductConfig
+	CraIncomeComplete      *CraReportCreateIncomeCompleteBundleProductConfig
+	CraHomeLendingInsights *CraReportCreateHomeLendingInsightsProductConfig
 
 	rawJSON json.RawMessage
 }
@@ -30722,6 +30852,13 @@ func (c *CraReportProduct) GetCraIncomeComplete() *CraReportCreateIncomeComplete
 	return c.CraIncomeComplete
 }
 
+func (c *CraReportProduct) GetCraHomeLendingInsights() *CraReportCreateHomeLendingInsightsProductConfig {
+	if c == nil {
+		return nil
+	}
+	return c.CraHomeLendingInsights
+}
+
 func (c *CraReportProduct) UnmarshalJSON(data []byte) error {
 	var unmarshaler struct {
 		Product string `json:"product"`
@@ -30806,6 +30943,12 @@ func (c *CraReportProduct) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		c.CraIncomeComplete = value
+	case "cra_home_lending_insights":
+		value := new(CraReportCreateHomeLendingInsightsProductConfig)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		c.CraHomeLendingInsights = value
 	}
 	c.rawJSON = json.RawMessage(data)
 	return nil
@@ -30851,6 +30994,9 @@ func (c CraReportProduct) MarshalJSON() ([]byte, error) {
 	if c.CraIncomeComplete != nil {
 		return internal.MarshalJSONWithExtraProperty(c.CraIncomeComplete, "product", "cra_income_complete")
 	}
+	if c.CraHomeLendingInsights != nil {
+		return internal.MarshalJSONWithExtraProperty(c.CraHomeLendingInsights, "product", "cra_home_lending_insights")
+	}
 	if len(c.rawJSON) > 0 {
 		return c.rawJSON, nil
 	}
@@ -30870,6 +31016,7 @@ type CraReportProductVisitor interface {
 	VisitCraQualify(*CraReportCreateQualifyProductConfig) error
 	VisitCraLendScoreComplete(*CraReportCreateLendScoreCompleteBundleProductConfig) error
 	VisitCraIncomeComplete(*CraReportCreateIncomeCompleteBundleProductConfig) error
+	VisitCraHomeLendingInsights(*CraReportCreateHomeLendingInsightsProductConfig) error
 }
 
 func (c *CraReportProduct) Accept(visitor CraReportProductVisitor) error {
@@ -30908,6 +31055,9 @@ func (c *CraReportProduct) Accept(visitor CraReportProductVisitor) error {
 	}
 	if c.CraIncomeComplete != nil {
 		return visitor.VisitCraIncomeComplete(c.CraIncomeComplete)
+	}
+	if c.CraHomeLendingInsights != nil {
+		return visitor.VisitCraHomeLendingInsights(c.CraHomeLendingInsights)
 	}
 	return fmt.Errorf("type %T does not define a non-empty union type", c)
 }
@@ -30952,6 +31102,9 @@ func (c *CraReportProduct) validate() error {
 	}
 	if c.CraIncomeComplete != nil {
 		fields = append(fields, "cra_income_complete")
+	}
+	if c.CraHomeLendingInsights != nil {
+		fields = append(fields, "cra_home_lending_insights")
 	}
 	if len(fields) == 0 {
 		if c.Product != "" {
@@ -31003,7 +31156,7 @@ var craReportReadyWebhookNullableFields = map[string]*big.Int{
 	"error_code":       craReportReadyWebhookFieldErrorCode,
 }
 
-// Fired when generation finishes for a Consumer Report requested via `/cra/report/create` or a Link session configured with `cra_report_parameter`, whether every requested product was generated, only some were, or none were. `successful_products` and `failed_products` indicate which products were generated, and `error_code` is populated when every product failed. Call `/cra/report/get` for the generated products and for error details on failed products.
+// Fired when generation finishes for a Consumer Report requested via `/cra/report/create` or a Link session configured with `cra_report_parameter`, whether every requested product was generated, only some were, or none were. `successful_products` and `failed_products` indicate which products were generated, and `error_code` is populated when every product failed. Call `/cra/report/get` for the generated products and for error details on failed products. If every product you request failed, `/cra/report/get` returns a `PRODUCT_GENERATION_FAILED` error instead.
 type CraReportReadyWebhook struct {
 	// `CRA_REPORT`
 	WebhookType string `json:"webhook_type" url:"webhook_type"`
@@ -31020,7 +31173,7 @@ type CraReportReadyWebhook struct {
 	Scope          CraReportScope `json:"scope" url:"scope"`
 	// Specifies a list of products that have successfully been generated for the report.
 	SuccessfulProducts []*CreditProduct `json:"successful_products" url:"successful_products"`
-	// Specifies a list of products that have failed to generate for the report. Additional detail on what caused the failure can be found in the product's `errors` when calling `/cra/report/get`.
+	// Specifies a list of products that have failed to generate for the report. Additional detail on what caused the failure can be found in the product's `errors` when calling `/cra/report/get` with at least one product that succeeded.
 	FailedProducts []*CreditProduct `json:"failed_products" url:"failed_products"`
 	// The timestamp when the products were generated, in ISO 8601 format. Null if there are no successful products.
 	GeneratedTime *time.Time               `json:"generated_time,omitempty" url:"generated_time,omitempty"`
@@ -31282,6 +31435,7 @@ type CraReportScope string
 const (
 	CraReportScopePlaidNetwork CraReportScope = "PLAID_NETWORK"
 	CraReportScopeClientUser   CraReportScope = "CLIENT_USER"
+	CraReportScopeOnUs         CraReportScope = "ON_US"
 )
 
 func NewCraReportScopeFromString(s string) (CraReportScope, error) {
@@ -31290,6 +31444,8 @@ func NewCraReportScopeFromString(s string) (CraReportScope, error) {
 		return CraReportScopePlaidNetwork, nil
 	case "CLIENT_USER":
 		return CraReportScopeClientUser, nil
+	case "ON_US":
+		return CraReportScopeOnUs, nil
 	}
 	var t CraReportScope
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -31320,7 +31476,7 @@ var craReportUpdatedWebhookNullableFields = map[string]*big.Int{
 	"error_code":     craReportUpdatedWebhookFieldErrorCode,
 }
 
-// Fired when a subscribed Consumer Report has been updated. Retrieve the updated products by calling the relevant product `/get` endpoint. A single webhook covers all Consumer Report update subscriptions; the `successful_products`/`failed_products` fields indicate which products were updated, and the `scope` field indicates the data the report was computed over.
+// Fired when a subscribed Consumer Report has been updated. For a subscription created with a `cadence`, retrieve the updated products by calling `/cra/report/get` with `decision_stage` set to `SERVICING` and the webhook's `report_id`. For a subscription without a `cadence`, call `/cra/report/get` with the `decision_stage` and `consumer_report_permissible_purpose` that match how you will use the report. A single webhook covers all Consumer Report update subscriptions; the `successful_products`/`failed_products` fields indicate which products were updated, and the `scope` field indicates the data the report was computed over.
 type CraReportUpdatedWebhook struct {
 	// `CRA_REPORT`
 	WebhookType string `json:"webhook_type" url:"webhook_type"`
@@ -31330,7 +31486,7 @@ type CraReportUpdatedWebhook struct {
 	UserID string `json:"user_id" url:"user_id"`
 	// The `client_user_id` you supplied for this user when calling `/user/create`.
 	ClientUserID string `json:"client_user_id" url:"client_user_id"`
-	// The identifier of the Consumer Report that was updated. Pass this value to the relevant product `/get` endpoint to retrieve the updated report.
+	// The identifier of the Consumer Report that was updated. Pass this value as `report_id` to `/cra/report/get` to retrieve the updated report.
 	ReportID *string        `json:"report_id,omitempty" url:"report_id,omitempty"`
 	Scope    CraReportScope `json:"scope" url:"scope"`
 	// Specifies a list of products that have successfully been updated for the report. Call the product `/get` endpoint to retrieve them.
@@ -31585,12 +31741,14 @@ var (
 	craServicingSubscriptionFieldCadence        = big.NewInt(1 << 3)
 	craServicingSubscriptionFieldWebhook        = big.NewInt(1 << 4)
 	craServicingSubscriptionFieldProducts       = big.NewInt(1 << 5)
+	craServicingSubscriptionFieldDaysRequested  = big.NewInt(1 << 6)
 )
 
 // craServicingSubscriptionNullableFields maps the wire names of CraServicingSubscription's nullable fields (required or optional) to their field bits.
 var craServicingSubscriptionNullableFields = map[string]*big.Int{
-	"cadence": craServicingSubscriptionFieldCadence,
-	"webhook": craServicingSubscriptionFieldWebhook,
+	"cadence":        craServicingSubscriptionFieldCadence,
+	"webhook":        craServicingSubscriptionFieldWebhook,
+	"days_requested": craServicingSubscriptionFieldDaysRequested,
 }
 
 // A single CRA servicing subscription.
@@ -31602,7 +31760,9 @@ type CraServicingSubscription struct {
 	// The webhook URL Plaid sends report-update notifications to for this subscription, or null if none is set.
 	Webhook *string `json:"webhook,omitempty" url:"webhook,omitempty"`
 	// The products this subscription covers, each with the options it is configured with.
-	Products []*CraSubscriptionProductConfig `json:"products" url:"products"`
+	Products []*CraReportProduct `json:"products" url:"products"`
+	// The number of days of history included in each report the subscription generates. Null for subscriptions without a `cadence`.
+	DaysRequested *int `json:"days_requested,omitempty" url:"days_requested,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -31647,11 +31807,18 @@ func (c *CraServicingSubscription) GetWebhook() *string {
 	return c.Webhook
 }
 
-func (c *CraServicingSubscription) GetProducts() []*CraSubscriptionProductConfig {
+func (c *CraServicingSubscription) GetProducts() []*CraReportProduct {
 	if c == nil {
 		return nil
 	}
 	return c.Products
+}
+
+func (c *CraServicingSubscription) GetDaysRequested() *int {
+	if c == nil {
+		return nil
+	}
+	return c.DaysRequested
 }
 
 func (c *CraServicingSubscription) GetExtraProperties() map[string]interface{} {
@@ -31707,9 +31874,16 @@ func (c *CraServicingSubscription) SetWebhook(webhook *string) {
 
 // SetProducts sets the Products field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CraServicingSubscription) SetProducts(products []*CraSubscriptionProductConfig) {
+func (c *CraServicingSubscription) SetProducts(products []*CraReportProduct) {
 	c.Products = products
 	c.require(craServicingSubscriptionFieldProducts)
+}
+
+// SetDaysRequested sets the DaysRequested field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CraServicingSubscription) SetDaysRequested(daysRequested *int) {
+	c.DaysRequested = daysRequested
+	c.require(craServicingSubscriptionFieldDaysRequested)
 }
 
 func (c *CraServicingSubscription) UnmarshalJSON(data []byte) error {
@@ -32202,13 +32376,16 @@ func (c *CraServicingSubscriptionListResponse) String() string {
 type CraServicingSubscriptionUpdateRequestResettableField string
 
 const (
-	CraServicingSubscriptionUpdateRequestResettableFieldWebhook CraServicingSubscriptionUpdateRequestResettableField = "webhook"
+	CraServicingSubscriptionUpdateRequestResettableFieldWebhook       CraServicingSubscriptionUpdateRequestResettableField = "webhook"
+	CraServicingSubscriptionUpdateRequestResettableFieldDaysRequested CraServicingSubscriptionUpdateRequestResettableField = "days_requested"
 )
 
 func NewCraServicingSubscriptionUpdateRequestResettableFieldFromString(s string) (CraServicingSubscriptionUpdateRequestResettableField, error) {
 	switch s {
 	case "webhook":
 		return CraServicingSubscriptionUpdateRequestResettableFieldWebhook, nil
+	case "days_requested":
+		return CraServicingSubscriptionUpdateRequestResettableFieldDaysRequested, nil
 	}
 	var t CraServicingSubscriptionUpdateRequestResettableField
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -32329,7 +32506,7 @@ func (c *CraServicingSubscriptionUpdateResponse) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
-// The cadence at which products are generated and webhooks are fired. Required when `scope` is `CLIENT_USER`; must be null or omitted when `scope` is `PLAID_NETWORK`. If the Qualify product is requested, cadence must be null or omitted, because Qualify's generation cadence is controlled by Plaid.
+// The cadence at which products are generated and webhooks are fired. Required for Servicing subscriptions.
 type CraSubscriptionCadence string
 
 const (
@@ -32351,157 +32528,6 @@ func (c CraSubscriptionCadence) Ptr() *CraSubscriptionCadence {
 
 // A CRA servicing subscription identifier, in the format `cra-sub-<environment>-<uuid>`.
 type CraSubscriptionID = string
-
-// A product and its configuration, for use with CRA servicing subscription endpoints.
-type CraSubscriptionProductConfig struct {
-	Product           string
-	CraQualify        *CraQualifyProductConfig
-	CraBaseReport     *CraBaseReportProductConfig
-	CraIncomeInsights *CraIncomeInsightsProductConfig
-
-	rawJSON json.RawMessage
-}
-
-func (c *CraSubscriptionProductConfig) GetProduct() string {
-	if c == nil {
-		return ""
-	}
-	return c.Product
-}
-
-func (c *CraSubscriptionProductConfig) GetCraQualify() *CraQualifyProductConfig {
-	if c == nil {
-		return nil
-	}
-	return c.CraQualify
-}
-
-func (c *CraSubscriptionProductConfig) GetCraBaseReport() *CraBaseReportProductConfig {
-	if c == nil {
-		return nil
-	}
-	return c.CraBaseReport
-}
-
-func (c *CraSubscriptionProductConfig) GetCraIncomeInsights() *CraIncomeInsightsProductConfig {
-	if c == nil {
-		return nil
-	}
-	return c.CraIncomeInsights
-}
-
-func (c *CraSubscriptionProductConfig) UnmarshalJSON(data []byte) error {
-	var unmarshaler struct {
-		Product string `json:"product"`
-	}
-	if err := json.Unmarshal(data, &unmarshaler); err != nil {
-		return err
-	}
-	c.Product = unmarshaler.Product
-	if unmarshaler.Product == "" {
-		return fmt.Errorf("%T did not include discriminant product", c)
-	}
-	switch unmarshaler.Product {
-	case "cra_qualify":
-		value := new(CraQualifyProductConfig)
-		if err := json.Unmarshal(data, &value); err != nil {
-			return err
-		}
-		c.CraQualify = value
-	case "cra_base_report":
-		value := new(CraBaseReportProductConfig)
-		if err := json.Unmarshal(data, &value); err != nil {
-			return err
-		}
-		c.CraBaseReport = value
-	case "cra_income_insights":
-		value := new(CraIncomeInsightsProductConfig)
-		if err := json.Unmarshal(data, &value); err != nil {
-			return err
-		}
-		c.CraIncomeInsights = value
-	}
-	c.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (c CraSubscriptionProductConfig) MarshalJSON() ([]byte, error) {
-	if err := c.validate(); err != nil {
-		return nil, err
-	}
-	if c.CraQualify != nil {
-		return internal.MarshalJSONWithExtraProperty(c.CraQualify, "product", "cra_qualify")
-	}
-	if c.CraBaseReport != nil {
-		return internal.MarshalJSONWithExtraProperty(c.CraBaseReport, "product", "cra_base_report")
-	}
-	if c.CraIncomeInsights != nil {
-		return internal.MarshalJSONWithExtraProperty(c.CraIncomeInsights, "product", "cra_income_insights")
-	}
-	if len(c.rawJSON) > 0 {
-		return c.rawJSON, nil
-	}
-	return nil, fmt.Errorf("type %T does not define a non-empty union type", c)
-}
-
-type CraSubscriptionProductConfigVisitor interface {
-	VisitCraQualify(*CraQualifyProductConfig) error
-	VisitCraBaseReport(*CraBaseReportProductConfig) error
-	VisitCraIncomeInsights(*CraIncomeInsightsProductConfig) error
-}
-
-func (c *CraSubscriptionProductConfig) Accept(visitor CraSubscriptionProductConfigVisitor) error {
-	if c.CraQualify != nil {
-		return visitor.VisitCraQualify(c.CraQualify)
-	}
-	if c.CraBaseReport != nil {
-		return visitor.VisitCraBaseReport(c.CraBaseReport)
-	}
-	if c.CraIncomeInsights != nil {
-		return visitor.VisitCraIncomeInsights(c.CraIncomeInsights)
-	}
-	return fmt.Errorf("type %T does not define a non-empty union type", c)
-}
-
-func (c *CraSubscriptionProductConfig) validate() error {
-	if c == nil {
-		return fmt.Errorf("type %T is nil", c)
-	}
-	var fields []string
-	if c.CraQualify != nil {
-		fields = append(fields, "cra_qualify")
-	}
-	if c.CraBaseReport != nil {
-		fields = append(fields, "cra_base_report")
-	}
-	if c.CraIncomeInsights != nil {
-		fields = append(fields, "cra_income_insights")
-	}
-	if len(fields) == 0 {
-		if c.Product != "" {
-			if len(c.rawJSON) > 0 {
-				return nil
-			}
-			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", c, c.Product)
-		}
-		return fmt.Errorf("type %T is empty", c)
-	}
-	if len(fields) > 1 {
-		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", c, fields)
-	}
-	if c.Product != "" {
-		field := fields[0]
-		if c.Product != field {
-			return fmt.Errorf(
-				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
-				c,
-				c.Product,
-				c,
-			)
-		}
-	}
-	return nil
-}
 
 // The version of the base FICO score model.
 type CraUltraFicoBaseFicoScoreVersion string
@@ -36224,6 +36250,9 @@ func (e *EntityScreeningStatusUpdatedWebhook) String() string {
 	return fmt.Sprintf("%#v", e)
 }
 
+// ID of the associated entity screening.
+type EntityWatchlistScreeningID = string
+
 var (
 	expenditureInsightsFieldCashFlow                = big.NewInt(1 << 0)
 	expenditureInsightsFieldTotalExpenditure        = big.NewInt(1 << 1)
@@ -36717,12 +36746,9 @@ type ExternalPaymentScheduleBase struct {
 	//
 	// If the payment interval is monthly, `interval_execution_day` should be an integer indicating which day of the month to make the payment on. Integers from 1 to 28 can be used to make a payment on that day of the month. Negative integers from -1 to -5 can be used to make a payment relative to the end of the month. To make a payment on the last day of the month, use -1; to make the payment on the second-to-last day, use -2, and so on.
 	IntervalExecutionDay *int `json:"interval_execution_day,omitempty" url:"interval_execution_day,omitempty"`
-	// A date in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format (YYYY-MM-DD). Standing order payments will begin on the first `interval_execution_day` on or after the `start_date`.
-	//
-	// If the first `interval_execution_day` on or after the start date is also the same day that `/payment_initiation/payment/create` was called, the bank *may* make the first payment on that day, but it is not guaranteed to do so.
+	// A date in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format (YYYY-MM-DD). Standing order payments will begin on the first `interval_execution_day` on or after the `start_date`. The `start_date` must be a future date (UTC).
 	StartDate *time.Time `json:"start_date,omitempty" url:"start_date,omitempty" format:"date"`
 	// A date in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format (YYYY-MM-DD). Standing order payments will end on the last `interval_execution_day` on or before the `end_date`.
-	// If the only `interval_execution_day` between the start date and the end date (inclusive) is also the same day that `/payment_initiation/payment/create` was called, the bank *may* make a payment on that day, but it is not guaranteed to do so.
 	EndDate *time.Time `json:"end_date,omitempty" url:"end_date,omitempty" format:"date"`
 	// The start date sent to the bank after adjusting for holidays or weekends.  Will be provided in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format (YYYY-MM-DD). If the start date did not require adjustment, this field will be `null`.
 	AdjustedStartDate *time.Time `json:"adjusted_start_date,omitempty" url:"adjusted_start_date,omitempty" format:"date"`
@@ -38992,7 +39018,7 @@ type Holding struct {
 	VestedQuantity *float64 `json:"vested_quantity,omitempty" url:"vested_quantity,omitempty"`
 	// The value of the vested holdings as reported by the institution.
 	VestedValue *float64 `json:"vested_value,omitempty" url:"vested_value,omitempty"`
-	// Per-lot acquisition data for this holding. An empty array indicates that lot-level data is unavailable for this response.
+	// Per-lot acquisition data for this holding. An empty array indicates that lot-level data is unavailable for this response. This field is omitted when using plaid-python earlier than 13.0.0.
 	TaxLots []*HoldingTaxLot `json:"tax_lots" url:"tax_lots"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -48221,7 +48247,7 @@ var (
 	inflowModelFieldStatementDayOfMonth = big.NewInt(1 << 4)
 )
 
-// The `inflow_model` allows you to model a test account that receives regular income or makes regular payments on a loan. Any transactions generated by the `inflow_model` will appear in addition to randomly generated test data or transactions specified by `override_accounts`.
+// The `inflow_model` allows you to model a test account that receives regular income or makes regular payments on a loan. Any transactions generated by the `inflow_model` will appear in addition to randomly generated test data or transactions specified by `override_accounts`. Applies only to `credit` accounts and to `depository` accounts other than `cash management`.
 type InflowModel struct {
 	// Inflow model. One of the following:
 	//
@@ -48847,6 +48873,7 @@ var (
 	institutionsSearchAccountFilterFieldDepository = big.NewInt(1 << 1)
 	institutionsSearchAccountFilterFieldCredit     = big.NewInt(1 << 2)
 	institutionsSearchAccountFilterFieldInvestment = big.NewInt(1 << 3)
+	institutionsSearchAccountFilterFieldOther      = big.NewInt(1 << 4)
 )
 
 // An account filter to apply to institutions search requests
@@ -48855,6 +48882,7 @@ type InstitutionsSearchAccountFilter struct {
 	Depository []*AccountSubtype `json:"depository,omitempty" url:"depository,omitempty"`
 	Credit     []*AccountSubtype `json:"credit,omitempty" url:"credit,omitempty"`
 	Investment []*AccountSubtype `json:"investment,omitempty" url:"investment,omitempty"`
+	Other      []*AccountSubtype `json:"other,omitempty" url:"other,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -48890,6 +48918,13 @@ func (i *InstitutionsSearchAccountFilter) GetInvestment() []*AccountSubtype {
 		return nil
 	}
 	return i.Investment
+}
+
+func (i *InstitutionsSearchAccountFilter) GetOther() []*AccountSubtype {
+	if i == nil {
+		return nil
+	}
+	return i.Other
 }
 
 func (i *InstitutionsSearchAccountFilter) GetExtraProperties() map[string]interface{} {
@@ -48934,6 +48969,13 @@ func (i *InstitutionsSearchAccountFilter) SetCredit(credit []*AccountSubtype) {
 func (i *InstitutionsSearchAccountFilter) SetInvestment(investment []*AccountSubtype) {
 	i.Investment = investment
 	i.require(institutionsSearchAccountFilterFieldInvestment)
+}
+
+// SetOther sets the Other field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InstitutionsSearchAccountFilter) SetOther(other []*AccountSubtype) {
+	i.Other = other
+	i.require(institutionsSearchAccountFilterFieldOther)
 }
 
 func (i *InstitutionsSearchAccountFilter) UnmarshalJSON(data []byte) error {
@@ -49033,9 +49075,11 @@ type InvestmentAccount struct {
 	// The name of the account, either assigned by the user or by the financial institution itself
 	Name string `json:"name" url:"name"`
 	// The official name of the account as given by the financial institution
-	OfficialName *string         `json:"official_name,omitempty" url:"official_name,omitempty"`
-	Type         AccountType     `json:"type" url:"type"`
-	Subtype      *AccountSubtype `json:"subtype,omitempty" url:"subtype,omitempty"`
+	OfficialName *string `json:"official_name,omitempty" url:"official_name,omitempty"`
+	// Plaid updates this value each time it refreshes the account's data, so it can change after the account is first linked. Read it from each response instead of storing the value from the initial Link session. Plaid doesn't send a webhook when this value changes.
+	Type AccountType `json:"type" url:"type"`
+	// Plaid updates this value each time it refreshes the account's data, so it can change after the account is first linked. Read it from each response instead of storing the value from the initial Link session. Plaid doesn't send a webhook when this value changes.
+	Subtype *AccountSubtype `json:"subtype,omitempty" url:"subtype,omitempty"`
 	// Indicates an Item's micro-deposit-based verification or database verification status. This field is only populated when using Auth and falling back to micro-deposit or database verification. Possible values are:
 	//
 	// `pending_automatic_verification`: The Item is pending automatic verification.
@@ -49063,7 +49107,7 @@ type InvestmentAccount struct {
 	// Omitted or empty string: Neither micro-deposit-based verification nor database verification are being used for the Item.
 	VerificationStatus   *AccountBaseVerificationStatus `json:"verification_status,omitempty" url:"verification_status,omitempty"`
 	VerificationInsights *AccountVerificationInsights   `json:"verification_insights,omitempty" url:"verification_insights,omitempty"`
-	// A unique and persistent identifier for accounts that can be used to trace multiple instances of the same account across different Items for depository accounts. This field is currently supported only for Items at institutions that use Tokenized Account Numbers (i.e., Chase, PNC, and US Bank). Because these accounts have a different account number each time they are linked, this field may be used instead of the account number to uniquely identify an account across multiple Items for payments use cases, helping to reduce duplicate Items or attempted fraud. In Sandbox, this field is populated for TAN-based institutions (`ins_56`, `ins_13`, `ins_127990`) as well as the OAuth Sandbox institution (`ins_127287`); in Production, it will only be populated for accounts at applicable institutions.
+	// A unique and persistent identifier for depository accounts that can be used to trace multiple instances of the same account across different Items. This field is currently supported only for Items at institutions that use Tokenized Account Numbers (Chase, PNC, and US Bank). Because these accounts have a different account number each time they are linked, this field may be used instead of the account number to uniquely identify an account across multiple Items for payments use cases, helping to reduce duplicate Items or attempted fraud. In Sandbox, this field is populated at Chase (`ins_56`), PNC (`ins_13`), US Bank (`ins_127990`), and Platypus OAuth Bank (`ins_127287`).
 	PersistentAccountID *string `json:"persistent_account_id,omitempty" url:"persistent_account_id,omitempty"`
 	// The annual percentage yield (APY) on an interest-bearing deposit account, expressed as a percentage (e.g. `4.25` means 4.25%). In the event that the APY is not provided by the financial institution, Plaid will return a value of `null`.
 	Apy            *float64               `json:"apy,omitempty" url:"apy,omitempty"`
@@ -49362,7 +49406,7 @@ var investmentAccountBalanceNullableFields = map[string]*big.Int{
 
 // A set of fields describing the balance for an account, including margin loan information for investment accounts.
 type InvestmentAccountBalance struct {
-	// The amount of funds available to be withdrawn from the account, as determined by the financial institution.
+	// The amount of funds available to be withdrawn from the account, as determined by the financial institution. If an institution reports only one balance, Plaid may return that value as both `available` and `current`.
 	//
 	// For `credit`-type accounts, the `available` balance typically equals the `limit` less the `current` balance, less any pending outflows plus any pending inflows.
 	//
@@ -49376,7 +49420,7 @@ type InvestmentAccountBalance struct {
 	//
 	// If `current` is `null` this field is guaranteed not to be `null`, unless you have opted into enabling [limited-purpose checking accounts](https://plaid.com/docs/auth/#enabling-limited-purpose-checking-accounts), which always have `null` values for both `available` and `current` balance.
 	Available *float64 `json:"available,omitempty" url:"available,omitempty"`
-	// The total amount of funds in or owed by the account.
+	// The total amount of funds in or owed by the account. If an institution reports only one balance, Plaid may return that value as both `available` and `current`.
 	//
 	// For `credit`-type accounts, a positive balance indicates the amount owed; a negative amount indicates the lender owing the account holder.
 	//
@@ -49402,7 +49446,7 @@ type InvestmentAccountBalance struct {
 	UnofficialCurrencyCode *string `json:"unofficial_currency_code,omitempty" url:"unofficial_currency_code,omitempty"`
 	// Timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format (`YYYY-MM-DDTHH:mm:ssZ`) indicating the last time the balance was updated.
 	//
-	// This field is returned only when the institution is `ins_128026` (Capital One) or `ins_136439` (Apple Card).
+	// This field is returned only when the institution is `ins_136439` (Apple Card).
 	LastUpdatedDatetime *time.Time `json:"last_updated_datetime,omitempty" url:"last_updated_datetime,omitempty"`
 	// The total amount of borrowed funds in the account, as determined by the financial institution.
 	// For investment-type accounts, the margin balance is the total value of borrowed assets in the account, as presented by the institution.
@@ -49654,7 +49698,7 @@ type InvestmentTransaction struct {
 	//
 	// `sell`: Selling an investment
 	//
-	// `cancel`: A cancellation of a pending transaction
+	// `cancel`: Not returned. Plaid removes cancellation records before returning investment transactions.
 	//
 	// `cash`: Activity that modifies a cash position
 	//
@@ -50128,7 +50172,7 @@ func (i InvestmentTransactionSubtype) Ptr() *InvestmentTransactionSubtype {
 //
 // `sell`: Selling an investment
 //
-// `cancel`: A cancellation of a pending transaction
+// `cancel`: Not returned. Plaid removes cancellation records before returning investment transactions.
 //
 // `cash`: Activity that modifies a cash position
 //
@@ -51197,7 +51241,11 @@ var investmentsHistoricalUpdateWebhookNullableFields = map[string]*big.Int{
 	"error": investmentsHistoricalUpdateWebhookFieldError,
 }
 
-// Fired after an asynchronous extraction on an investment account.
+// Fired when an Item's historical investment transaction pull is completed and Plaid has prepared as much historical investment transaction data as possible for the Item. Once this webhook has been fired, the Item's full investment transaction history can be fetched using `/investments/transactions/get`.
+//
+// This webhook will be fired even if no new investment transactions were found. If the historical pull is completed before `/item/public_token/exchange` is called, the webhook will be fired after the token exchange. A `HOLDINGS: DEFAULT_UPDATE` webhook may also be fired if holdings changed.
+//
+// For details on when Plaid pulls investment transaction history asynchronously, see [Investments transactions initialization behavior](https://plaid.com/docs/investments/#investments-transactions-initialization-behavior).
 type InvestmentsHistoricalUpdateWebhook struct {
 	// `INVESTMENTS_TRANSACTIONS`
 	WebhookType string `json:"webhook_type" url:"webhook_type"`
@@ -51416,7 +51464,7 @@ type InvestmentsTransactionsGetRequestOptions struct {
 	Count *int `json:"count,omitempty" url:"count,omitempty"`
 	// The number of transactions to skip when fetching transaction history
 	Offset *int `json:"offset,omitempty" url:"offset,omitempty"`
-	// If the Item was not initialized with the investments product via the `products`, `required_if_supported_products`, or `optional_products` array when calling `/link/token/create`, and `async_update` is set to true, the initial Investments extraction will happen asynchronously. Plaid will subsequently fire a `HISTORICAL_UPDATE` webhook when the extraction completes. When `false`, Plaid will wait to return a response until extraction completion and no `HISTORICAL_UPDATE` webhook will fire. Note that while the extraction is happening asynchronously, calls to `/investments/transactions/get` and `/investments/refresh` will return `PRODUCT_NOT_READY` errors until the extraction completes.
+	// If the Item was not initialized with the investments product via the `products`, `required_if_supported_products`, or `optional_products` array when calling `/link/token/create`, and `async_update` is set to true, the initial Investments extraction will happen asynchronously. Plaid will subsequently fire a `HISTORICAL_UPDATE` webhook when the extraction completes. When `false`, Plaid will wait to return a response until extraction completion and no `HISTORICAL_UPDATE` webhook will fire. Note that while the extraction is happening asynchronously, calls to `/investments/transactions/get` and `/investments/refresh` will return `PRODUCT_NOT_READY` errors until the extraction completes. On `/investments/transactions/get`, this field is ignored for Plaid teams created on or after November 18, 2026, and the extraction always happens asynchronously. If the Item's initial Investments extraction has already completed, this field has no effect.
 	AsyncUpdate *bool `json:"async_update,omitempty" url:"async_update,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -55078,9 +55126,9 @@ type LiabilitiesObject struct {
 	Mortgage []*MortgageLiability `json:"mortgage,omitempty" url:"mortgage,omitempty"`
 	// The student loan accounts returned.
 	Student []*StudentLoan `json:"student,omitempty" url:"student,omitempty"`
-	// The closed-end loan accounts returned. This field is omitted when using plaid-python earlier than 13.0.0 or plaid-ruby earlier than 50.0.0.
+	// The closed-end loan accounts returned. This field is omitted when using plaid-python earlier than 13.0.0.
 	Loan []*LoanLiability `json:"loan,omitempty" url:"loan,omitempty"`
-	// The line of credit accounts returned. This field is omitted when using plaid-python earlier than 13.0.0 or plaid-ruby earlier than 50.0.0.
+	// The line of credit accounts returned. This field is omitted when using plaid-python earlier than 13.0.0.
 	LineOfCredit []*LineOfCreditLiability `json:"line_of_credit,omitempty" url:"line_of_credit,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -55279,7 +55327,7 @@ var (
 	liabilityOverrideFieldAprs                                    = big.NewInt(1 << 45)
 )
 
-// Used to configure Sandbox test data for the Liabilities product
+// Used to configure Sandbox test data for the Liabilities product. Without this object, Sandbox generates liability details for credit accounts and student loans. A `credit` or `student` liability on any other account type is ignored.
 type LiabilityOverride struct {
 	// The type of the liability object: `credit` for a credit card, `student` for a student loan, `loan` for a closed-end loan, or `line_of_credit` for a line of credit. Mortgages are not currently supported in the custom Sandbox.
 	Type string `json:"type" url:"type"`
@@ -57820,7 +57868,7 @@ var (
 
 // This webhook contains a summary of the events from a Link session and will be fired after the user finishes going through Link. If the user abandons the Link flow (i.e., closes the hosted link webpage or leaves Link open for too long without taking any action), the webhook will be fired 15-25 minutes after the last user interaction. A single Link session may occasionally generate multiple `EVENTS` webhooks. If this occurs, the new webhook will contain all previous events for the session, as well as new events that occurred since the previous `EVENTS` webhook was sent. If this occurs, events can be grouped using the `link_session_id` field and, if necessary, de-duplicated using the `event_id` field.
 //
-// By default, the `EVENTS` webhook is sent only for sessions where the end user goes through a Hosted Link flow (including Link Recovery flows). If you would like to receive this webhook for sessions not using Hosted Link, contact your account manager or support. This enablement will also cause you to receive the `SESSION_FINISHED` webhook for non-Hosted-Link sessions and to be able to use `/link/token/get` to receive events data for non-Hosted Link sessions.
+// By default, the `EVENTS` webhook is sent only for sessions where the end user goes through a Hosted Link flow. If you would like to receive this webhook for sessions not using Hosted Link, contact your account manager or support. This enablement will also cause you to receive the `SESSION_FINISHED` webhook for non-Hosted-Link sessions and to be able to use `/link/token/get` to receive events data for non-Hosted Link sessions.
 type LinkEventsWebhook struct {
 	// `LINK`
 	WebhookType string `json:"webhook_type" url:"webhook_type"`
@@ -58139,7 +58187,7 @@ var (
 
 // Contains the state of a completed Link session, along with the public token(s) if available.
 //
-// By default, this webhook is sent only for sessions enabled for the Hosted Link flow (including Link Recovery flows), a Multi-Item Link flow, or a Layer flow. If you would like to receive this webhook for other sessions, contact your account manager or support. This enablement will also enable the `EVENTS` webhook for all Link sessions and the ability to use `/link/token/get` to retrieve events for non-Hosted-Link sessions.
+// By default, this webhook is sent only for sessions enabled for the Hosted Link flow, a Multi-Item Link flow, or a Layer flow. If you would like to receive this webhook for other sessions, contact your account manager or support. This enablement will also enable the `EVENTS` webhook for all Link sessions and the ability to use `/link/token/get` to retrieve events for non-Hosted-Link sessions.
 type LinkSessionFinishedWebhook struct {
 	// `LINK`
 	WebhookType string `json:"webhook_type" url:"webhook_type"`
@@ -60596,7 +60644,7 @@ func (m *MatchSummary) String() string {
 	return fmt.Sprintf("%#v", m)
 }
 
-// An enum indicating the match type between data provided by user and data checked against an external data source.
+// An enum indicating the match type between the submitted input data and data checked against an external data source.
 //
 // `match` indicates that the provided input data was a strong match against external data.
 //
@@ -60606,7 +60654,7 @@ func (m *MatchSummary) String() string {
 //
 // `no_data` indicates that Plaid was unable to find external data to compare against the provided input data.
 //
-// `no_input` indicates that Plaid was unable to perform a check because no information was provided for this field by the end user.
+// `no_input` indicates that Plaid was unable to perform a check because no input was provided for this field.
 type MatchSummaryCode string
 
 const (
@@ -60968,7 +61016,7 @@ func (m *Mfa) String() string {
 
 // Timestamp in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format (`YYYY-MM-DDTHH:mm:ssZ`) indicating the oldest acceptable balance when making a request to `/accounts/balance/get`.
 //
-// This field is only necessary when the institution is `ins_128026` (Capital One), *and* the Item has one or more non-depository accounts (such as a credit card), even if `account_ids` requests only depository accounts, as Capital One does not provide real-time balance for non-depository accounts. It is also necessary for all accounts when the institution is `ins_136439` (Apple Card), which provides only cached balances. In these cases, a value must be provided or an `INVALID_REQUEST` error with the code of `INVALID_FIELD` will be returned. For all other institutions, as well as for depository accounts at Capital One (including all checking and savings accounts) this field is ignored and real-time balance information will be fetched.
+// This field is necessary for some Items at `ins_128026` (Capital One) that have one or more non-depository accounts (such as a credit card), even if `account_ids` requests only depository accounts, as those Items do not provide real-time balance for non-depository accounts. Capital One Items that were created or went through update mode since May 18, 2026 provide real-time balance for all accounts and ignore this field. Customers who may have Capital One Items from before that date should always include this field when requesting balances for a Capital One Item with non-depository accounts. It is also necessary for all accounts when the institution is `ins_136439` (Apple Card), which provides only cached balances. In these cases, a value must be provided or an `INVALID_REQUEST` error with the code of `INVALID_FIELD` will be returned. For all other institutions, as well as for depository accounts at Capital One (including all checking and savings accounts) this field is ignored and real-time balance information will be fetched.
 //
 // If this field is not ignored, and no acceptable balance is available, an `INVALID_RESULT` error with the code `LAST_UPDATED_DATETIME_OUT_OF_RANGE` will be returned.
 type MinLastUpdatedDatetime = time.Time
@@ -62853,7 +62901,7 @@ var (
 	numbersFieldAcatsDtcNumber    = big.NewInt(1 << 8)
 )
 
-// Account and bank identifier number data used to configure the test account. All values are optional.
+// Account and bank identifier number data used to configure the test account. All values are optional. Sandbox uses these numbers on `depository` accounts with a subtype of `checking`, `savings`, `cash management`, or `limited purpose checking`, and on `investment` accounts with the `brokerage` subtype. When `numbers` is missing or incomplete, such as an `international_iban` without `international_bic`, Sandbox gives those depository accounts US ACH numbers regardless of their `currency`. Brokerage accounts get ACATS numbers, plus ACH numbers at institutions that support Auth for brokerage accounts.
 type Numbers struct {
 	// Will be used for the account number.
 	Account *string `json:"account,omitempty" url:"account,omitempty"`
@@ -64720,7 +64768,7 @@ func (o *OutlierTransactionsInsights) String() string {
 //
 // `other:` Non-specified account type
 //
-// See the [Account type schema](https://plaid.com/docs/api/accounts#account-type-schema) for a full listing of account types and corresponding subtypes.
+// Sandbox supports only some of the type and subtype pairs in the [Account type schema](https://plaid.com/docs/api/accounts#account-type-schema). For example, Sandbox doesn't support a `loan` account with the `buy now pay later` or `other` subtype.
 type OverrideAccountType string
 
 const (
@@ -64794,9 +64842,9 @@ type OverrideAccounts struct {
 	Numbers  *Numbers `json:"numbers,omitempty" url:"numbers,omitempty"`
 	// Specify the list of transactions on the account.
 	Transactions []*TransactionOverride `json:"transactions,omitempty" url:"transactions,omitempty"`
-	// Specify the list of holdings on the account.
+	// Specify the list of holdings on the account. Sandbox doesn't generate holdings, so an `investment` account without this field returns none.
 	Holdings []*HoldingsOverride `json:"holdings,omitempty" url:"holdings,omitempty"`
-	// Specify the list of investment transactions on the account.
+	// Specify the list of investment transactions on the account. Sandbox doesn't generate investment transactions, so an `investment` account without this field returns none.
 	InvestmentTransactions []*InvestmentsTransactionsOverride `json:"investment_transactions,omitempty" url:"investment_transactions,omitempty"`
 	Identity               *OwnerOverride                     `json:"identity,omitempty" url:"identity,omitempty"`
 	Liability              *LiabilityOverride                 `json:"liability,omitempty" url:"liability,omitempty"`
@@ -65095,20 +65143,34 @@ var (
 	ownerFieldPhoneNumbers = big.NewInt(1 << 1)
 	ownerFieldEmails       = big.NewInt(1 << 2)
 	ownerFieldAddresses    = big.NewInt(1 << 3)
+	ownerFieldDocumentID   = big.NewInt(1 << 4)
 )
 
-// Data returned from the financial institution about the owner or owners of an account. Only the `names` array must be non-empty.
+// ownerNullableFields maps the wire names of Owner's nullable fields (required or optional) to their field bits.
+var ownerNullableFields = map[string]*big.Int{
+	"names":         ownerFieldNames,
+	"phone_numbers": ownerFieldPhoneNumbers,
+	"emails":        ownerFieldEmails,
+	"addresses":     ownerFieldAddresses,
+	"document_id":   ownerFieldDocumentID,
+}
+
+// Data returned from the financial institution about the owner or owners of an account. `names` is non-empty, except in Base Reports. Any of the lists can be `null` instead of empty in some responses, such as Base Reports and manually entered identities on `/processor/identity/get`.
 type Owner struct {
 	// A list of names associated with the account by the financial institution. In the case of a joint account, Plaid will make a best effort to report the names of all account holders.
 	//
 	// If an Item contains multiple accounts with different owner names, some institutions will report all names associated with the Item in each account's `names` array.
-	Names []string `json:"names" url:"names"`
-	// A list of phone numbers associated with the account by the financial institution. May be an empty array if no relevant information is returned from the financial institution.
-	PhoneNumbers []*PhoneNumber `json:"phone_numbers" url:"phone_numbers"`
-	// A list of email addresses associated with the account by the financial institution. May be an empty array if no relevant information is returned from the financial institution.
-	Emails []*Email `json:"emails" url:"emails"`
-	// Data about the various addresses associated with the account by the financial institution. May be an empty array if no relevant information is returned from the financial institution.
-	Addresses []*Address `json:"addresses" url:"addresses"`
+	//
+	// May be `null` in Base Reports if no names are returned.
+	Names []string `json:"names,omitempty" url:"names,omitempty"`
+	// A list of phone numbers associated with the account by the financial institution. May be an empty array, or `null` in some responses, if no relevant information is returned from the financial institution.
+	PhoneNumbers []*PhoneNumber `json:"phone_numbers,omitempty" url:"phone_numbers,omitempty"`
+	// A list of email addresses associated with the account by the financial institution. May be an empty array, or `null` in some responses, if no relevant information is returned from the financial institution.
+	Emails []*Email `json:"emails,omitempty" url:"emails,omitempty"`
+	// Data about the various addresses associated with the account by the financial institution. May be an empty array, or `null` in some responses, if no relevant information is returned from the financial institution.
+	Addresses []*Address `json:"addresses,omitempty" url:"addresses,omitempty"`
+	// Only returned by `/identity/documents/uploads/get`. The `document_id` of the entry in `documents` that this owner information came from, or `null` if it didn't come from an uploaded document.
+	DocumentID *string `json:"document_id,omitempty" url:"document_id,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -65144,6 +65206,13 @@ func (o *Owner) GetAddresses() []*Address {
 		return nil
 	}
 	return o.Addresses
+}
+
+func (o *Owner) GetDocumentID() *string {
+	if o == nil {
+		return nil
+	}
+	return o.DocumentID
 }
 
 func (o *Owner) GetExtraProperties() map[string]interface{} {
@@ -65190,6 +65259,13 @@ func (o *Owner) SetAddresses(addresses []*Address) {
 	o.require(ownerFieldAddresses)
 }
 
+// SetDocumentID sets the DocumentID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *Owner) SetDocumentID(documentID *string) {
+	o.DocumentID = documentID
+	o.require(ownerFieldDocumentID)
+}
+
 func (o *Owner) UnmarshalJSON(data []byte) error {
 	type embed Owner
 	var unmarshaler = struct {
@@ -65206,6 +65282,13 @@ func (o *Owner) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	o.ExtraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, ownerNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		o.require(presentFields)
+	}
 	o.rawJSON = json.RawMessage(data)
 	return nil
 }
@@ -66300,19 +66383,19 @@ var paymentMetaNullableFields = map[string]*big.Int{
 type PaymentMeta struct {
 	// The transaction reference number supplied by the financial institution.
 	ReferenceNumber *string `json:"reference_number,omitempty" url:"reference_number,omitempty"`
-	// The ACH PPD ID for the payer.
+	// The ACH PPD ID for the payer. This field is not currently populated and is always `null`.
 	PpdID *string `json:"ppd_id,omitempty" url:"ppd_id,omitempty"`
-	// For transfers, the party that is receiving the transaction.
+	// For transfers, the party that is receiving the transaction. This field is not currently populated and is always `null`.
 	Payee *string `json:"payee,omitempty" url:"payee,omitempty"`
-	// The party initiating a wire transfer. Will be `null` if the transaction is not a wire transfer.
+	// The party initiating a wire transfer. This field is not currently populated and is always `null`.
 	ByOrderOf *string `json:"by_order_of,omitempty" url:"by_order_of,omitempty"`
-	// For transfers, the party that is paying the transaction.
+	// For transfers, the party that is paying the transaction. This field is not currently populated and is always `null`.
 	Payer *string `json:"payer,omitempty" url:"payer,omitempty"`
 	// The type of transfer, e.g. 'ACH'
 	PaymentMethod *string `json:"payment_method,omitempty" url:"payment_method,omitempty"`
 	// The name of the payment processor
 	PaymentProcessor *string `json:"payment_processor,omitempty" url:"payment_processor,omitempty"`
-	// The payer-supplied description of the transfer.
+	// The payer-supplied description of the transfer. This field is not currently populated and is always `null`.
 	Reason *string `json:"reason,omitempty" url:"reason,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -69727,6 +69810,8 @@ var (
 
 // personalFinanceCategoryNullableFields maps the wire names of PersonalFinanceCategory's nullable fields (required or optional) to their field bits.
 var personalFinanceCategoryNullableFields = map[string]*big.Int{
+	"primary":          personalFinanceCategoryFieldPrimary,
+	"detailed":         personalFinanceCategoryFieldDetailed,
 	"confidence_level": personalFinanceCategoryFieldConfidenceLevel,
 }
 
@@ -69734,10 +69819,10 @@ var personalFinanceCategoryNullableFields = map[string]*big.Int{
 //
 // See the [taxonomy CSV file](https://plaid.com/documents/pfc-taxonomy-all.csv) for a full list of personal finance categories. If you are migrating to personal finance categories from the legacy categories, also refer to the [migration guide](https://plaid.com/docs/transactions/pfc-migration/).
 type PersonalFinanceCategory struct {
-	// A high level category that communicates the broad category of the transaction.
-	Primary string `json:"primary" url:"primary"`
-	// A granular category conveying the transaction's intent. This field can also be used as a unique identifier for the category.
-	Detailed string `json:"detailed" url:"detailed"`
+	// A high level category that communicates the broad category of the transaction. Can be `null` when no category is available.
+	Primary *string `json:"primary,omitempty" url:"primary,omitempty"`
+	// A granular category conveying the transaction's intent. This field can also be used as a unique identifier for the category. Can be `null` when no category is available.
+	Detailed *string `json:"detailed,omitempty" url:"detailed,omitempty"`
 	// A description of how confident we are that the provided categories accurately describe the transaction intent.
 	//
 	// `VERY_HIGH`: We are more than 98% confident that this category reflects the intent of the transaction.
@@ -69760,16 +69845,16 @@ type PersonalFinanceCategory struct {
 	rawJSON json.RawMessage
 }
 
-func (p *PersonalFinanceCategory) GetPrimary() string {
+func (p *PersonalFinanceCategory) GetPrimary() *string {
 	if p == nil {
-		return ""
+		return nil
 	}
 	return p.Primary
 }
 
-func (p *PersonalFinanceCategory) GetDetailed() string {
+func (p *PersonalFinanceCategory) GetDetailed() *string {
 	if p == nil {
-		return ""
+		return nil
 	}
 	return p.Detailed
 }
@@ -69806,14 +69891,14 @@ func (p *PersonalFinanceCategory) require(field *big.Int) {
 
 // SetPrimary sets the Primary field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (p *PersonalFinanceCategory) SetPrimary(primary string) {
+func (p *PersonalFinanceCategory) SetPrimary(primary *string) {
 	p.Primary = primary
 	p.require(personalFinanceCategoryFieldPrimary)
 }
 
 // SetDetailed sets the Detailed field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (p *PersonalFinanceCategory) SetDetailed(detailed string) {
+func (p *PersonalFinanceCategory) SetDetailed(detailed *string) {
 	p.Detailed = detailed
 	p.require(personalFinanceCategoryFieldDetailed)
 }
@@ -74748,49 +74833,53 @@ func (p *ProductPermissionsRequiredIdentityWebhook) String() string {
 type Products string
 
 const (
-	ProductsAssets                Products = "assets"
-	ProductsAuth                  Products = "auth"
-	ProductsBalance               Products = "balance"
-	ProductsBalancePlus           Products = "balance_plus"
-	ProductsBeacon                Products = "beacon"
-	ProductsIdentity              Products = "identity"
-	ProductsIdentityMatch         Products = "identity_match"
-	ProductsInvestments           Products = "investments"
-	ProductsInvestmentsAuth       Products = "investments_auth"
-	ProductsLiabilities           Products = "liabilities"
-	ProductsPaymentInitiation     Products = "payment_initiation"
-	ProductsIdentityVerification  Products = "identity_verification"
-	ProductsTransactions          Products = "transactions"
-	ProductsCreditDetails         Products = "credit_details"
-	ProductsIncome                Products = "income"
-	ProductsIncomeVerification    Products = "income_verification"
-	ProductsStandingOrders        Products = "standing_orders"
-	ProductsTransfer              Products = "transfer"
-	ProductsEmployment            Products = "employment"
-	ProductsRecurringTransactions Products = "recurring_transactions"
-	ProductsTransactionsRefresh   Products = "transactions_refresh"
-	ProductsSignal                Products = "signal"
-	ProductsStatements            Products = "statements"
-	ProductsProcessorPayments     Products = "processor_payments"
-	ProductsProcessorIdentity     Products = "processor_identity"
-	ProductsProfile               Products = "profile"
-	ProductsCraBaseReport         Products = "cra_base_report"
-	ProductsCraIncomeInsights     Products = "cra_income_insights"
-	ProductsCraPartnerInsights    Products = "cra_partner_insights"
-	ProductsCraNetworkInsights    Products = "cra_network_insights"
-	ProductsCraCashflowInsights   Products = "cra_cashflow_insights"
-	ProductsCraMonitoring         Products = "cra_monitoring"
-	ProductsCraLendScore          Products = "cra_lend_score"
-	ProductsCraPlaidCreditScore   Products = "cra_plaid_credit_score"
-	ProductsCraQualify            Products = "cra_qualify"
-	ProductsCraHomeLending        Products = "cra_home_lending"
-	ProductsCraLendScoreComplete  Products = "cra_lend_score_complete"
-	ProductsCraIncomeComplete     Products = "cra_income_complete"
-	ProductsCraHomeLendingVoa     Products = "cra_home_lending_voa"
-	ProductsLayer                 Products = "layer"
-	ProductsPayByBank             Products = "pay_by_bank"
-	ProductsProtectLinkedBank     Products = "protect_linked_bank"
-	ProductsProtectTransactions   Products = "protect_transactions"
+	ProductsAssets                 Products = "assets"
+	ProductsAuth                   Products = "auth"
+	ProductsBalance                Products = "balance"
+	ProductsBalancePlus            Products = "balance_plus"
+	ProductsBeacon                 Products = "beacon"
+	ProductsIdentity               Products = "identity"
+	ProductsIdentityMatch          Products = "identity_match"
+	ProductsInvestments            Products = "investments"
+	ProductsInvestmentsAuth        Products = "investments_auth"
+	ProductsLiabilities            Products = "liabilities"
+	ProductsPaymentInitiation      Products = "payment_initiation"
+	ProductsIdentityVerification   Products = "identity_verification"
+	ProductsTransactions           Products = "transactions"
+	ProductsCreditDetails          Products = "credit_details"
+	ProductsIncome                 Products = "income"
+	ProductsIncomeVerification     Products = "income_verification"
+	ProductsStandingOrders         Products = "standing_orders"
+	ProductsTransfer               Products = "transfer"
+	ProductsEmployment             Products = "employment"
+	ProductsRecurringTransactions  Products = "recurring_transactions"
+	ProductsTransactionsRefresh    Products = "transactions_refresh"
+	ProductsSignal                 Products = "signal"
+	ProductsStatements             Products = "statements"
+	ProductsProcessorPayments      Products = "processor_payments"
+	ProductsProcessorIdentity      Products = "processor_identity"
+	ProductsProfile                Products = "profile"
+	ProductsCraBaseReport          Products = "cra_base_report"
+	ProductsCraIncomeInsights      Products = "cra_income_insights"
+	ProductsCraPartnerInsights     Products = "cra_partner_insights"
+	ProductsCraNetworkInsights     Products = "cra_network_insights"
+	ProductsCraCashflowInsights    Products = "cra_cashflow_insights"
+	ProductsCraMonitoring          Products = "cra_monitoring"
+	ProductsCraLendScore           Products = "cra_lend_score"
+	ProductsCraPlaidCreditScore    Products = "cra_plaid_credit_score"
+	ProductsCraQualify             Products = "cra_qualify"
+	ProductsCraHomeLending         Products = "cra_home_lending"
+	ProductsCraHomeLendingInsights Products = "cra_home_lending_insights"
+	ProductsCraLendScoreComplete   Products = "cra_lend_score_complete"
+	ProductsCraIncomeComplete      Products = "cra_income_complete"
+	ProductsCraHomeLendingVoa      Products = "cra_home_lending_voa"
+	ProductsCraPrism               Products = "cra_prism"
+	ProductsCraUltrafico           Products = "cra_ultrafico"
+	ProductsCra                    Products = "cra"
+	ProductsLayer                  Products = "layer"
+	ProductsPayByBank              Products = "pay_by_bank"
+	ProductsProtectLinkedBank      Products = "protect_linked_bank"
+	ProductsProtectTransactions    Products = "protect_transactions"
 )
 
 func NewProductsFromString(s string) (Products, error) {
@@ -74867,12 +74956,20 @@ func NewProductsFromString(s string) (Products, error) {
 		return ProductsCraQualify, nil
 	case "cra_home_lending":
 		return ProductsCraHomeLending, nil
+	case "cra_home_lending_insights":
+		return ProductsCraHomeLendingInsights, nil
 	case "cra_lend_score_complete":
 		return ProductsCraLendScoreComplete, nil
 	case "cra_income_complete":
 		return ProductsCraIncomeComplete, nil
 	case "cra_home_lending_voa":
 		return ProductsCraHomeLendingVoa, nil
+	case "cra_prism":
+		return ProductsCraPrism, nil
+	case "cra_ultrafico":
+		return ProductsCraUltrafico, nil
+	case "cra":
+		return ProductsCra, nil
 	case "layer":
 		return ProductsLayer, nil
 	case "pay_by_bank":
@@ -75149,7 +75246,7 @@ type ProtectUserEventWebhook struct {
 	WebhookCode string `json:"webhook_code" url:"webhook_code"`
 	// The event ID of the user event that occurred.
 	EventID string `json:"event_id" url:"event_id"`
-	// The type of user event that occurred. Possible values include `LINK_COMPLETE` (the Link session has finished and a Trust Index score has been computed without waiting for transaction extraction) and `PROTECT_RUN_FINISH` (extraction-required scoring is complete, including transaction extraction; may arrive 30 seconds or more after Link completion).
+	// The type of user event that occurred. For Trust Index Link session models, use `PROTECT_RUN_FINISH` as the trigger to call `/protect/compute`. If transaction extraction is required, `PROTECT_RUN_FINISH` may arrive 30 seconds or more after Link completion. `LINK_COMPLETE` is deprecated and still delivered for eligible Link sessions. It signals that Link finished, but scoring inputs may still be pending. Do not use it as a scoring trigger.
 	EventType string `json:"event_type" url:"event_type"`
 	// The timestamp of the event, in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format, e.g. `"2017-09-14T14:42:19.350Z"`
 	Timestamp time.Time `json:"timestamp" url:"timestamp"`
@@ -80576,6 +80673,193 @@ func (r *Ruleset) String() string {
 	return fmt.Sprintf("%#v", r)
 }
 
+var (
+	sandboxForceProductErrorFieldTransactions = big.NewInt(1 << 0)
+	sandboxForceProductErrorFieldInvestments  = big.NewInt(1 << 1)
+	sandboxForceProductErrorFieldLiabilities  = big.NewInt(1 << 2)
+	sandboxForceProductErrorFieldIdentity     = big.NewInt(1 << 3)
+	sandboxForceProductErrorFieldAuth         = big.NewInt(1 << 4)
+)
+
+// Error codes to return when Plaid fetches data for a product on this Item, keyed by product. Use this to test product requests that fail after the Item is created. For example, `{"identity": "INSTITUTION_NOT_RESPONDING"}` makes `/identity/get` fail on an Item created with only `transactions`.
+//
+// For a product in `initial_products`, the error makes Item creation fail, except in the case of `transactions`, where the Item is created but its initial update fails. When `force_product_error.transactions` is `ITEM_LOGIN_REQUIRED`, the Item enters the `ITEM_LOGIN_REQUIRED` error state. When `force_product_error.transactions` is any other value, the Item has no error, `/transactions/sync` returns a `transactions_update_status` of `NOT_READY`, `/transactions/get` returns [`PRODUCT_NOT_READY`](https://plaid.com/docs/errors/item/#product_not_ready), and `/transactions/refresh` returns the error in `force_product_error.transactions`.
+type SandboxForceProductError struct {
+	Transactions *SandboxForceProductErrorCode `json:"transactions,omitempty" url:"transactions,omitempty"`
+	Investments  *SandboxForceProductErrorCode `json:"investments,omitempty" url:"investments,omitempty"`
+	Liabilities  *SandboxForceProductErrorCode `json:"liabilities,omitempty" url:"liabilities,omitempty"`
+	Identity     *SandboxForceProductErrorCode `json:"identity,omitempty" url:"identity,omitempty"`
+	Auth         *SandboxForceProductErrorCode `json:"auth,omitempty" url:"auth,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SandboxForceProductError) GetTransactions() *SandboxForceProductErrorCode {
+	if s == nil {
+		return nil
+	}
+	return s.Transactions
+}
+
+func (s *SandboxForceProductError) GetInvestments() *SandboxForceProductErrorCode {
+	if s == nil {
+		return nil
+	}
+	return s.Investments
+}
+
+func (s *SandboxForceProductError) GetLiabilities() *SandboxForceProductErrorCode {
+	if s == nil {
+		return nil
+	}
+	return s.Liabilities
+}
+
+func (s *SandboxForceProductError) GetIdentity() *SandboxForceProductErrorCode {
+	if s == nil {
+		return nil
+	}
+	return s.Identity
+}
+
+func (s *SandboxForceProductError) GetAuth() *SandboxForceProductErrorCode {
+	if s == nil {
+		return nil
+	}
+	return s.Auth
+}
+
+func (s *SandboxForceProductError) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SandboxForceProductError) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetTransactions sets the Transactions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SandboxForceProductError) SetTransactions(transactions *SandboxForceProductErrorCode) {
+	s.Transactions = transactions
+	s.require(sandboxForceProductErrorFieldTransactions)
+}
+
+// SetInvestments sets the Investments field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SandboxForceProductError) SetInvestments(investments *SandboxForceProductErrorCode) {
+	s.Investments = investments
+	s.require(sandboxForceProductErrorFieldInvestments)
+}
+
+// SetLiabilities sets the Liabilities field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SandboxForceProductError) SetLiabilities(liabilities *SandboxForceProductErrorCode) {
+	s.Liabilities = liabilities
+	s.require(sandboxForceProductErrorFieldLiabilities)
+}
+
+// SetIdentity sets the Identity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SandboxForceProductError) SetIdentity(identity *SandboxForceProductErrorCode) {
+	s.Identity = identity
+	s.require(sandboxForceProductErrorFieldIdentity)
+}
+
+// SetAuth sets the Auth field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SandboxForceProductError) SetAuth(auth *SandboxForceProductErrorCode) {
+	s.Auth = auth
+	s.require(sandboxForceProductErrorFieldAuth)
+}
+
+func (s *SandboxForceProductError) UnmarshalJSON(data []byte) error {
+	type unmarshaler SandboxForceProductError
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SandboxForceProductError(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SandboxForceProductError) MarshalJSON() ([]byte, error) {
+	type embed SandboxForceProductError
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SandboxForceProductError) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+// The error code a product request returns for a Sandbox Item created with a custom user. Possible values:
+//
+// `ACCESS_NOT_GRANTED`: [`ACCESS_NOT_GRANTED`](https://plaid.com/docs/errors/item/#access_not_granted), the user didn't share the data the product needs
+// `INSTITUTION_NOT_RESPONDING`: [`INSTITUTION_NOT_RESPONDING`](https://plaid.com/docs/errors/institution/#institution_not_responding), the institution failed to respond
+// `INTERNAL_SERVER_ERROR`: [`INTERNAL_SERVER_ERROR`](https://plaid.com/docs/errors/api/#internal_server_error), an unexpected error at Plaid
+// `ITEM_LOGIN_REQUIRED`: [`ITEM_LOGIN_REQUIRED`](https://plaid.com/docs/errors/item/#item_login_required), the user needs to sign in again through update mode
+type SandboxForceProductErrorCode string
+
+const (
+	SandboxForceProductErrorCodeAccessNotGranted         SandboxForceProductErrorCode = "ACCESS_NOT_GRANTED"
+	SandboxForceProductErrorCodeInstitutionNotResponding SandboxForceProductErrorCode = "INSTITUTION_NOT_RESPONDING"
+	SandboxForceProductErrorCodeInternalServerError      SandboxForceProductErrorCode = "INTERNAL_SERVER_ERROR"
+	SandboxForceProductErrorCodeItemLoginRequired        SandboxForceProductErrorCode = "ITEM_LOGIN_REQUIRED"
+)
+
+func NewSandboxForceProductErrorCodeFromString(s string) (SandboxForceProductErrorCode, error) {
+	switch s {
+	case "ACCESS_NOT_GRANTED":
+		return SandboxForceProductErrorCodeAccessNotGranted, nil
+	case "INSTITUTION_NOT_RESPONDING":
+		return SandboxForceProductErrorCodeInstitutionNotResponding, nil
+	case "INTERNAL_SERVER_ERROR":
+		return SandboxForceProductErrorCodeInternalServerError, nil
+	case "ITEM_LOGIN_REQUIRED":
+		return SandboxForceProductErrorCodeItemLoginRequired, nil
+	}
+	var t SandboxForceProductErrorCode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (s SandboxForceProductErrorCode) Ptr() *SandboxForceProductErrorCode {
+	return &s
+}
+
 // The action to simulate. Must be either `approve` or `reject`.
 //
 // - `approve`: Simulates bank approval, transitioning the transfer to `settled` status
@@ -80832,6 +81116,133 @@ func (s *SandboxTransferRfpSimulateResponse) String() string {
 }
 
 var (
+	screeningHitAdverseMediaFieldRiskTypes    = big.NewInt(1 << 0)
+	screeningHitAdverseMediaFieldArticles     = big.NewInt(1 << 1)
+	screeningHitAdverseMediaFieldArticleCount = big.NewInt(1 << 2)
+)
+
+// The risk types and news coverage behind an adverse media hit. Present only on hits whose `list_code` is `ADVERSE_MEDIA`. Unlike other hits, an adverse media hit's risk types and articles can change after it is confirmed or dismissed, as the news coverage behind it changes. When a reviewed hit gains an article, it goes back to `pending_review`, and its screening returns to `pending_review` unless the screening was rejected.
+type ScreeningHitAdverseMedia struct {
+	// The adverse media risk types the hit's coverage falls under.
+	RiskTypes []AdverseMediaRiskType `json:"risk_types" url:"risk_types"`
+	// Up to 200 of the hit's articles, newest first. Articles without a publication date come last. Articles with the same URL are combined into one. When `article_count` is more than 200, only the first 200 in this order are returned.
+	Articles []*AdverseMediaArticle `json:"articles" url:"articles"`
+	// The total number of articles about the match that Plaid holds for the hit, including any not returned in `articles`. A hit holds at most the 2,000 newest articles. When newer articles push it past 2,000, the oldest are dropped.
+	ArticleCount int `json:"article_count" url:"article_count"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	ExtraProperties map[string]interface{} `json:"-" url:"-"`
+
+	rawJSON json.RawMessage
+}
+
+func (s *ScreeningHitAdverseMedia) GetRiskTypes() []AdverseMediaRiskType {
+	if s == nil {
+		return nil
+	}
+	return s.RiskTypes
+}
+
+func (s *ScreeningHitAdverseMedia) GetArticles() []*AdverseMediaArticle {
+	if s == nil {
+		return nil
+	}
+	return s.Articles
+}
+
+func (s *ScreeningHitAdverseMedia) GetArticleCount() int {
+	if s == nil {
+		return 0
+	}
+	return s.ArticleCount
+}
+
+func (s *ScreeningHitAdverseMedia) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.ExtraProperties
+}
+
+func (s *ScreeningHitAdverseMedia) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetRiskTypes sets the RiskTypes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *ScreeningHitAdverseMedia) SetRiskTypes(riskTypes []AdverseMediaRiskType) {
+	s.RiskTypes = riskTypes
+	s.require(screeningHitAdverseMediaFieldRiskTypes)
+}
+
+// SetArticles sets the Articles field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *ScreeningHitAdverseMedia) SetArticles(articles []*AdverseMediaArticle) {
+	s.Articles = articles
+	s.require(screeningHitAdverseMediaFieldArticles)
+}
+
+// SetArticleCount sets the ArticleCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *ScreeningHitAdverseMedia) SetArticleCount(articleCount int) {
+	s.ArticleCount = articleCount
+	s.require(screeningHitAdverseMediaFieldArticleCount)
+}
+
+func (s *ScreeningHitAdverseMedia) UnmarshalJSON(data []byte) error {
+	type embed ScreeningHitAdverseMedia
+	var unmarshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*s = ScreeningHitAdverseMedia(unmarshaler.embed)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.ExtraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *ScreeningHitAdverseMedia) MarshalJSON() ([]byte, error) {
+	type embed ScreeningHitAdverseMedia
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return internal.MarshalJSONWithExtraProperties(explicitMarshaler, s.ExtraProperties)
+}
+
+func (s *ScreeningHitAdverseMedia) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+var (
 	screeningStatusUpdatedWebhookFieldWebhookType = big.NewInt(1 << 0)
 	screeningStatusUpdatedWebhookFieldWebhookCode = big.NewInt(1 << 1)
 	screeningStatusUpdatedWebhookFieldScreeningID = big.NewInt(1 << 2)
@@ -81042,7 +81453,7 @@ type Security struct {
 	InstitutionSecurityID *string `json:"institution_security_id,omitempty" url:"institution_security_id,omitempty"`
 	// If `institution_security_id` is present, this field indicates the Plaid `institution_id` of the institution to whom the identifier belongs.
 	InstitutionID *string `json:"institution_id,omitempty" url:"institution_id,omitempty"`
-	// In certain cases, Plaid will provide the ID of another security whose performance resembles this security, typically when the original security has low volume, or when a private security can be modeled with a publicly traded security.
+	// In certain cases, Plaid will provide the ID of another security whose performance resembles this security, typically when the original security has low volume, or when a private security can be modeled with a publicly traded security. The proxy is an automated prediction and is not guaranteed to match this security.
 	ProxySecurityID *string `json:"proxy_security_id,omitempty" url:"proxy_security_id,omitempty"`
 	// A descriptive name for the security, suitable for display.
 	Name *string `json:"name,omitempty" url:"name,omitempty"`
@@ -86103,7 +86514,7 @@ var (
 type StandaloneInvestmentTransactionType struct {
 	Buy  StandaloneInvestmentTransactionBuyType  `json:"buy" url:"buy"`
 	Sell StandaloneInvestmentTransactionSellType `json:"sell" url:"sell"`
-	// A cancellation of a pending transaction
+	// Not returned. Plaid removes cancellation records before returning investment transactions.
 	Cancel   string                                      `json:"cancel" url:"cancel"`
 	Cash     StandaloneInvestmentTransactionCashType     `json:"cash" url:"cash"`
 	Fee      StandaloneInvestmentTransactionFeeType      `json:"fee" url:"fee"`
@@ -90379,7 +90790,7 @@ type Transaction struct {
 	// The URL of an icon associated with the primary personal finance category. The icon will always be a 100×100 pixel PNG file.
 	PersonalFinanceCategoryIconURL *string `json:"personal_finance_category_icon_url,omitempty" url:"personal_finance_category_icon_url,omitempty"`
 	// The counterparties present in the transaction. Counterparties, such as the merchant or the financial institution, are extracted by Plaid from the raw description.
-	Counterparties []*TransactionCounterparty `json:"counterparties,omitempty" url:"counterparties,omitempty"`
+	Counterparties []*TransactionCounterparty `json:"counterparties" url:"counterparties"`
 	// A unique, stable, Plaid-generated ID that maps to the merchant. In the case of a merchant with multiple retail locations, this field will map to the broader merchant, not a specific location or store.
 	MerchantEntityID *string `json:"merchant_entity_id,omitempty" url:"merchant_entity_id,omitempty"`
 	// The merchant category code for the transaction, typically a four-digit [ISO 18245](https://www.iso.org/standard/33365.html) string. This field is in beta: it is populated primarily for card transactions, coverage varies by institution, and values are subject to change.
@@ -91990,7 +92401,7 @@ var (
 	transactionOverrideFieldCurrency       = big.NewInt(1 << 4)
 )
 
-// Data to populate as test transaction data. If not specified, random transactions will be generated instead.
+// Data to populate as test transaction data. If not specified, Sandbox generates random transactions for `credit` accounts and for `depository` accounts other than `cash management`. `student` loan accounts get disbursement and repayment transactions. Other accounts have no transactions.
 type TransactionOverride struct {
 	// The date of the transaction, in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) (YYYY-MM-DD) format. This field does not affect pending status; see `date_posted`.
 	DateTransacted time.Time `json:"date_transacted" url:"date_transacted" format:"date"`
@@ -92244,8 +92655,9 @@ type TransactionStream struct {
 	AverageAmount  *TransactionStreamAmount `json:"average_amount" url:"average_amount"`
 	LastAmount     *TransactionStreamAmount `json:"last_amount" url:"last_amount"`
 	// Indicates whether the transaction stream is still live.
-	IsActive                bool                     `json:"is_active" url:"is_active"`
-	Status                  TransactionStreamStatus  `json:"status" url:"status"`
+	IsActive bool                    `json:"is_active" url:"is_active"`
+	Status   TransactionStreamStatus `json:"status" url:"status"`
+	// The category of the transaction stream. Plaid maps it from the stream's legacy category instead of predicting it with a model, so `confidence_level` is always `UNKNOWN`. `version` is the taxonomy version of the returned category. If `v2` is requested and the category can't be mapped to the `v2` taxonomy, `version` is `v1`.
 	PersonalFinanceCategory *PersonalFinanceCategory `json:"personal_finance_category,omitempty" url:"personal_finance_category,omitempty"`
 	// As the ability to modify transactions streams has been discontinued, this field will always be `false`.
 	IsUserModified bool `json:"is_user_modified" url:"is_user_modified"`
@@ -99009,7 +99421,7 @@ func (t *TransferFundingAccountWithDisplayName) String() string {
 //
 // `PARTIAL_INSTANT_ONLY`: A partial amount is guaranteed and available instantly; the remainder is not guaranteed.
 //
-// `PARTIAL_INSTANT_WITH_OBSERVATION_WINDOW`: None of the amount is guaranteed instantly. The full amount becomes guaranteed after an observation window if the transfer has not returned before the window expires.
+// `PARTIAL_INSTANT_WITH_OBSERVATION_WINDOW`: A partial amount is guaranteed instantly; the remaining amount is conditionally guaranteed subject to an observation window.
 //
 // `NOT_GUARANTEED`: Plaid did not provide a guarantee for this transfer.
 type TransferGuaranteeOutcome string
@@ -100643,7 +101055,7 @@ type TransferLedgerEvent struct {
 	PendingBalance string `json:"pending_balance" url:"pending_balance"`
 	// The new available balance after this event.
 	AvailableBalance string `json:"available_balance" url:"available_balance"`
-	// The type of ledger event. One of `transfer`, `refund`, `deposit`, `withdrawal`, `distribution`, or `manual_adjustment`.
+	// The type of ledger event. One of `transfer`, `refund`, `deposit`, `withdrawal`, `distribution`, `manual_adjustment`, or `reinitiation`. `reinitiation` events come from Plaid reinitiating a returned transfer.
 	Type string `json:"type" url:"type"`
 	// The datetime when this ledger event occurred.
 	Timestamp time.Time `json:"timestamp" url:"timestamp"`
@@ -104642,7 +105054,7 @@ func (t *TransferRecurringListResponse) String() string {
 	return fmt.Sprintf("%#v", t)
 }
 
-// Networks eligible for recurring transfers.
+// Networks eligible for recurring transfers. `rtp` recurring transfers are not enabled by default. To request access, contact your account manager.
 type TransferRecurringNetwork string
 
 const (
@@ -106129,6 +106541,7 @@ func (t *TransferRepaymentReturnListResponse) String() string {
 
 // The number of recurring `interval_units` between originations. The recurring interval (before holiday adjustment) is calculated by multiplying `interval_unit` and `interval_count`.
 // For example, to schedule a recurring transfer which originates once every two weeks, set `interval_unit` = `week` and `interval_count` = 2.
+// For `week`, the maximum is 260; for `month`, the maximum is 60.
 type TransferScheduleIntervalCount = int
 
 // The unit of the recurring interval.
@@ -107934,6 +108347,32 @@ func (t *TrustedDeviceData) String() string {
 
 // List of unofficial currency codes
 type UnofficialCurrencyCodeList = string
+
+// The status to set on a screening.
+type UpdateWatchlistScreeningStatus string
+
+const (
+	UpdateWatchlistScreeningStatusRejected      UpdateWatchlistScreeningStatus = "rejected"
+	UpdateWatchlistScreeningStatusPendingReview UpdateWatchlistScreeningStatus = "pending_review"
+	UpdateWatchlistScreeningStatusCleared       UpdateWatchlistScreeningStatus = "cleared"
+)
+
+func NewUpdateWatchlistScreeningStatusFromString(s string) (UpdateWatchlistScreeningStatus, error) {
+	switch s {
+	case "rejected":
+		return UpdateWatchlistScreeningStatusRejected, nil
+	case "pending_review":
+		return UpdateWatchlistScreeningStatusPendingReview, nil
+	case "cleared":
+		return UpdateWatchlistScreeningStatusCleared, nil
+	}
+	var t UpdateWatchlistScreeningStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (u UpdateWatchlistScreeningStatus) Ptr() *UpdateWatchlistScreeningStatus {
+	return &u
+}
 
 // An 'http' or 'https' URL (must begin with either of those).
 type URL = string
@@ -109824,14 +110263,15 @@ func (u UserBasedProducts) Ptr() *UserBasedProducts {
 }
 
 var (
-	userCustomPasswordFieldVersion          = big.NewInt(1 << 0)
-	userCustomPasswordFieldSeed             = big.NewInt(1 << 1)
-	userCustomPasswordFieldRollDatesForward = big.NewInt(1 << 2)
-	userCustomPasswordFieldHasPerpetualOtp  = big.NewInt(1 << 3)
-	userCustomPasswordFieldOverrideAccounts = big.NewInt(1 << 4)
-	userCustomPasswordFieldMfa              = big.NewInt(1 << 5)
-	userCustomPasswordFieldRecaptcha        = big.NewInt(1 << 6)
-	userCustomPasswordFieldForceError       = big.NewInt(1 << 7)
+	userCustomPasswordFieldVersion           = big.NewInt(1 << 0)
+	userCustomPasswordFieldSeed              = big.NewInt(1 << 1)
+	userCustomPasswordFieldRollDatesForward  = big.NewInt(1 << 2)
+	userCustomPasswordFieldHasPerpetualOtp   = big.NewInt(1 << 3)
+	userCustomPasswordFieldOverrideAccounts  = big.NewInt(1 << 4)
+	userCustomPasswordFieldMfa               = big.NewInt(1 << 5)
+	userCustomPasswordFieldRecaptcha         = big.NewInt(1 << 6)
+	userCustomPasswordFieldForceError        = big.NewInt(1 << 7)
+	userCustomPasswordFieldForceProductError = big.NewInt(1 << 8)
 )
 
 // userCustomPasswordNullableFields maps the wire names of UserCustomPassword's nullable fields (required or optional) to their field bits.
@@ -109873,7 +110313,8 @@ type UserCustomPassword struct {
 	// `"PLAID_ERROR"`
 	// `"USER_INPUT_TIMEOUT"`
 	// `"USER_SETUP_REQUIRED"`
-	ForceError *string `json:"force_error,omitempty" url:"force_error,omitempty"`
+	ForceError        *string                   `json:"force_error,omitempty" url:"force_error,omitempty"`
+	ForceProductError *SandboxForceProductError `json:"force_product_error,omitempty" url:"force_product_error,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -109937,6 +110378,13 @@ func (u *UserCustomPassword) GetForceError() *string {
 		return nil
 	}
 	return u.ForceError
+}
+
+func (u *UserCustomPassword) GetForceProductError() *SandboxForceProductError {
+	if u == nil {
+		return nil
+	}
+	return u.ForceProductError
 }
 
 func (u *UserCustomPassword) GetExtraProperties() map[string]interface{} {
@@ -110009,6 +110457,13 @@ func (u *UserCustomPassword) SetRecaptcha(recaptcha *string) {
 func (u *UserCustomPassword) SetForceError(forceError *string) {
 	u.ForceError = forceError
 	u.require(userCustomPasswordFieldForceError)
+}
+
+// SetForceProductError sets the ForceProductError field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UserCustomPassword) SetForceProductError(forceProductError *SandboxForceProductError) {
+	u.ForceProductError = forceProductError
+	u.require(userCustomPasswordFieldForceProductError)
 }
 
 func (u *UserCustomPassword) UnmarshalJSON(data []byte) error {
@@ -113367,6 +113822,7 @@ const (
 	WatchlistScreeningStatusRejected      WatchlistScreeningStatus = "rejected"
 	WatchlistScreeningStatusPendingReview WatchlistScreeningStatus = "pending_review"
 	WatchlistScreeningStatusCleared       WatchlistScreeningStatus = "cleared"
+	WatchlistScreeningStatusProcessing    WatchlistScreeningStatus = "processing"
 )
 
 func NewWatchlistScreeningStatusFromString(s string) (WatchlistScreeningStatus, error) {
@@ -113377,6 +113833,8 @@ func NewWatchlistScreeningStatusFromString(s string) (WatchlistScreeningStatus, 
 		return WatchlistScreeningStatusPendingReview, nil
 	case "cleared":
 		return WatchlistScreeningStatusCleared, nil
+	case "processing":
+		return WatchlistScreeningStatusProcessing, nil
 	}
 	var t WatchlistScreeningStatus
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -113386,13 +113844,13 @@ func (w WatchlistScreeningStatus) Ptr() *WatchlistScreeningStatus {
 	return &w
 }
 
-// Names that are explicitly marked as low quality either by their `source` list, or by `plaid` by a series of additional checks done by Plaid. Plaid does not ever surface a hit as a result of a weak name alone. If a name has no quality issues, this value will be `none`.
+// Names that are explicitly marked as low quality either by their `source` list, or by Plaid's additional checks (`cognito`). Plaid does not ever surface a hit as a result of a weak name alone. If a name has no quality issues, this value will be `none`.
 type WeakAliasDetermination string
 
 const (
-	WeakAliasDeterminationNone   WeakAliasDetermination = "none"
-	WeakAliasDeterminationSource WeakAliasDetermination = "source"
-	WeakAliasDeterminationPlaid  WeakAliasDetermination = "plaid"
+	WeakAliasDeterminationNone    WeakAliasDetermination = "none"
+	WeakAliasDeterminationSource  WeakAliasDetermination = "source"
+	WeakAliasDeterminationCognito WeakAliasDetermination = "cognito"
 )
 
 func NewWeakAliasDeterminationFromString(s string) (WeakAliasDetermination, error) {
@@ -113401,8 +113859,8 @@ func NewWeakAliasDeterminationFromString(s string) (WeakAliasDetermination, erro
 		return WeakAliasDeterminationNone, nil
 	case "source":
 		return WeakAliasDeterminationSource, nil
-	case "plaid":
-		return WeakAliasDeterminationPlaid, nil
+	case "cognito":
+		return WeakAliasDeterminationCognito, nil
 	}
 	var t WeakAliasDetermination
 	return "", fmt.Errorf("%s is not a valid %T", s, t)

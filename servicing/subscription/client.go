@@ -6,11 +6,11 @@ import (
 	context "context"
 	os "os"
 
-	plaid "github.com/plaid/plaid-go/v51"
-	core "github.com/plaid/plaid-go/v51/core"
-	internal "github.com/plaid/plaid-go/v51/internal"
-	option "github.com/plaid/plaid-go/v51/option"
-	servicing "github.com/plaid/plaid-go/v51/servicing"
+	plaid "github.com/plaid/plaid-go/v52"
+	core "github.com/plaid/plaid-go/v52/core"
+	internal "github.com/plaid/plaid-go/v52/internal"
+	option "github.com/plaid/plaid-go/v52/option"
+	servicing "github.com/plaid/plaid-go/v52/servicing"
 )
 
 type Client struct {
@@ -60,9 +60,9 @@ func NewClient(options *core.RequestOptions) *Client {
 //	request := &servicing.CraServicingSubscriptionCreateRequest{
 //	    UserID: "user_id",
 //	    Scope: plaid.CraReportScopePlaidNetwork,
-//	    Products: []*plaid.CraSubscriptionProductConfig{
-//	        &plaid.CraSubscriptionProductConfig{
-//	            CraQualify: &plaid.CraQualifyProductConfig{
+//	    Products: []*plaid.CraReportProduct{
+//	        &plaid.CraReportProduct{
+//	            CraBaseReport: &plaid.CraReportCreateBaseReportProductConfig{
 //	                Version: "version",
 //	            },
 //	        },

@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -1261,9 +1261,11 @@ type AccountBaseNullable struct {
 	// The name of the account, either assigned by the user or by the financial institution itself
 	Name string `json:"name" url:"name"`
 	// The official name of the account as given by the financial institution
-	OfficialName *string         `json:"official_name,omitempty" url:"official_name,omitempty"`
-	Type         AccountType     `json:"type" url:"type"`
-	Subtype      *AccountSubtype `json:"subtype,omitempty" url:"subtype,omitempty"`
+	OfficialName *string `json:"official_name,omitempty" url:"official_name,omitempty"`
+	// Plaid updates this value each time it refreshes the account's data, so it can change after the account is first linked. Read it from each response instead of storing the value from the initial Link session. Plaid doesn't send a webhook when this value changes.
+	Type AccountType `json:"type" url:"type"`
+	// Plaid updates this value each time it refreshes the account's data, so it can change after the account is first linked. Read it from each response instead of storing the value from the initial Link session. Plaid doesn't send a webhook when this value changes.
+	Subtype *AccountSubtype `json:"subtype,omitempty" url:"subtype,omitempty"`
 	// Indicates an Item's micro-deposit-based verification or database verification status. This field is only populated when using Auth and falling back to micro-deposit or database verification. Possible values are:
 	//
 	// `pending_automatic_verification`: The Item is pending automatic verification.
@@ -1293,7 +1295,7 @@ type AccountBaseNullable struct {
 	// The account holder name that was used for micro-deposit and/or database verification. Only returned for Auth Items created via micro-deposit or database verification. This name was manually-entered by the user during Link, unless it was otherwise provided via the `user.legal_name` request field in `/link/token/create` for the Link session that created the Item.
 	VerificationName     *string                      `json:"verification_name,omitempty" url:"verification_name,omitempty"`
 	VerificationInsights *AccountVerificationInsights `json:"verification_insights,omitempty" url:"verification_insights,omitempty"`
-	// A unique and persistent identifier for accounts that can be used to trace multiple instances of the same account across different Items for depository accounts. This field is currently supported only for Items at institutions that use Tokenized Account Numbers (i.e., Chase, PNC, and US Bank). Because these accounts have a different account number each time they are linked, this field may be used instead of the account number to uniquely identify an account across multiple Items for payments use cases, helping to reduce duplicate Items or attempted fraud. In Sandbox, this field is populated for TAN-based institutions (`ins_56`, `ins_13`, `ins_127990`) as well as the OAuth Sandbox institution (`ins_127287`); in Production, it will only be populated for accounts at applicable institutions.
+	// A unique and persistent identifier for depository accounts that can be used to trace multiple instances of the same account across different Items. This field is currently supported only for Items at institutions that use Tokenized Account Numbers (Chase, PNC, and US Bank). Because these accounts have a different account number each time they are linked, this field may be used instead of the account number to uniquely identify an account across multiple Items for payments use cases, helping to reduce duplicate Items or attempted fraud. In Sandbox, this field is populated at Chase (`ins_56`), PNC (`ins_13`), US Bank (`ins_127990`), and Platypus OAuth Bank (`ins_127287`).
 	PersistentAccountID *string `json:"persistent_account_id,omitempty" url:"persistent_account_id,omitempty"`
 	// The annual percentage yield (APY) on an interest-bearing deposit account, expressed as a percentage (e.g. `4.25` means 4.25%). In the event that the APY is not provided by the financial institution, Plaid will return a value of `null`.
 	Apy            *float64               `json:"apy,omitempty" url:"apy,omitempty"`
@@ -3203,6 +3205,8 @@ var (
 type ProcessorInvestmentsHoldingsGetResponse struct {
 	Account *InvestmentAccount `json:"account" url:"account"`
 	// The holdings belonging to investment accounts associated with the Item. Details of the securities in the holdings are provided in the `securities` field.
+	//
+	// An account can contain multiple holdings with the same `security_id`, such as when the institution reports a security as separate positions by contribution source or vesting schedule. Holdings have no unique identifier, and no combination of holding fields is guaranteed to be unique. Treat each response as a complete snapshot of the account's holdings that replaces any holdings you stored previously. To combine holdings into one entry per security, add up the `quantity`, `institution_value`, and `cost_basis` of the holdings that share an `account_id` and `security_id`.
 	Holdings []*Holding `json:"holdings" url:"holdings"`
 	// Objects describing the securities held in the account.
 	Securities []*Security `json:"securities" url:"securities"`
@@ -5214,6 +5218,8 @@ const (
 	ProcessorTokenCreateRequestProcessorAnchorage        ProcessorTokenCreateRequestProcessor = "anchorage"
 	ProcessorTokenCreateRequestProcessorAffina           ProcessorTokenCreateRequestProcessor = "affina"
 	ProcessorTokenCreateRequestProcessorWhop             ProcessorTokenCreateRequestProcessor = "whop"
+	ProcessorTokenCreateRequestProcessorCoinbase         ProcessorTokenCreateRequestProcessor = "coinbase"
+	ProcessorTokenCreateRequestProcessorUpward           ProcessorTokenCreateRequestProcessor = "upward"
 )
 
 func NewProcessorTokenCreateRequestProcessorFromString(s string) (ProcessorTokenCreateRequestProcessor, error) {
@@ -5400,6 +5406,10 @@ func NewProcessorTokenCreateRequestProcessorFromString(s string) (ProcessorToken
 		return ProcessorTokenCreateRequestProcessorAffina, nil
 	case "whop":
 		return ProcessorTokenCreateRequestProcessorWhop, nil
+	case "coinbase":
+		return ProcessorTokenCreateRequestProcessorCoinbase, nil
+	case "upward":
+		return ProcessorTokenCreateRequestProcessorUpward, nil
 	}
 	var t ProcessorTokenCreateRequestProcessor
 	return "", fmt.Errorf("%s is not a valid %T", s, t)

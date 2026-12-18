@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -55,8 +55,9 @@ var (
 	linkTokenCreateRequestFieldCraEnabled                       = big.NewInt(1 << 41)
 	linkTokenCreateRequestFieldIdentity                         = big.NewInt(1 << 42)
 	linkTokenCreateRequestFieldFinancekitSupported              = big.NewInt(1 << 43)
-	linkTokenCreateRequestFieldEnableMultiItemLink              = big.NewInt(1 << 44)
-	linkTokenCreateRequestFieldUserToken                        = big.NewInt(1 << 45)
+	linkTokenCreateRequestFieldNativePasskeySupported           = big.NewInt(1 << 44)
+	linkTokenCreateRequestFieldEnableMultiItemLink              = big.NewInt(1 << 45)
+	linkTokenCreateRequestFieldUserToken                        = big.NewInt(1 << 46)
 )
 
 type LinkTokenCreateRequest struct {
@@ -177,6 +178,8 @@ type LinkTokenCreateRequest struct {
 	Identity   *LinkTokenCreateIdentity `json:"identity,omitempty" url:"-"`
 	// If `true`, indicates that client supports linking FinanceKit / AppleCard items. Defaults to `false`.
 	FinancekitSupported *bool `json:"financekit_supported,omitempty" url:"-"`
+	// Whether the app build opening this Link token may use native passkey sign-in and creation. On iOS, set `true` only for builds whose Associated Domains entitlement includes `webcredentials:plaid.com`; omitted or `null` means `false`. On Android, omitted or `null` means native passkeys are on for apps whose package and signing certificate are registered with Plaid; set `false` to turn them off.
+	NativePasskeySupported *bool `json:"native_passkey_supported,omitempty" url:"-"`
 	// If `true`, enable linking multiple items in the same Link session. Defaults to `false`.
 	EnableMultiItemLink *bool `json:"enable_multi_item_link,omitempty" url:"-"`
 	// A user token generated using `/user/create`. Any Item created during the Link session will be associated with the user. Integrations that began using Plaid Protect, Multi-Item Link, or Plaid Check Consumer Report before December 10, 2025 use this field instead of the `user_id`.
@@ -501,6 +504,13 @@ func (l *LinkTokenCreateRequest) SetIdentity(identity *LinkTokenCreateIdentity) 
 func (l *LinkTokenCreateRequest) SetFinancekitSupported(financekitSupported *bool) {
 	l.FinancekitSupported = financekitSupported
 	l.require(linkTokenCreateRequestFieldFinancekitSupported)
+}
+
+// SetNativePasskeySupported sets the NativePasskeySupported field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LinkTokenCreateRequest) SetNativePasskeySupported(nativePasskeySupported *bool) {
+	l.NativePasskeySupported = nativePasskeySupported
+	l.require(linkTokenCreateRequestFieldNativePasskeySupported)
 }
 
 // SetEnableMultiItemLink sets the EnableMultiItemLink field and marks it as non-optional;
@@ -4265,7 +4275,7 @@ var (
 	linkTokenAccountFiltersFieldOther      = big.NewInt(1 << 4)
 )
 
-// By default, Link will provide limited account filtering: it will only display Institutions that are compatible with all products supplied in the `products` parameter of `/link/token/create`, and, if `auth` is specified in the `products` array, will also filter out accounts other than `checking`, `savings`, and `cash management` accounts on the Account Select pane. You can further limit the accounts shown in Link by using `account_filters` to specify the account subtypes to be shown in Link. Only the specified subtypes will be shown. This filtering applies to both the Account Select view (if enabled) and the Institution Select view. Institutions that do not support the selected subtypes will be omitted from Link. To indicate that all subtypes should be shown, use the value `"all"`. If the `account_filters` filter is used, any account type for which a filter is not specified will be entirely omitted from Link. For a full list of valid types and subtypes, see the [Account schema](https://plaid.com/docs/api/accounts#account-type-schema).
+// By default, Link will provide limited account filtering: it will only display Institutions that are compatible with all products supplied in the `products` parameter of `/link/token/create`, and, if `auth` is specified in the `products` array, will also filter out accounts that are not eligible for Auth. By default, checking, savings, and cash management accounts are eligible for Auth. To enable additional account types for Auth, follow the instructions [here](https://plaid.com/docs/auth/#enabling-additional-account-types-for-auth). You can further limit the accounts shown in Link by using `account_filters` to specify the account subtypes to be shown in Link. Only the specified subtypes will be shown. This filtering applies to both the Account Select view (if enabled) and the Institution Select view. Institutions that do not support the selected subtypes will be omitted from Link. To indicate that all subtypes should be shown, use the value `"all"`. If the `account_filters` filter is used, any account type for which a filter is not specified will be entirely omitted from Link. For a full list of valid types and subtypes, see the [Account schema](https://plaid.com/docs/api/accounts#account-type-schema).
 //
 // The filter may or may not impact the list of accounts shown by the institution in the OAuth account selection flow, depending on the specific institution. If the user selects excluded account subtypes in the OAuth flow, these accounts will not be added to the Item. If the user selects only excluded account subtypes, the link attempt will fail and the user will be prompted to try again.
 type LinkTokenAccountFilters struct {
@@ -5667,7 +5677,7 @@ type LinkTokenCreateRequestCraOptionsBaseReport struct {
 	//
 	// Omitting this option or setting it to `null` or `false` preserves existing behavior. These values do not override any client configuration that excludes transactions.
 	//
-	// Requests with `exclude_transactions` set to `true` are rejected with an `INVALID_FIELD` error if they also request GSE or Home Lending reports. A Base Report created with this option set to `true` cannot be used to generate those reports later.
+	// Requests with `exclude_transactions` set to `true` are rejected with an `INVALID_FIELD` error if they also request GSE or Home Lending reports. A Base Report created with this option set to `true` cannot be used to generate those reports later. Requests that set both `exclude_transactions` and `include_investments` to `true` are also rejected with an `INVALID_FIELD` error.
 	ExcludeTransactions *bool              `json:"exclude_transactions,omitempty" url:"exclude_transactions,omitempty"`
 	BaseReportVersion   *BaseReportVersion `json:"base_report_version,omitempty" url:"base_report_version,omitempty"`
 
@@ -6452,16 +6462,18 @@ var (
 	linkTokenCreateRequestCraReportParameterFieldDaysRequired         = big.NewInt(1 << 4)
 	linkTokenCreateRequestCraReportParameterFieldIncludeInvestments   = big.NewInt(1 << 5)
 	linkTokenCreateRequestCraReportParameterFieldIncludeIdentityMatch = big.NewInt(1 << 6)
-	linkTokenCreateRequestCraReportParameterFieldProducts             = big.NewInt(1 << 7)
+	linkTokenCreateRequestCraReportParameterFieldIsEmbeddedCraConsent = big.NewInt(1 << 7)
+	linkTokenCreateRequestCraReportParameterFieldProducts             = big.NewInt(1 << 8)
 )
 
 // linkTokenCreateRequestCraReportParameterNullableFields maps the wire names of LinkTokenCreateRequestCraReportParameter's nullable fields (required or optional) to their field bits.
 var linkTokenCreateRequestCraReportParameterNullableFields = map[string]*big.Int{
-	"client_report_id":       linkTokenCreateRequestCraReportParameterFieldClientReportID,
-	"days_requested":         linkTokenCreateRequestCraReportParameterFieldDaysRequested,
-	"days_required":          linkTokenCreateRequestCraReportParameterFieldDaysRequired,
-	"include_investments":    linkTokenCreateRequestCraReportParameterFieldIncludeInvestments,
-	"include_identity_match": linkTokenCreateRequestCraReportParameterFieldIncludeIdentityMatch,
+	"client_report_id":        linkTokenCreateRequestCraReportParameterFieldClientReportID,
+	"days_requested":          linkTokenCreateRequestCraReportParameterFieldDaysRequested,
+	"days_required":           linkTokenCreateRequestCraReportParameterFieldDaysRequired,
+	"include_investments":     linkTokenCreateRequestCraReportParameterFieldIncludeInvestments,
+	"include_identity_match":  linkTokenCreateRequestCraReportParameterFieldIncludeIdentityMatch,
+	"is_embedded_cra_consent": linkTokenCreateRequestCraReportParameterFieldIsEmbeddedCraConsent,
 }
 
 // Specifies the report parameters for Plaid Check products, mirroring the parameters accepted on `/cra/report/create`.
@@ -6479,7 +6491,9 @@ type LinkTokenCreateRequestCraReportParameter struct {
 	IncludeInvestments *bool `json:"include_investments,omitempty" url:"include_investments,omitempty"`
 	// Indicates that identity match results should be included for all products in the report that contain identity information. Defaults to `false`.
 	IncludeIdentityMatch *bool `json:"include_identity_match,omitempty" url:"include_identity_match,omitempty"`
-	// The Plaid Check products, versions, and options to generate for the report.
+	// Set to `true` to request an Embedded CRA Consent session. Defaults to `false`.
+	IsEmbeddedCraConsent *bool `json:"is_embedded_cra_consent,omitempty" url:"is_embedded_cra_consent,omitempty"`
+	// The Plaid Check products, versions, and options to generate for the report. Required for `cra_prism` and `cra_ultrafico`.
 	Products []*CraReportProduct `json:"products,omitempty" url:"products,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -6536,6 +6550,13 @@ func (l *LinkTokenCreateRequestCraReportParameter) GetIncludeIdentityMatch() *bo
 		return nil
 	}
 	return l.IncludeIdentityMatch
+}
+
+func (l *LinkTokenCreateRequestCraReportParameter) GetIsEmbeddedCraConsent() *bool {
+	if l == nil {
+		return nil
+	}
+	return l.IsEmbeddedCraConsent
 }
 
 func (l *LinkTokenCreateRequestCraReportParameter) GetProducts() []*CraReportProduct {
@@ -6610,6 +6631,13 @@ func (l *LinkTokenCreateRequestCraReportParameter) SetIncludeIdentityMatch(inclu
 	l.require(linkTokenCreateRequestCraReportParameterFieldIncludeIdentityMatch)
 }
 
+// SetIsEmbeddedCraConsent sets the IsEmbeddedCraConsent field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LinkTokenCreateRequestCraReportParameter) SetIsEmbeddedCraConsent(isEmbeddedCraConsent *bool) {
+	l.IsEmbeddedCraConsent = isEmbeddedCraConsent
+	l.require(linkTokenCreateRequestCraReportParameterFieldIsEmbeddedCraConsent)
+}
+
 // SetProducts sets the Products field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (l *LinkTokenCreateRequestCraReportParameter) SetProducts(products []*CraReportProduct) {
@@ -6672,6 +6700,7 @@ type LinkTokenCreateRequestCraReportParameterScope string
 const (
 	LinkTokenCreateRequestCraReportParameterScopePlaidNetwork LinkTokenCreateRequestCraReportParameterScope = "PLAID_NETWORK"
 	LinkTokenCreateRequestCraReportParameterScopeClientUser   LinkTokenCreateRequestCraReportParameterScope = "CLIENT_USER"
+	LinkTokenCreateRequestCraReportParameterScopeOnUs         LinkTokenCreateRequestCraReportParameterScope = "ON_US"
 )
 
 func NewLinkTokenCreateRequestCraReportParameterScopeFromString(s string) (LinkTokenCreateRequestCraReportParameterScope, error) {
@@ -6680,6 +6709,8 @@ func NewLinkTokenCreateRequestCraReportParameterScopeFromString(s string) (LinkT
 		return LinkTokenCreateRequestCraReportParameterScopePlaidNetwork, nil
 	case "CLIENT_USER":
 		return LinkTokenCreateRequestCraReportParameterScopeClientUser, nil
+	case "ON_US":
+		return LinkTokenCreateRequestCraReportParameterScopeOnUs, nil
 	}
 	var t LinkTokenCreateRequestCraReportParameterScope
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -9970,7 +10001,7 @@ type LinkTokenInvestments struct {
 	AllowUnverifiedCryptoWallets *bool `json:"allow_unverified_crypto_wallets,omitempty" url:"allow_unverified_crypto_wallets,omitempty"`
 	// If `true`, allow users to manually enter Investments account and holdings information. Defaults to `false`.
 	AllowManualEntry *bool `json:"allow_manual_entry,omitempty" url:"allow_manual_entry,omitempty"`
-	// If `true`, only a 30-day initial history of investment transactions is pulled synchronously before the Link session completes, with the full history being pulled asynchronously after Link. When the full history is available, an `INVESTMENTS_TRANSACTIONS: HISTORICAL_UPDATE` webhook will be sent. If `false`, Link pulls the full history before the session completes. Only applies when `investments` is initialized in the `products` array. This field is configurable only for clients created before November 30, 2026, and will default to `false` if omitted. For newer clients created on or after that date, this field is ignored and is automatically `true`.
+	// If `true`, only a 30-day initial history of investment transactions is pulled synchronously before the Link session completes, with the full history being pulled asynchronously after Link. When the full history is available, an `INVESTMENTS_TRANSACTIONS: HISTORICAL_UPDATE` webhook will be sent. If `false`, Plaid pulls the full history before the Link session completes. Only applies when `investments` is initialized in the `products` array. This field is configurable only for Plaid teams created before November 18, 2026, and will default to `false` if omitted. For Plaid teams created on or after that date, this field is ignored, and the full history is always pulled asynchronously after Link.
 	AsyncUpdate *bool `json:"async_update,omitempty" url:"async_update,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -10337,6 +10368,7 @@ type LoanAccountSubtype string
 const (
 	LoanAccountSubtypeAuto                   LoanAccountSubtype = "auto"
 	LoanAccountSubtypeBusiness               LoanAccountSubtype = "business"
+	LoanAccountSubtypeBuyNowPayLater         LoanAccountSubtype = "buy now pay later"
 	LoanAccountSubtypeCommercial             LoanAccountSubtype = "commercial"
 	LoanAccountSubtypeCommercialLineOfCredit LoanAccountSubtype = "commercial line of credit"
 	LoanAccountSubtypeConstruction           LoanAccountSubtype = "construction"
@@ -10358,6 +10390,8 @@ func NewLoanAccountSubtypeFromString(s string) (LoanAccountSubtype, error) {
 		return LoanAccountSubtypeAuto, nil
 	case "business":
 		return LoanAccountSubtypeBusiness, nil
+	case "buy now pay later":
+		return LoanAccountSubtypeBuyNowPayLater, nil
 	case "commercial":
 		return LoanAccountSubtypeCommercial, nil
 	case "commercial line of credit":

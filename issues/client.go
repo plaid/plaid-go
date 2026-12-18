@@ -6,10 +6,10 @@ import (
 	context "context"
 	os "os"
 
-	plaid "github.com/plaid/plaid-go/v51"
-	core "github.com/plaid/plaid-go/v51/core"
-	internal "github.com/plaid/plaid-go/v51/internal"
-	option "github.com/plaid/plaid-go/v51/option"
+	plaid "github.com/plaid/plaid-go/v52"
+	core "github.com/plaid/plaid-go/v52/core"
+	internal "github.com/plaid/plaid-go/v52/internal"
+	option "github.com/plaid/plaid-go/v52/option"
 )
 
 type Client struct {
@@ -106,7 +106,34 @@ func (c *Client) ListV1(
 	return response.Body, nil
 }
 
-// Match a Plaid identifier to institution issues that affect it.
+// Retrieve a customer-visible institution incident by its public identifier. Returns `INVALID_REQUEST` with error code `NOT_FOUND` if the incident does not exist or is not customer-visible.
+//
+// Example:
+//
+//	request := &plaid.BetaIncidentsV1GetRequest{
+//	    IncidentID: "incident_id",
+//	}
+//	client.Issues.GetIncidentsV1(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) GetIncidentsV1(
+	ctx context.Context,
+	request *plaid.BetaIncidentsV1GetRequest,
+	opts ...option.RequestOption,
+) (*plaid.BetaIncidentsV1GetResponse, error) {
+	response, err := c.WithRawResponse.GetIncidentsV1(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Match a Plaid identifier to institution issues, incidents, announcements, and planned maintenance that affect it.
 //
 // Example:
 //

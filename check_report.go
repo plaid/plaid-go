@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -31,9 +31,9 @@ var (
 type CraCheckReportCreateRequest struct {
 	UserID    *NewUserID `json:"user_id,omitempty" url:"-"`
 	UserToken *UserToken `json:"user_token,omitempty" url:"-"`
-	// The destination URL to which webhooks will be sent
+	// The destination URL to which webhooks will be sent. When the request uses a delegated OAuth2 access token, the webhooks for this report go to the URL the partner provides here.
 	Webhook string `json:"webhook" url:"-"`
-	// The number of days of data to request for the report. Maximum is 731; minimum is 180. If a value lower than 180 is provided, a minimum of 180 days of history will be requested.
+	// The number of days of data to request for the report. Maximum is 731.
 	DaysRequested int `json:"days_requested" url:"-"`
 	// The minimum number of days of data required for the report to be successfully generated.
 	DaysRequired *int `json:"days_required,omitempty" url:"-"`
@@ -4466,7 +4466,7 @@ type CraCheckReportCreateBaseReportOptions struct {
 	//
 	// Omitting this option or setting it to `null` or `false` preserves existing behavior. These values do not override any client configuration that excludes transactions.
 	//
-	// Requests with `exclude_transactions` set to `true` are rejected with an `INVALID_FIELD` error if they also request GSE or Home Lending reports. A Base Report created with this option set to `true` cannot be used to generate those reports later.
+	// Requests with `exclude_transactions` set to `true` are rejected with an `INVALID_FIELD` error if they also request GSE or Home Lending reports. A Base Report created with this option set to `true` cannot be used to generate those reports later. Requests that set both `exclude_transactions` and `include_investments` to `true` are also rejected with an `INVALID_FIELD` error.
 	ExcludeTransactions *bool              `json:"exclude_transactions,omitempty" url:"exclude_transactions,omitempty"`
 	BaseReportVersion   *BaseReportVersion `json:"base_report_version,omitempty" url:"base_report_version,omitempty"`
 
@@ -4711,6 +4711,122 @@ func (c *CraCheckReportCreateCashflowInsightsOptions) MarshalJSON() ([]byte, err
 }
 
 func (c *CraCheckReportCreateCashflowInsightsOptions) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	craCheckReportCreateIncomeInsightsOptionsFieldIncomeInsightsFilter  = big.NewInt(1 << 0)
+	craCheckReportCreateIncomeInsightsOptionsFieldIncomeInsightsVersion = big.NewInt(1 << 1)
+)
+
+// craCheckReportCreateIncomeInsightsOptionsNullableFields maps the wire names of CraCheckReportCreateIncomeInsightsOptions's nullable fields (required or optional) to their field bits.
+var craCheckReportCreateIncomeInsightsOptionsNullableFields = map[string]*big.Int{
+	"income_insights_filter":  craCheckReportCreateIncomeInsightsOptionsFieldIncomeInsightsFilter,
+	"income_insights_version": craCheckReportCreateIncomeInsightsOptionsFieldIncomeInsightsVersion,
+}
+
+// Defines configuration options to generate Income Insights.
+type CraCheckReportCreateIncomeInsightsOptions struct {
+	IncomeInsightsFilter  *IncomeInsightsFilter  `json:"income_insights_filter,omitempty" url:"income_insights_filter,omitempty"`
+	IncomeInsightsVersion *IncomeInsightsVersion `json:"income_insights_version,omitempty" url:"income_insights_version,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CraCheckReportCreateIncomeInsightsOptions) GetIncomeInsightsFilter() *IncomeInsightsFilter {
+	if c == nil {
+		return nil
+	}
+	return c.IncomeInsightsFilter
+}
+
+func (c *CraCheckReportCreateIncomeInsightsOptions) GetIncomeInsightsVersion() *IncomeInsightsVersion {
+	if c == nil {
+		return nil
+	}
+	return c.IncomeInsightsVersion
+}
+
+func (c *CraCheckReportCreateIncomeInsightsOptions) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CraCheckReportCreateIncomeInsightsOptions) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetIncomeInsightsFilter sets the IncomeInsightsFilter field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CraCheckReportCreateIncomeInsightsOptions) SetIncomeInsightsFilter(incomeInsightsFilter *IncomeInsightsFilter) {
+	c.IncomeInsightsFilter = incomeInsightsFilter
+	c.require(craCheckReportCreateIncomeInsightsOptionsFieldIncomeInsightsFilter)
+}
+
+// SetIncomeInsightsVersion sets the IncomeInsightsVersion field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CraCheckReportCreateIncomeInsightsOptions) SetIncomeInsightsVersion(incomeInsightsVersion *IncomeInsightsVersion) {
+	c.IncomeInsightsVersion = incomeInsightsVersion
+	c.require(craCheckReportCreateIncomeInsightsOptionsFieldIncomeInsightsVersion)
+}
+
+func (c *CraCheckReportCreateIncomeInsightsOptions) UnmarshalJSON(data []byte) error {
+	type unmarshaler CraCheckReportCreateIncomeInsightsOptions
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CraCheckReportCreateIncomeInsightsOptions(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, craCheckReportCreateIncomeInsightsOptionsNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		c.require(presentFields)
+	}
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CraCheckReportCreateIncomeInsightsOptions) MarshalJSON() ([]byte, error) {
+	type embed CraCheckReportCreateIncomeInsightsOptions
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CraCheckReportCreateIncomeInsightsOptions) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -9256,9 +9372,9 @@ func (c *CraVerificationIncomeReport) String() string {
 
 // The status of the income source.
 //
-// `ACTIVE`: The income source is active.
+// `ACTIVE`: An income stream is active when its most recent transaction is within a set number of days of the report date. The number of days depends on the pay frequency: 8 days for `DAILY`, 15 days for `WEEKLY` or `UNKNOWN`, 23 days for `BIWEEKLY` or `SEMI_MONTHLY`, and 38 days for `MONTHLY`.
 //
-// `INACTIVE`: The income source is inactive.
+// `INACTIVE`: An income stream is inactive when its most recent transaction is not within the number of days listed for its pay frequency under `ACTIVE`.
 //
 // `UNKNOWN`: The income source status is unknown.
 type CraVerificationIncomeStatus string
@@ -10127,7 +10243,7 @@ var (
 
 // Modeled income values for a given time period.
 type CraVerificationIncomeValues struct {
-	// Gross Income modeled from trends of observed transactions.
+	// Estimated gross income. For `EARNED_INCOME.SALARY` streams, Plaid estimates gross income from net income by adding back estimated income tax, Social Security, Medicare, and estimated 401(k) and health insurance withholdings. For `RETIREMENT.*` streams, Plaid adds back estimated income tax only. For all other income categories, `gross_income` equals `net_income`.
 	GrossIncome float64 `json:"gross_income" url:"gross_income"`
 	// Net Income estimated from observed transactions.
 	NetIncome float64 `json:"net_income" url:"net_income"`

@@ -55,6 +55,129 @@ func TestSettersMarkExplicitWalletCreateRequest(t *testing.T) {
 
 }
 
+func TestSettersWalletPayeeVerificationCreateRequest(t *testing.T) {
+	t.Run("SetIdempotencyKey", func(t *testing.T) {
+		obj := &WalletPayeeVerificationCreateRequest{}
+		var fernTestValueIdempotencyKey WalletPayeeVerificationIdempotencyKey
+		obj.SetIdempotencyKey(fernTestValueIdempotencyKey)
+		assert.Equal(t, fernTestValueIdempotencyKey, obj.IdempotencyKey)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetWalletID", func(t *testing.T) {
+		obj := &WalletPayeeVerificationCreateRequest{}
+		var fernTestValueWalletID string
+		obj.SetWalletID(fernTestValueWalletID)
+		assert.Equal(t, fernTestValueWalletID, obj.WalletID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetCounterparty", func(t *testing.T) {
+		obj := &WalletPayeeVerificationCreateRequest{}
+		var fernTestValueCounterparty *WalletPayeeVerificationCreateCounterparty
+		obj.SetCounterparty(fernTestValueCounterparty)
+		assert.Equal(t, fernTestValueCounterparty, obj.Counterparty)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestSettersMarkExplicitWalletPayeeVerificationCreateRequest(t *testing.T) {
+	t.Run("SetIdempotencyKey_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateRequest{}
+		var fernTestValueIdempotencyKey WalletPayeeVerificationIdempotencyKey
+
+		// Act
+		obj.SetIdempotencyKey(fernTestValueIdempotencyKey)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetWalletID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateRequest{}
+		var fernTestValueWalletID string
+
+		// Act
+		obj.SetWalletID(fernTestValueWalletID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetCounterparty_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateRequest{}
+		var fernTestValueCounterparty *WalletPayeeVerificationCreateCounterparty
+
+		// Act
+		obj.SetCounterparty(fernTestValueCounterparty)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
 func TestSettersWalletTransactionExecuteRequest(t *testing.T) {
 	t.Run("SetIdempotencyKey", func(t *testing.T) {
 		obj := &WalletTransactionExecuteRequest{}
@@ -109,6 +232,14 @@ func TestSettersWalletTransactionExecuteRequest(t *testing.T) {
 		var fernTestValueOriginatingFundSource *OriginatingFundSource
 		obj.SetOriginatingFundSource(fernTestValueOriginatingFundSource)
 		assert.Equal(t, fernTestValueOriginatingFundSource, obj.OriginatingFundSource)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetPayeeVerificationID", func(t *testing.T) {
+		obj := &WalletTransactionExecuteRequest{}
+		var fernTestValuePayeeVerificationID *string
+		obj.SetPayeeVerificationID(fernTestValuePayeeVerificationID)
+		assert.Equal(t, fernTestValuePayeeVerificationID, obj.PayeeVerificationID)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -332,6 +463,37 @@ func TestSettersMarkExplicitWalletTransactionExecuteRequest(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetPayeeVerificationID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletTransactionExecuteRequest{}
+		var fernTestValuePayeeVerificationID *string
+
+		// Act
+		obj.SetPayeeVerificationID(fernTestValuePayeeVerificationID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 }
 
 func TestSettersWalletGetRequest(t *testing.T) {
@@ -354,6 +516,51 @@ func TestSettersMarkExplicitWalletGetRequest(t *testing.T) {
 
 		// Act
 		obj.SetWalletID(fernTestValueWalletID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
+func TestSettersWalletPayeeVerificationGetRequest(t *testing.T) {
+	t.Run("SetPayeeVerificationID", func(t *testing.T) {
+		obj := &WalletPayeeVerificationGetRequest{}
+		var fernTestValuePayeeVerificationID string
+		obj.SetPayeeVerificationID(fernTestValuePayeeVerificationID)
+		assert.Equal(t, fernTestValuePayeeVerificationID, obj.PayeeVerificationID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestSettersMarkExplicitWalletPayeeVerificationGetRequest(t *testing.T) {
+	t.Run("SetPayeeVerificationID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetRequest{}
+		var fernTestValuePayeeVerificationID string
+
+		// Act
+		obj.SetPayeeVerificationID(fernTestValuePayeeVerificationID)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -2818,6 +3025,1950 @@ func TestSettersMarkExplicitWalletNumbers(t *testing.T) {
 
 		// Act
 		obj.SetInternational(fernTestValueInternational)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
+func TestSettersWalletPayeeVerification(t *testing.T) {
+	t.Run("SetPayeeVerificationID", func(t *testing.T) {
+		obj := &WalletPayeeVerification{}
+		var fernTestValuePayeeVerificationID string
+		obj.SetPayeeVerificationID(fernTestValuePayeeVerificationID)
+		assert.Equal(t, fernTestValuePayeeVerificationID, obj.PayeeVerificationID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetWalletID", func(t *testing.T) {
+		obj := &WalletPayeeVerification{}
+		var fernTestValueWalletID string
+		obj.SetWalletID(fernTestValueWalletID)
+		assert.Equal(t, fernTestValueWalletID, obj.WalletID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetVerificationScheme", func(t *testing.T) {
+		obj := &WalletPayeeVerification{}
+		var fernTestValueVerificationScheme WalletPayeeVerificationScheme
+		obj.SetVerificationScheme(fernTestValueVerificationScheme)
+		assert.Equal(t, fernTestValueVerificationScheme, obj.VerificationScheme)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetStatus", func(t *testing.T) {
+		obj := &WalletPayeeVerification{}
+		var fernTestValueStatus WalletPayeeVerificationStatus
+		obj.SetStatus(fernTestValueStatus)
+		assert.Equal(t, fernTestValueStatus, obj.Status)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetResultCode", func(t *testing.T) {
+		obj := &WalletPayeeVerification{}
+		var fernTestValueResultCode *WalletPayeeVerificationResultCode
+		obj.SetResultCode(fernTestValueResultCode)
+		assert.Equal(t, fernTestValueResultCode, obj.ResultCode)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetMatchedName", func(t *testing.T) {
+		obj := &WalletPayeeVerification{}
+		var fernTestValueMatchedName *string
+		obj.SetMatchedName(fernTestValueMatchedName)
+		assert.Equal(t, fernTestValueMatchedName, obj.MatchedName)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetMatchedHolderCategory", func(t *testing.T) {
+		obj := &WalletPayeeVerification{}
+		var fernTestValueMatchedHolderCategory *WalletPayeeVerificationMatchedHolderCategory
+		obj.SetMatchedHolderCategory(fernTestValueMatchedHolderCategory)
+		assert.Equal(t, fernTestValueMatchedHolderCategory, obj.MatchedHolderCategory)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetCreatedAt", func(t *testing.T) {
+		obj := &WalletPayeeVerification{}
+		var fernTestValueCreatedAt time.Time
+		obj.SetCreatedAt(fernTestValueCreatedAt)
+		assert.Equal(t, fernTestValueCreatedAt, obj.CreatedAt)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestGettersWalletPayeeVerification(t *testing.T) {
+	t.Run("GetPayeeVerificationID", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		var expected string
+		obj.PayeeVerificationID = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetPayeeVerificationID(), "getter should return the property value")
+	})
+
+	t.Run("GetPayeeVerificationID_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerification
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetPayeeVerificationID() // Should return zero value
+	})
+
+	t.Run("GetWalletID", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		var expected string
+		obj.WalletID = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetWalletID(), "getter should return the property value")
+	})
+
+	t.Run("GetWalletID_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerification
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetWalletID() // Should return zero value
+	})
+
+	t.Run("GetVerificationScheme", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		var expected WalletPayeeVerificationScheme
+		obj.VerificationScheme = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetVerificationScheme(), "getter should return the property value")
+	})
+
+	t.Run("GetVerificationScheme_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerification
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetVerificationScheme() // Should return zero value
+	})
+
+	t.Run("GetStatus", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		var expected WalletPayeeVerificationStatus
+		obj.Status = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetStatus(), "getter should return the property value")
+	})
+
+	t.Run("GetStatus_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerification
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetStatus() // Should return zero value
+	})
+
+	t.Run("GetResultCode", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		var expected *WalletPayeeVerificationResultCode
+		obj.ResultCode = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetResultCode(), "getter should return the property value")
+	})
+
+	t.Run("GetResultCode_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		obj.ResultCode = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetResultCode(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetResultCode_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerification
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetResultCode() // Should return zero value
+	})
+
+	t.Run("GetMatchedName", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		var expected *string
+		obj.MatchedName = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetMatchedName(), "getter should return the property value")
+	})
+
+	t.Run("GetMatchedName_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		obj.MatchedName = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetMatchedName(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetMatchedName_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerification
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetMatchedName() // Should return zero value
+	})
+
+	t.Run("GetMatchedHolderCategory", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		var expected *WalletPayeeVerificationMatchedHolderCategory
+		obj.MatchedHolderCategory = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetMatchedHolderCategory(), "getter should return the property value")
+	})
+
+	t.Run("GetMatchedHolderCategory_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		obj.MatchedHolderCategory = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetMatchedHolderCategory(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetMatchedHolderCategory_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerification
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetMatchedHolderCategory() // Should return zero value
+	})
+
+	t.Run("GetCreatedAt", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		var expected time.Time
+		obj.CreatedAt = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetCreatedAt(), "getter should return the property value")
+	})
+
+	t.Run("GetCreatedAt_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerification
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetCreatedAt() // Should return zero value
+	})
+
+}
+
+func TestSettersMarkExplicitWalletPayeeVerification(t *testing.T) {
+	t.Run("SetPayeeVerificationID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		var fernTestValuePayeeVerificationID string
+
+		// Act
+		obj.SetPayeeVerificationID(fernTestValuePayeeVerificationID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetWalletID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		var fernTestValueWalletID string
+
+		// Act
+		obj.SetWalletID(fernTestValueWalletID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetVerificationScheme_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		var fernTestValueVerificationScheme WalletPayeeVerificationScheme
+
+		// Act
+		obj.SetVerificationScheme(fernTestValueVerificationScheme)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetStatus_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		var fernTestValueStatus WalletPayeeVerificationStatus
+
+		// Act
+		obj.SetStatus(fernTestValueStatus)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetResultCode_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		var fernTestValueResultCode *WalletPayeeVerificationResultCode
+
+		// Act
+		obj.SetResultCode(fernTestValueResultCode)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetMatchedName_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		var fernTestValueMatchedName *string
+
+		// Act
+		obj.SetMatchedName(fernTestValueMatchedName)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetMatchedHolderCategory_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		var fernTestValueMatchedHolderCategory *WalletPayeeVerificationMatchedHolderCategory
+
+		// Act
+		obj.SetMatchedHolderCategory(fernTestValueMatchedHolderCategory)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetCreatedAt_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+		var fernTestValueCreatedAt time.Time
+
+		// Act
+		obj.SetCreatedAt(fernTestValueCreatedAt)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
+func TestSettersWalletPayeeVerificationCreateCounterparty(t *testing.T) {
+	t.Run("SetName", func(t *testing.T) {
+		obj := &WalletPayeeVerificationCreateCounterparty{}
+		var fernTestValueName string
+		obj.SetName(fernTestValueName)
+		assert.Equal(t, fernTestValueName, obj.Name)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetHolderCategory", func(t *testing.T) {
+		obj := &WalletPayeeVerificationCreateCounterparty{}
+		var fernTestValueHolderCategory *WalletTransactionCounterpartyHolderCategory
+		obj.SetHolderCategory(fernTestValueHolderCategory)
+		assert.Equal(t, fernTestValueHolderCategory, obj.HolderCategory)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetNumbers", func(t *testing.T) {
+		obj := &WalletPayeeVerificationCreateCounterparty{}
+		var fernTestValueNumbers *WalletTransactionCounterpartyNumbers
+		obj.SetNumbers(fernTestValueNumbers)
+		assert.Equal(t, fernTestValueNumbers, obj.Numbers)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestGettersWalletPayeeVerificationCreateCounterparty(t *testing.T) {
+	t.Run("GetName", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateCounterparty{}
+		var expected string
+		obj.Name = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetName(), "getter should return the property value")
+	})
+
+	t.Run("GetName_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationCreateCounterparty
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetName() // Should return zero value
+	})
+
+	t.Run("GetHolderCategory", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateCounterparty{}
+		var expected *WalletTransactionCounterpartyHolderCategory
+		obj.HolderCategory = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetHolderCategory(), "getter should return the property value")
+	})
+
+	t.Run("GetHolderCategory_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateCounterparty{}
+		obj.HolderCategory = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetHolderCategory(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetHolderCategory_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationCreateCounterparty
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetHolderCategory() // Should return zero value
+	})
+
+	t.Run("GetNumbers", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateCounterparty{}
+		var expected *WalletTransactionCounterpartyNumbers
+		obj.Numbers = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetNumbers(), "getter should return the property value")
+	})
+
+	t.Run("GetNumbers_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateCounterparty{}
+		obj.Numbers = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetNumbers(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetNumbers_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationCreateCounterparty
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetNumbers() // Should return zero value
+	})
+
+}
+
+func TestSettersMarkExplicitWalletPayeeVerificationCreateCounterparty(t *testing.T) {
+	t.Run("SetName_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateCounterparty{}
+		var fernTestValueName string
+
+		// Act
+		obj.SetName(fernTestValueName)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetHolderCategory_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateCounterparty{}
+		var fernTestValueHolderCategory *WalletTransactionCounterpartyHolderCategory
+
+		// Act
+		obj.SetHolderCategory(fernTestValueHolderCategory)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetNumbers_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateCounterparty{}
+		var fernTestValueNumbers *WalletTransactionCounterpartyNumbers
+
+		// Act
+		obj.SetNumbers(fernTestValueNumbers)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
+func TestSettersWalletPayeeVerificationCreateResponse(t *testing.T) {
+	t.Run("SetPayeeVerificationID", func(t *testing.T) {
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValuePayeeVerificationID string
+		obj.SetPayeeVerificationID(fernTestValuePayeeVerificationID)
+		assert.Equal(t, fernTestValuePayeeVerificationID, obj.PayeeVerificationID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetWalletID", func(t *testing.T) {
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValueWalletID string
+		obj.SetWalletID(fernTestValueWalletID)
+		assert.Equal(t, fernTestValueWalletID, obj.WalletID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetVerificationScheme", func(t *testing.T) {
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValueVerificationScheme WalletPayeeVerificationScheme
+		obj.SetVerificationScheme(fernTestValueVerificationScheme)
+		assert.Equal(t, fernTestValueVerificationScheme, obj.VerificationScheme)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetStatus", func(t *testing.T) {
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValueStatus WalletPayeeVerificationStatus
+		obj.SetStatus(fernTestValueStatus)
+		assert.Equal(t, fernTestValueStatus, obj.Status)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetResultCode", func(t *testing.T) {
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValueResultCode *WalletPayeeVerificationResultCode
+		obj.SetResultCode(fernTestValueResultCode)
+		assert.Equal(t, fernTestValueResultCode, obj.ResultCode)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetMatchedName", func(t *testing.T) {
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValueMatchedName *string
+		obj.SetMatchedName(fernTestValueMatchedName)
+		assert.Equal(t, fernTestValueMatchedName, obj.MatchedName)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetMatchedHolderCategory", func(t *testing.T) {
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValueMatchedHolderCategory *WalletPayeeVerificationMatchedHolderCategory
+		obj.SetMatchedHolderCategory(fernTestValueMatchedHolderCategory)
+		assert.Equal(t, fernTestValueMatchedHolderCategory, obj.MatchedHolderCategory)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetCreatedAt", func(t *testing.T) {
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValueCreatedAt time.Time
+		obj.SetCreatedAt(fernTestValueCreatedAt)
+		assert.Equal(t, fernTestValueCreatedAt, obj.CreatedAt)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetRequestID", func(t *testing.T) {
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValueRequestID RequestID
+		obj.SetRequestID(fernTestValueRequestID)
+		assert.Equal(t, fernTestValueRequestID, obj.RequestID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestGettersWalletPayeeVerificationCreateResponse(t *testing.T) {
+	t.Run("GetPayeeVerificationID", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var expected string
+		obj.PayeeVerificationID = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetPayeeVerificationID(), "getter should return the property value")
+	})
+
+	t.Run("GetPayeeVerificationID_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationCreateResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetPayeeVerificationID() // Should return zero value
+	})
+
+	t.Run("GetWalletID", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var expected string
+		obj.WalletID = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetWalletID(), "getter should return the property value")
+	})
+
+	t.Run("GetWalletID_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationCreateResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetWalletID() // Should return zero value
+	})
+
+	t.Run("GetVerificationScheme", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var expected WalletPayeeVerificationScheme
+		obj.VerificationScheme = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetVerificationScheme(), "getter should return the property value")
+	})
+
+	t.Run("GetVerificationScheme_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationCreateResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetVerificationScheme() // Should return zero value
+	})
+
+	t.Run("GetStatus", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var expected WalletPayeeVerificationStatus
+		obj.Status = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetStatus(), "getter should return the property value")
+	})
+
+	t.Run("GetStatus_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationCreateResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetStatus() // Should return zero value
+	})
+
+	t.Run("GetResultCode", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var expected *WalletPayeeVerificationResultCode
+		obj.ResultCode = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetResultCode(), "getter should return the property value")
+	})
+
+	t.Run("GetResultCode_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		obj.ResultCode = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetResultCode(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetResultCode_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationCreateResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetResultCode() // Should return zero value
+	})
+
+	t.Run("GetMatchedName", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var expected *string
+		obj.MatchedName = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetMatchedName(), "getter should return the property value")
+	})
+
+	t.Run("GetMatchedName_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		obj.MatchedName = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetMatchedName(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetMatchedName_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationCreateResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetMatchedName() // Should return zero value
+	})
+
+	t.Run("GetMatchedHolderCategory", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var expected *WalletPayeeVerificationMatchedHolderCategory
+		obj.MatchedHolderCategory = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetMatchedHolderCategory(), "getter should return the property value")
+	})
+
+	t.Run("GetMatchedHolderCategory_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		obj.MatchedHolderCategory = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetMatchedHolderCategory(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetMatchedHolderCategory_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationCreateResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetMatchedHolderCategory() // Should return zero value
+	})
+
+	t.Run("GetCreatedAt", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var expected time.Time
+		obj.CreatedAt = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetCreatedAt(), "getter should return the property value")
+	})
+
+	t.Run("GetCreatedAt_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationCreateResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetCreatedAt() // Should return zero value
+	})
+
+	t.Run("GetRequestID", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var expected RequestID
+		obj.RequestID = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetRequestID(), "getter should return the property value")
+	})
+
+	t.Run("GetRequestID_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationCreateResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetRequestID() // Should return zero value
+	})
+
+}
+
+func TestSettersMarkExplicitWalletPayeeVerificationCreateResponse(t *testing.T) {
+	t.Run("SetPayeeVerificationID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValuePayeeVerificationID string
+
+		// Act
+		obj.SetPayeeVerificationID(fernTestValuePayeeVerificationID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetWalletID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValueWalletID string
+
+		// Act
+		obj.SetWalletID(fernTestValueWalletID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetVerificationScheme_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValueVerificationScheme WalletPayeeVerificationScheme
+
+		// Act
+		obj.SetVerificationScheme(fernTestValueVerificationScheme)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetStatus_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValueStatus WalletPayeeVerificationStatus
+
+		// Act
+		obj.SetStatus(fernTestValueStatus)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetResultCode_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValueResultCode *WalletPayeeVerificationResultCode
+
+		// Act
+		obj.SetResultCode(fernTestValueResultCode)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetMatchedName_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValueMatchedName *string
+
+		// Act
+		obj.SetMatchedName(fernTestValueMatchedName)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetMatchedHolderCategory_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValueMatchedHolderCategory *WalletPayeeVerificationMatchedHolderCategory
+
+		// Act
+		obj.SetMatchedHolderCategory(fernTestValueMatchedHolderCategory)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetCreatedAt_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValueCreatedAt time.Time
+
+		// Act
+		obj.SetCreatedAt(fernTestValueCreatedAt)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetRequestID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+		var fernTestValueRequestID RequestID
+
+		// Act
+		obj.SetRequestID(fernTestValueRequestID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
+func TestSettersWalletPayeeVerificationGetResponse(t *testing.T) {
+	t.Run("SetPayeeVerificationID", func(t *testing.T) {
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValuePayeeVerificationID string
+		obj.SetPayeeVerificationID(fernTestValuePayeeVerificationID)
+		assert.Equal(t, fernTestValuePayeeVerificationID, obj.PayeeVerificationID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetWalletID", func(t *testing.T) {
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValueWalletID string
+		obj.SetWalletID(fernTestValueWalletID)
+		assert.Equal(t, fernTestValueWalletID, obj.WalletID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetVerificationScheme", func(t *testing.T) {
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValueVerificationScheme WalletPayeeVerificationScheme
+		obj.SetVerificationScheme(fernTestValueVerificationScheme)
+		assert.Equal(t, fernTestValueVerificationScheme, obj.VerificationScheme)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetStatus", func(t *testing.T) {
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValueStatus WalletPayeeVerificationStatus
+		obj.SetStatus(fernTestValueStatus)
+		assert.Equal(t, fernTestValueStatus, obj.Status)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetResultCode", func(t *testing.T) {
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValueResultCode *WalletPayeeVerificationResultCode
+		obj.SetResultCode(fernTestValueResultCode)
+		assert.Equal(t, fernTestValueResultCode, obj.ResultCode)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetMatchedName", func(t *testing.T) {
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValueMatchedName *string
+		obj.SetMatchedName(fernTestValueMatchedName)
+		assert.Equal(t, fernTestValueMatchedName, obj.MatchedName)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetMatchedHolderCategory", func(t *testing.T) {
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValueMatchedHolderCategory *WalletPayeeVerificationMatchedHolderCategory
+		obj.SetMatchedHolderCategory(fernTestValueMatchedHolderCategory)
+		assert.Equal(t, fernTestValueMatchedHolderCategory, obj.MatchedHolderCategory)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetCreatedAt", func(t *testing.T) {
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValueCreatedAt time.Time
+		obj.SetCreatedAt(fernTestValueCreatedAt)
+		assert.Equal(t, fernTestValueCreatedAt, obj.CreatedAt)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetRequestID", func(t *testing.T) {
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValueRequestID RequestID
+		obj.SetRequestID(fernTestValueRequestID)
+		assert.Equal(t, fernTestValueRequestID, obj.RequestID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestGettersWalletPayeeVerificationGetResponse(t *testing.T) {
+	t.Run("GetPayeeVerificationID", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var expected string
+		obj.PayeeVerificationID = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetPayeeVerificationID(), "getter should return the property value")
+	})
+
+	t.Run("GetPayeeVerificationID_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationGetResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetPayeeVerificationID() // Should return zero value
+	})
+
+	t.Run("GetWalletID", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var expected string
+		obj.WalletID = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetWalletID(), "getter should return the property value")
+	})
+
+	t.Run("GetWalletID_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationGetResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetWalletID() // Should return zero value
+	})
+
+	t.Run("GetVerificationScheme", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var expected WalletPayeeVerificationScheme
+		obj.VerificationScheme = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetVerificationScheme(), "getter should return the property value")
+	})
+
+	t.Run("GetVerificationScheme_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationGetResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetVerificationScheme() // Should return zero value
+	})
+
+	t.Run("GetStatus", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var expected WalletPayeeVerificationStatus
+		obj.Status = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetStatus(), "getter should return the property value")
+	})
+
+	t.Run("GetStatus_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationGetResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetStatus() // Should return zero value
+	})
+
+	t.Run("GetResultCode", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var expected *WalletPayeeVerificationResultCode
+		obj.ResultCode = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetResultCode(), "getter should return the property value")
+	})
+
+	t.Run("GetResultCode_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		obj.ResultCode = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetResultCode(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetResultCode_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationGetResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetResultCode() // Should return zero value
+	})
+
+	t.Run("GetMatchedName", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var expected *string
+		obj.MatchedName = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetMatchedName(), "getter should return the property value")
+	})
+
+	t.Run("GetMatchedName_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		obj.MatchedName = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetMatchedName(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetMatchedName_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationGetResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetMatchedName() // Should return zero value
+	})
+
+	t.Run("GetMatchedHolderCategory", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var expected *WalletPayeeVerificationMatchedHolderCategory
+		obj.MatchedHolderCategory = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetMatchedHolderCategory(), "getter should return the property value")
+	})
+
+	t.Run("GetMatchedHolderCategory_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		obj.MatchedHolderCategory = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetMatchedHolderCategory(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetMatchedHolderCategory_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationGetResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetMatchedHolderCategory() // Should return zero value
+	})
+
+	t.Run("GetCreatedAt", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var expected time.Time
+		obj.CreatedAt = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetCreatedAt(), "getter should return the property value")
+	})
+
+	t.Run("GetCreatedAt_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationGetResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetCreatedAt() // Should return zero value
+	})
+
+	t.Run("GetRequestID", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var expected RequestID
+		obj.RequestID = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetRequestID(), "getter should return the property value")
+	})
+
+	t.Run("GetRequestID_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationGetResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetRequestID() // Should return zero value
+	})
+
+}
+
+func TestSettersMarkExplicitWalletPayeeVerificationGetResponse(t *testing.T) {
+	t.Run("SetPayeeVerificationID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValuePayeeVerificationID string
+
+		// Act
+		obj.SetPayeeVerificationID(fernTestValuePayeeVerificationID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetWalletID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValueWalletID string
+
+		// Act
+		obj.SetWalletID(fernTestValueWalletID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetVerificationScheme_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValueVerificationScheme WalletPayeeVerificationScheme
+
+		// Act
+		obj.SetVerificationScheme(fernTestValueVerificationScheme)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetStatus_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValueStatus WalletPayeeVerificationStatus
+
+		// Act
+		obj.SetStatus(fernTestValueStatus)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetResultCode_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValueResultCode *WalletPayeeVerificationResultCode
+
+		// Act
+		obj.SetResultCode(fernTestValueResultCode)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetMatchedName_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValueMatchedName *string
+
+		// Act
+		obj.SetMatchedName(fernTestValueMatchedName)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetMatchedHolderCategory_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValueMatchedHolderCategory *WalletPayeeVerificationMatchedHolderCategory
+
+		// Act
+		obj.SetMatchedHolderCategory(fernTestValueMatchedHolderCategory)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetCreatedAt_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValueCreatedAt time.Time
+
+		// Act
+		obj.SetCreatedAt(fernTestValueCreatedAt)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetRequestID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+		var fernTestValueRequestID RequestID
+
+		// Act
+		obj.SetRequestID(fernTestValueRequestID)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -7447,6 +9598,138 @@ func TestJSONMarshalingWalletNumbers(t *testing.T) {
 	})
 }
 
+func TestJSONMarshalingWalletPayeeVerification(t *testing.T) {
+	t.Run("MarshalUnmarshal", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerification{}
+
+		// Act - Marshal to JSON
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		assert.NotNil(t, data, "marshaled data should not be nil")
+		assert.NotEmpty(t, data, "marshaled data should not be empty")
+
+		// Unmarshal back and verify round-trip
+		var unmarshaled WalletPayeeVerification
+		err = json.Unmarshal(data, &unmarshaled)
+		assert.NoError(t, err, "round-trip unmarshal should succeed")
+	})
+
+	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
+		t.Parallel()
+		var obj WalletPayeeVerification
+		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
+		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
+	})
+
+	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
+		t.Parallel()
+		var obj WalletPayeeVerification
+		err := json.Unmarshal([]byte(`{}`), &obj)
+		assert.NoError(t, err, "unmarshaling empty object should succeed")
+	})
+}
+
+func TestJSONMarshalingWalletPayeeVerificationCreateCounterparty(t *testing.T) {
+	t.Run("MarshalUnmarshal", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateCounterparty{}
+
+		// Act - Marshal to JSON
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		assert.NotNil(t, data, "marshaled data should not be nil")
+		assert.NotEmpty(t, data, "marshaled data should not be empty")
+
+		// Unmarshal back and verify round-trip
+		var unmarshaled WalletPayeeVerificationCreateCounterparty
+		err = json.Unmarshal(data, &unmarshaled)
+		assert.NoError(t, err, "round-trip unmarshal should succeed")
+	})
+
+	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
+		t.Parallel()
+		var obj WalletPayeeVerificationCreateCounterparty
+		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
+		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
+	})
+
+	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
+		t.Parallel()
+		var obj WalletPayeeVerificationCreateCounterparty
+		err := json.Unmarshal([]byte(`{}`), &obj)
+		assert.NoError(t, err, "unmarshaling empty object should succeed")
+	})
+}
+
+func TestJSONMarshalingWalletPayeeVerificationCreateResponse(t *testing.T) {
+	t.Run("MarshalUnmarshal", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationCreateResponse{}
+
+		// Act - Marshal to JSON
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		assert.NotNil(t, data, "marshaled data should not be nil")
+		assert.NotEmpty(t, data, "marshaled data should not be empty")
+
+		// Unmarshal back and verify round-trip
+		var unmarshaled WalletPayeeVerificationCreateResponse
+		err = json.Unmarshal(data, &unmarshaled)
+		assert.NoError(t, err, "round-trip unmarshal should succeed")
+	})
+
+	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
+		t.Parallel()
+		var obj WalletPayeeVerificationCreateResponse
+		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
+		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
+	})
+
+	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
+		t.Parallel()
+		var obj WalletPayeeVerificationCreateResponse
+		err := json.Unmarshal([]byte(`{}`), &obj)
+		assert.NoError(t, err, "unmarshaling empty object should succeed")
+	})
+}
+
+func TestJSONMarshalingWalletPayeeVerificationGetResponse(t *testing.T) {
+	t.Run("MarshalUnmarshal", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &WalletPayeeVerificationGetResponse{}
+
+		// Act - Marshal to JSON
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		assert.NotNil(t, data, "marshaled data should not be nil")
+		assert.NotEmpty(t, data, "marshaled data should not be empty")
+
+		// Unmarshal back and verify round-trip
+		var unmarshaled WalletPayeeVerificationGetResponse
+		err = json.Unmarshal(data, &unmarshaled)
+		assert.NoError(t, err, "round-trip unmarshal should succeed")
+	})
+
+	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
+		t.Parallel()
+		var obj WalletPayeeVerificationGetResponse
+		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
+		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
+	})
+
+	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
+		t.Parallel()
+		var obj WalletPayeeVerificationGetResponse
+		err := json.Unmarshal([]byte(`{}`), &obj)
+		assert.NoError(t, err, "unmarshaling empty object should succeed")
+	})
+}
+
 func TestJSONMarshalingWalletTransaction(t *testing.T) {
 	t.Run("MarshalUnmarshal", func(t *testing.T) {
 		t.Parallel()
@@ -7952,6 +10235,141 @@ func TestRequiredNullableRoundTripOriginatingFundSource(t *testing.T) {
 	})
 }
 
+func TestRequiredNullableRoundTripWalletPayeeVerification(t *testing.T) {
+	requiredNullableKeys := []string{
+		"result_code",
+		"matched_name",
+		"matched_holder_category",
+	}
+	marshalToMap := func(t *testing.T, obj *WalletPayeeVerification) map[string]json.RawMessage {
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		var result map[string]json.RawMessage
+		require.NoError(t, json.Unmarshal(data, &result), "marshaled data should be a JSON object")
+		return result
+	}
+
+	t.Run("NullPreserved", func(t *testing.T) {
+		t.Parallel()
+		var obj WalletPayeeVerification
+		require.NoError(t, json.Unmarshal([]byte(`{"result_code":null,"matched_name":null,"matched_holder_category":null}`), &obj))
+		result := marshalToMap(t, &obj)
+		for _, key := range requiredNullableKeys {
+			value, ok := result[key]
+			require.True(t, ok, "required nullable field %q received as null should be present in the output", key)
+			assert.Equal(t, "null", string(value), "required nullable field %q received as null should be null in the output", key)
+		}
+	})
+
+	t.Run("AbsentStaysAbsent", func(t *testing.T) {
+		t.Parallel()
+		var obj WalletPayeeVerification
+		require.NoError(t, json.Unmarshal([]byte(`{}`), &obj))
+		result := marshalToMap(t, &obj)
+		for _, key := range requiredNullableKeys {
+			assert.NotContains(t, result, key, "required nullable field %q absent from the input should be absent from the output", key)
+		}
+	})
+
+	t.Run("FreshValueOmits", func(t *testing.T) {
+		t.Parallel()
+		result := marshalToMap(t, &WalletPayeeVerification{})
+		for _, key := range requiredNullableKeys {
+			assert.NotContains(t, result, key, "required nullable field %q should be omitted from a freshly constructed value", key)
+		}
+	})
+}
+
+func TestRequiredNullableRoundTripWalletPayeeVerificationCreateResponse(t *testing.T) {
+	requiredNullableKeys := []string{
+		"result_code",
+		"matched_name",
+		"matched_holder_category",
+	}
+	marshalToMap := func(t *testing.T, obj *WalletPayeeVerificationCreateResponse) map[string]json.RawMessage {
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		var result map[string]json.RawMessage
+		require.NoError(t, json.Unmarshal(data, &result), "marshaled data should be a JSON object")
+		return result
+	}
+
+	t.Run("NullPreserved", func(t *testing.T) {
+		t.Parallel()
+		var obj WalletPayeeVerificationCreateResponse
+		require.NoError(t, json.Unmarshal([]byte(`{"result_code":null,"matched_name":null,"matched_holder_category":null}`), &obj))
+		result := marshalToMap(t, &obj)
+		for _, key := range requiredNullableKeys {
+			value, ok := result[key]
+			require.True(t, ok, "required nullable field %q received as null should be present in the output", key)
+			assert.Equal(t, "null", string(value), "required nullable field %q received as null should be null in the output", key)
+		}
+	})
+
+	t.Run("AbsentStaysAbsent", func(t *testing.T) {
+		t.Parallel()
+		var obj WalletPayeeVerificationCreateResponse
+		require.NoError(t, json.Unmarshal([]byte(`{}`), &obj))
+		result := marshalToMap(t, &obj)
+		for _, key := range requiredNullableKeys {
+			assert.NotContains(t, result, key, "required nullable field %q absent from the input should be absent from the output", key)
+		}
+	})
+
+	t.Run("FreshValueOmits", func(t *testing.T) {
+		t.Parallel()
+		result := marshalToMap(t, &WalletPayeeVerificationCreateResponse{})
+		for _, key := range requiredNullableKeys {
+			assert.NotContains(t, result, key, "required nullable field %q should be omitted from a freshly constructed value", key)
+		}
+	})
+}
+
+func TestRequiredNullableRoundTripWalletPayeeVerificationGetResponse(t *testing.T) {
+	requiredNullableKeys := []string{
+		"result_code",
+		"matched_name",
+		"matched_holder_category",
+	}
+	marshalToMap := func(t *testing.T, obj *WalletPayeeVerificationGetResponse) map[string]json.RawMessage {
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		var result map[string]json.RawMessage
+		require.NoError(t, json.Unmarshal(data, &result), "marshaled data should be a JSON object")
+		return result
+	}
+
+	t.Run("NullPreserved", func(t *testing.T) {
+		t.Parallel()
+		var obj WalletPayeeVerificationGetResponse
+		require.NoError(t, json.Unmarshal([]byte(`{"result_code":null,"matched_name":null,"matched_holder_category":null}`), &obj))
+		result := marshalToMap(t, &obj)
+		for _, key := range requiredNullableKeys {
+			value, ok := result[key]
+			require.True(t, ok, "required nullable field %q received as null should be present in the output", key)
+			assert.Equal(t, "null", string(value), "required nullable field %q received as null should be null in the output", key)
+		}
+	})
+
+	t.Run("AbsentStaysAbsent", func(t *testing.T) {
+		t.Parallel()
+		var obj WalletPayeeVerificationGetResponse
+		require.NoError(t, json.Unmarshal([]byte(`{}`), &obj))
+		result := marshalToMap(t, &obj)
+		for _, key := range requiredNullableKeys {
+			assert.NotContains(t, result, key, "required nullable field %q absent from the input should be absent from the output", key)
+		}
+	})
+
+	t.Run("FreshValueOmits", func(t *testing.T) {
+		t.Parallel()
+		result := marshalToMap(t, &WalletPayeeVerificationGetResponse{})
+		for _, key := range requiredNullableKeys {
+			assert.NotContains(t, result, key, "required nullable field %q should be omitted from a freshly constructed value", key)
+		}
+	})
+}
+
 func TestOptionalNullableRoundTripWalletNumbers(t *testing.T) {
 	optionalNullableKeys := []string{
 		"bacs",
@@ -8392,6 +10810,70 @@ func TestStringWalletNumbers(t *testing.T) {
 	})
 }
 
+func TestStringWalletPayeeVerification(t *testing.T) {
+	t.Run("StringMethod", func(t *testing.T) {
+		t.Parallel()
+		obj := &WalletPayeeVerification{}
+		result := obj.String()
+		assert.NotEmpty(t, result, "String() should return a non-empty representation")
+	})
+
+	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerification
+		result := obj.String()
+		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
+	})
+}
+
+func TestStringWalletPayeeVerificationCreateCounterparty(t *testing.T) {
+	t.Run("StringMethod", func(t *testing.T) {
+		t.Parallel()
+		obj := &WalletPayeeVerificationCreateCounterparty{}
+		result := obj.String()
+		assert.NotEmpty(t, result, "String() should return a non-empty representation")
+	})
+
+	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationCreateCounterparty
+		result := obj.String()
+		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
+	})
+}
+
+func TestStringWalletPayeeVerificationCreateResponse(t *testing.T) {
+	t.Run("StringMethod", func(t *testing.T) {
+		t.Parallel()
+		obj := &WalletPayeeVerificationCreateResponse{}
+		result := obj.String()
+		assert.NotEmpty(t, result, "String() should return a non-empty representation")
+	})
+
+	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationCreateResponse
+		result := obj.String()
+		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
+	})
+}
+
+func TestStringWalletPayeeVerificationGetResponse(t *testing.T) {
+	t.Run("StringMethod", func(t *testing.T) {
+		t.Parallel()
+		obj := &WalletPayeeVerificationGetResponse{}
+		result := obj.String()
+		assert.NotEmpty(t, result, "String() should return a non-empty representation")
+	})
+
+	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationGetResponse
+		result := obj.String()
+		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
+	})
+}
+
 func TestStringWalletTransaction(t *testing.T) {
 	t.Run("StringMethod", func(t *testing.T) {
 		t.Parallel()
@@ -8638,6 +11120,220 @@ func TestEnumWalletIsoCurrencyCode(t *testing.T) {
 
 	t.Run("Ptr", func(t *testing.T) {
 		val, err := NewWalletIsoCurrencyCodeFromString("GBP")
+		assert.NoError(t, err)
+		ptr := val.Ptr()
+		assert.NotNil(t, ptr)
+		assert.Equal(t, val, *ptr)
+	})
+}
+
+func TestEnumWalletPayeeVerificationMatchedHolderCategory(t *testing.T) {
+	t.Run("NewFromString_personal", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationMatchedHolderCategoryFromString("personal")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationMatchedHolderCategory("personal"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_business", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationMatchedHolderCategoryFromString("business")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationMatchedHolderCategory("business"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_Invalid", func(t *testing.T) {
+		_, err := NewWalletPayeeVerificationMatchedHolderCategoryFromString("invalid_value_that_does_not_exist")
+		assert.Error(t, err)
+	})
+
+	t.Run("Ptr", func(t *testing.T) {
+		val, err := NewWalletPayeeVerificationMatchedHolderCategoryFromString("personal")
+		assert.NoError(t, err)
+		ptr := val.Ptr()
+		assert.NotNil(t, ptr)
+		assert.Equal(t, val, *ptr)
+	})
+}
+
+func TestEnumWalletPayeeVerificationResultCode(t *testing.T) {
+	t.Run("NewFromString_FULL_MATCH", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationResultCodeFromString("FULL_MATCH")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationResultCode("FULL_MATCH"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_NAME_PARTIAL_MATCH", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationResultCodeFromString("NAME_PARTIAL_MATCH")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationResultCode("NAME_PARTIAL_MATCH"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_ACCOUNT_TYPE_MISMATCH", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationResultCodeFromString("ACCOUNT_TYPE_MISMATCH")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationResultCode("ACCOUNT_TYPE_MISMATCH"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_NAME_PARTIAL_MATCH_ACCOUNT_TYPE_MISMATCH", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationResultCodeFromString("NAME_PARTIAL_MATCH_ACCOUNT_TYPE_MISMATCH")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationResultCode("NAME_PARTIAL_MATCH_ACCOUNT_TYPE_MISMATCH"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_NO_MATCH", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationResultCodeFromString("NO_MATCH")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationResultCode("NO_MATCH"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_ACCOUNT_NOT_FOUND", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationResultCodeFromString("ACCOUNT_NOT_FOUND")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationResultCode("ACCOUNT_NOT_FOUND"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_SECONDARY_REFERENCE_INVALID", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationResultCodeFromString("SECONDARY_REFERENCE_INVALID")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationResultCode("SECONDARY_REFERENCE_INVALID"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_ACCOUNT_NOT_SUPPORTED", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationResultCodeFromString("ACCOUNT_NOT_SUPPORTED")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationResultCode("ACCOUNT_NOT_SUPPORTED"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_ACCOUNT_SWITCHED", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationResultCodeFromString("ACCOUNT_SWITCHED")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationResultCode("ACCOUNT_SWITCHED"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_INSTITUTION_NOT_ENROLLED", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationResultCodeFromString("INSTITUTION_NOT_ENROLLED")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationResultCode("INSTITUTION_NOT_ENROLLED"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_INSTITUTION_NO_RESPONSE", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationResultCodeFromString("INSTITUTION_NO_RESPONSE")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationResultCode("INSTITUTION_NO_RESPONSE"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_PAYEE_OPTED_OUT", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationResultCodeFromString("PAYEE_OPTED_OUT")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationResultCode("PAYEE_OPTED_OUT"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_CHECK_NOT_POSSIBLE", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationResultCodeFromString("CHECK_NOT_POSSIBLE")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationResultCode("CHECK_NOT_POSSIBLE"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_Invalid", func(t *testing.T) {
+		_, err := NewWalletPayeeVerificationResultCodeFromString("invalid_value_that_does_not_exist")
+		assert.Error(t, err)
+	})
+
+	t.Run("Ptr", func(t *testing.T) {
+		val, err := NewWalletPayeeVerificationResultCodeFromString("FULL_MATCH")
+		assert.NoError(t, err)
+		ptr := val.Ptr()
+		assert.NotNil(t, ptr)
+		assert.Equal(t, val, *ptr)
+	})
+}
+
+func TestEnumWalletPayeeVerificationScheme(t *testing.T) {
+	t.Run("NewFromString_COP", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationSchemeFromString("COP")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationScheme("COP"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_VOP", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationSchemeFromString("VOP")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationScheme("VOP"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_Invalid", func(t *testing.T) {
+		_, err := NewWalletPayeeVerificationSchemeFromString("invalid_value_that_does_not_exist")
+		assert.Error(t, err)
+	})
+
+	t.Run("Ptr", func(t *testing.T) {
+		val, err := NewWalletPayeeVerificationSchemeFromString("COP")
+		assert.NoError(t, err)
+		ptr := val.Ptr()
+		assert.NotNil(t, ptr)
+		assert.Equal(t, val, *ptr)
+	})
+}
+
+func TestEnumWalletPayeeVerificationStatus(t *testing.T) {
+	t.Run("NewFromString_FULL_MATCH", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationStatusFromString("FULL_MATCH")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationStatus("FULL_MATCH"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_PARTIAL_MATCH", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationStatusFromString("PARTIAL_MATCH")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationStatus("PARTIAL_MATCH"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_NO_MATCH", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationStatusFromString("NO_MATCH")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationStatus("NO_MATCH"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_ERROR", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationStatusFromString("ERROR")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationStatus("ERROR"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_CHECK_NOT_POSSIBLE", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewWalletPayeeVerificationStatusFromString("CHECK_NOT_POSSIBLE")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, WalletPayeeVerificationStatus("CHECK_NOT_POSSIBLE"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_Invalid", func(t *testing.T) {
+		_, err := NewWalletPayeeVerificationStatusFromString("invalid_value_that_does_not_exist")
+		assert.Error(t, err)
+	})
+
+	t.Run("Ptr", func(t *testing.T) {
+		val, err := NewWalletPayeeVerificationStatusFromString("FULL_MATCH")
 		assert.NoError(t, err)
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)
@@ -9174,6 +11870,98 @@ func TestExtraPropertiesWalletNumbers(t *testing.T) {
 	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *WalletNumbers
+		extraProps := obj.GetExtraProperties()
+		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
+	})
+}
+
+func TestExtraPropertiesWalletPayeeVerification(t *testing.T) {
+	t.Run("GetExtraProperties", func(t *testing.T) {
+		t.Parallel()
+		obj := &WalletPayeeVerification{}
+		// Should not panic when calling GetExtraProperties()
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("GetExtraProperties() panicked: %v", r)
+			}
+		}()
+		extraProps := obj.GetExtraProperties()
+		// Result can be nil or an empty/non-empty map
+		_ = extraProps
+	})
+
+	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerification
+		extraProps := obj.GetExtraProperties()
+		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
+	})
+}
+
+func TestExtraPropertiesWalletPayeeVerificationCreateCounterparty(t *testing.T) {
+	t.Run("GetExtraProperties", func(t *testing.T) {
+		t.Parallel()
+		obj := &WalletPayeeVerificationCreateCounterparty{}
+		// Should not panic when calling GetExtraProperties()
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("GetExtraProperties() panicked: %v", r)
+			}
+		}()
+		extraProps := obj.GetExtraProperties()
+		// Result can be nil or an empty/non-empty map
+		_ = extraProps
+	})
+
+	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationCreateCounterparty
+		extraProps := obj.GetExtraProperties()
+		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
+	})
+}
+
+func TestExtraPropertiesWalletPayeeVerificationCreateResponse(t *testing.T) {
+	t.Run("GetExtraProperties", func(t *testing.T) {
+		t.Parallel()
+		obj := &WalletPayeeVerificationCreateResponse{}
+		// Should not panic when calling GetExtraProperties()
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("GetExtraProperties() panicked: %v", r)
+			}
+		}()
+		extraProps := obj.GetExtraProperties()
+		// Result can be nil or an empty/non-empty map
+		_ = extraProps
+	})
+
+	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationCreateResponse
+		extraProps := obj.GetExtraProperties()
+		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
+	})
+}
+
+func TestExtraPropertiesWalletPayeeVerificationGetResponse(t *testing.T) {
+	t.Run("GetExtraProperties", func(t *testing.T) {
+		t.Parallel()
+		obj := &WalletPayeeVerificationGetResponse{}
+		// Should not panic when calling GetExtraProperties()
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("GetExtraProperties() panicked: %v", r)
+			}
+		}()
+		extraProps := obj.GetExtraProperties()
+		// Result can be nil or an empty/non-empty map
+		_ = extraProps
+	})
+
+	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *WalletPayeeVerificationGetResponse
 		extraProps := obj.GetExtraProperties()
 		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
 	})

@@ -4,7 +4,7 @@ package transfer
 
 import (
 	json "encoding/json"
-	v51 "github.com/plaid/plaid-go/v51"
+	v52 "github.com/plaid/plaid-go/v52"
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 	testing "testing"
@@ -13,7 +13,7 @@ import (
 func TestSettersTransferRefundCancelRequest(t *testing.T) {
 	t.Run("SetRefundID", func(t *testing.T) {
 		obj := &TransferRefundCancelRequest{}
-		var fernTestValueRefundID v51.TransferRefundID
+		var fernTestValueRefundID v52.TransferRefundID
 		obj.SetRefundID(fernTestValueRefundID)
 		assert.Equal(t, fernTestValueRefundID, obj.RefundID)
 		assert.NotNil(t, obj.explicitFields)
@@ -26,7 +26,7 @@ func TestSettersMarkExplicitTransferRefundCancelRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferRefundCancelRequest{}
-		var fernTestValueRefundID v51.TransferRefundID
+		var fernTestValueRefundID v52.TransferRefundID
 
 		// Act
 		obj.SetRefundID(fernTestValueRefundID)
@@ -58,7 +58,7 @@ func TestSettersMarkExplicitTransferRefundCancelRequest(t *testing.T) {
 func TestSettersTransferRefundCreateRequest(t *testing.T) {
 	t.Run("SetTransferID", func(t *testing.T) {
 		obj := &TransferRefundCreateRequest{}
-		var fernTestValueTransferID v51.TransferIDForRefund
+		var fernTestValueTransferID v52.TransferIDForRefund
 		obj.SetTransferID(fernTestValueTransferID)
 		assert.Equal(t, fernTestValueTransferID, obj.TransferID)
 		assert.NotNil(t, obj.explicitFields)
@@ -66,7 +66,7 @@ func TestSettersTransferRefundCreateRequest(t *testing.T) {
 
 	t.Run("SetAmount", func(t *testing.T) {
 		obj := &TransferRefundCreateRequest{}
-		var fernTestValueAmount v51.TransferRefundAmount
+		var fernTestValueAmount v52.TransferRefundAmount
 		obj.SetAmount(fernTestValueAmount)
 		assert.Equal(t, fernTestValueAmount, obj.Amount)
 		assert.NotNil(t, obj.explicitFields)
@@ -74,7 +74,7 @@ func TestSettersTransferRefundCreateRequest(t *testing.T) {
 
 	t.Run("SetIdempotencyKey", func(t *testing.T) {
 		obj := &TransferRefundCreateRequest{}
-		var fernTestValueIdempotencyKey v51.TransferRefundIdempotencyKey
+		var fernTestValueIdempotencyKey v52.TransferRefundIdempotencyKey
 		obj.SetIdempotencyKey(fernTestValueIdempotencyKey)
 		assert.Equal(t, fernTestValueIdempotencyKey, obj.IdempotencyKey)
 		assert.NotNil(t, obj.explicitFields)
@@ -87,7 +87,7 @@ func TestSettersMarkExplicitTransferRefundCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferRefundCreateRequest{}
-		var fernTestValueTransferID v51.TransferIDForRefund
+		var fernTestValueTransferID v52.TransferIDForRefund
 
 		// Act
 		obj.SetTransferID(fernTestValueTransferID)
@@ -118,7 +118,7 @@ func TestSettersMarkExplicitTransferRefundCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferRefundCreateRequest{}
-		var fernTestValueAmount v51.TransferRefundAmount
+		var fernTestValueAmount v52.TransferRefundAmount
 
 		// Act
 		obj.SetAmount(fernTestValueAmount)
@@ -149,7 +149,7 @@ func TestSettersMarkExplicitTransferRefundCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferRefundCreateRequest{}
-		var fernTestValueIdempotencyKey v51.TransferRefundIdempotencyKey
+		var fernTestValueIdempotencyKey v52.TransferRefundIdempotencyKey
 
 		// Act
 		obj.SetIdempotencyKey(fernTestValueIdempotencyKey)
@@ -181,7 +181,7 @@ func TestSettersMarkExplicitTransferRefundCreateRequest(t *testing.T) {
 func TestSettersTransferRefundGetRequest(t *testing.T) {
 	t.Run("SetRefundID", func(t *testing.T) {
 		obj := &TransferRefundGetRequest{}
-		var fernTestValueRefundID v51.TransferRefundID
+		var fernTestValueRefundID v52.TransferRefundID
 		obj.SetRefundID(fernTestValueRefundID)
 		assert.Equal(t, fernTestValueRefundID, obj.RefundID)
 		assert.NotNil(t, obj.explicitFields)
@@ -194,7 +194,7 @@ func TestSettersMarkExplicitTransferRefundGetRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferRefundGetRequest{}
-		var fernTestValueRefundID v51.TransferRefundID
+		var fernTestValueRefundID v52.TransferRefundID
 
 		// Act
 		obj.SetRefundID(fernTestValueRefundID)

@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -78,7 +78,7 @@ type BetaCashAdvanceIncomeInsightsV1GetResponse struct {
 	RequestID RequestID `json:"request_id" url:"request_id"`
 	// The next payment date of the highest-ranked income stream, in ISO 8601 format (YYYY-MM-DD). `null` if the user has no income streams.
 	NextPaymentDate *time.Time `json:"next_payment_date,omitempty" url:"next_payment_date,omitempty" format:"date"`
-	// The historical net monthly income of the highest-ranked income stream. `null` if the user has no income streams.
+	// The estimated net income of the highest-ranked income stream, normalized to a monthly amount and based on historical transactions. This is not the predicted amount of the single payment on `next_payment_date`. `null` if the user has no income streams.
 	NextPaymentAmount *float64 `json:"next_payment_amount,omitempty" url:"next_payment_amount,omitempty"`
 	// The ISO-4217 currency code of `next_payment_amount`. Always `USD` when `next_payment_amount` is set, and `null` otherwise.
 	IsoCurrencyCode *string `json:"iso_currency_code,omitempty" url:"iso_currency_code,omitempty"`
@@ -247,7 +247,7 @@ var cashAdvanceIncomeCategoryNullableFields = map[string]*big.Int{
 
 // The category of an income stream.
 type CashAdvanceIncomeCategory struct {
-	// The primary income category, for example `EARNED_INCOME`, `RETIREMENT`, or `BENEFITS`. `null` if the category could not be determined.
+	// The primary income category: `EARNED_INCOME`, `RETIREMENT`, or `BENEFITS`. Only streams in these categories are returned.
 	Primary *string `json:"primary,omitempty" url:"primary,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted

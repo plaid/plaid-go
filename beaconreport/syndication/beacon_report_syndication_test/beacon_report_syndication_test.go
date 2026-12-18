@@ -10,9 +10,9 @@ import (
 	os "os"
 	testing "testing"
 
-	beaconreport "github.com/plaid/plaid-go/v51/beaconreport"
-	client "github.com/plaid/plaid-go/v51/client"
-	option "github.com/plaid/plaid-go/v51/option"
+	beaconreport "github.com/plaid/plaid-go/v52/beaconreport"
+	client "github.com/plaid/plaid-go/v52/client"
+	option "github.com/plaid/plaid-go/v52/option"
 	require "github.com/stretchr/testify/require"
 )
 

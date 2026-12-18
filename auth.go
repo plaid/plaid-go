@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 )
 
@@ -647,7 +647,7 @@ var authVerifyResponseNullableFields = map[string]*big.Int{
 // AuthVerifyResponse defines the response schema for `/auth/verify`
 type AuthVerifyResponse struct {
 	RequestID RequestID `json:"request_id" url:"request_id"`
-	// The `item_id` value of the Item created for verification. If numbers data provided is invalid, an Item may not be created.
+	// The `item_id` value of the Item created for verification. An Item is created for every successful request, including when `verification_status` is `database_insights_fail`.
 	ItemID *string `json:"item_id,omitempty" url:"item_id,omitempty"`
 	// Indicates the Item's database verification status. Possible values are:
 	//

@@ -10662,6 +10662,159 @@ func TestSettersMarkExplicitCraCheckReportCreateCashflowInsightsOptions(t *testi
 
 }
 
+func TestSettersCraCheckReportCreateIncomeInsightsOptions(t *testing.T) {
+	t.Run("SetIncomeInsightsFilter", func(t *testing.T) {
+		obj := &CraCheckReportCreateIncomeInsightsOptions{}
+		var fernTestValueIncomeInsightsFilter *IncomeInsightsFilter
+		obj.SetIncomeInsightsFilter(fernTestValueIncomeInsightsFilter)
+		assert.Equal(t, fernTestValueIncomeInsightsFilter, obj.IncomeInsightsFilter)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetIncomeInsightsVersion", func(t *testing.T) {
+		obj := &CraCheckReportCreateIncomeInsightsOptions{}
+		var fernTestValueIncomeInsightsVersion *IncomeInsightsVersion
+		obj.SetIncomeInsightsVersion(fernTestValueIncomeInsightsVersion)
+		assert.Equal(t, fernTestValueIncomeInsightsVersion, obj.IncomeInsightsVersion)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestGettersCraCheckReportCreateIncomeInsightsOptions(t *testing.T) {
+	t.Run("GetIncomeInsightsFilter", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraCheckReportCreateIncomeInsightsOptions{}
+		var expected *IncomeInsightsFilter
+		obj.IncomeInsightsFilter = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetIncomeInsightsFilter(), "getter should return the property value")
+	})
+
+	t.Run("GetIncomeInsightsFilter_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraCheckReportCreateIncomeInsightsOptions{}
+		obj.IncomeInsightsFilter = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetIncomeInsightsFilter(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetIncomeInsightsFilter_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CraCheckReportCreateIncomeInsightsOptions
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetIncomeInsightsFilter() // Should return zero value
+	})
+
+	t.Run("GetIncomeInsightsVersion", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraCheckReportCreateIncomeInsightsOptions{}
+		var expected *IncomeInsightsVersion
+		obj.IncomeInsightsVersion = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetIncomeInsightsVersion(), "getter should return the property value")
+	})
+
+	t.Run("GetIncomeInsightsVersion_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraCheckReportCreateIncomeInsightsOptions{}
+		obj.IncomeInsightsVersion = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetIncomeInsightsVersion(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetIncomeInsightsVersion_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CraCheckReportCreateIncomeInsightsOptions
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetIncomeInsightsVersion() // Should return zero value
+	})
+
+}
+
+func TestSettersMarkExplicitCraCheckReportCreateIncomeInsightsOptions(t *testing.T) {
+	t.Run("SetIncomeInsightsFilter_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraCheckReportCreateIncomeInsightsOptions{}
+		var fernTestValueIncomeInsightsFilter *IncomeInsightsFilter
+
+		// Act
+		obj.SetIncomeInsightsFilter(fernTestValueIncomeInsightsFilter)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetIncomeInsightsVersion_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraCheckReportCreateIncomeInsightsOptions{}
+		var fernTestValueIncomeInsightsVersion *IncomeInsightsVersion
+
+		// Act
+		obj.SetIncomeInsightsVersion(fernTestValueIncomeInsightsVersion)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
 func TestSettersCraCheckReportCreateLendScoreOptions(t *testing.T) {
 	t.Run("SetLendScoreVersion", func(t *testing.T) {
 		obj := &CraCheckReportCreateLendScoreOptions{}
@@ -24158,6 +24311,39 @@ func TestJSONMarshalingCraCheckReportCreateCashflowInsightsOptions(t *testing.T)
 	})
 }
 
+func TestJSONMarshalingCraCheckReportCreateIncomeInsightsOptions(t *testing.T) {
+	t.Run("MarshalUnmarshal", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraCheckReportCreateIncomeInsightsOptions{}
+
+		// Act - Marshal to JSON
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		assert.NotNil(t, data, "marshaled data should not be nil")
+		assert.NotEmpty(t, data, "marshaled data should not be empty")
+
+		// Unmarshal back and verify round-trip
+		var unmarshaled CraCheckReportCreateIncomeInsightsOptions
+		err = json.Unmarshal(data, &unmarshaled)
+		assert.NoError(t, err, "round-trip unmarshal should succeed")
+	})
+
+	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
+		t.Parallel()
+		var obj CraCheckReportCreateIncomeInsightsOptions
+		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
+		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
+	})
+
+	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
+		t.Parallel()
+		var obj CraCheckReportCreateIncomeInsightsOptions
+		err := json.Unmarshal([]byte(`{}`), &obj)
+		assert.NoError(t, err, "unmarshaling empty object should succeed")
+	})
+}
+
 func TestJSONMarshalingCraCheckReportCreateLendScoreOptions(t *testing.T) {
 	t.Run("MarshalUnmarshal", func(t *testing.T) {
 		t.Parallel()
@@ -26070,6 +26256,49 @@ func TestRequiredNullableRoundTripCraBankIncomeTransaction(t *testing.T) {
 	})
 }
 
+func TestRequiredNullableRoundTripCraCheckReportCreateIncomeInsightsOptions(t *testing.T) {
+	requiredNullableKeys := []string{
+		"income_insights_version",
+	}
+	marshalToMap := func(t *testing.T, obj *CraCheckReportCreateIncomeInsightsOptions) map[string]json.RawMessage {
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		var result map[string]json.RawMessage
+		require.NoError(t, json.Unmarshal(data, &result), "marshaled data should be a JSON object")
+		return result
+	}
+
+	t.Run("NullPreserved", func(t *testing.T) {
+		t.Parallel()
+		var obj CraCheckReportCreateIncomeInsightsOptions
+		require.NoError(t, json.Unmarshal([]byte(`{"income_insights_version":null}`), &obj))
+		result := marshalToMap(t, &obj)
+		for _, key := range requiredNullableKeys {
+			value, ok := result[key]
+			require.True(t, ok, "required nullable field %q received as null should be present in the output", key)
+			assert.Equal(t, "null", string(value), "required nullable field %q received as null should be null in the output", key)
+		}
+	})
+
+	t.Run("AbsentStaysAbsent", func(t *testing.T) {
+		t.Parallel()
+		var obj CraCheckReportCreateIncomeInsightsOptions
+		require.NoError(t, json.Unmarshal([]byte(`{}`), &obj))
+		result := marshalToMap(t, &obj)
+		for _, key := range requiredNullableKeys {
+			assert.NotContains(t, result, key, "required nullable field %q absent from the input should be absent from the output", key)
+		}
+	})
+
+	t.Run("FreshValueOmits", func(t *testing.T) {
+		t.Parallel()
+		result := marshalToMap(t, &CraCheckReportCreateIncomeInsightsOptions{})
+		for _, key := range requiredNullableKeys {
+			assert.NotContains(t, result, key, "required nullable field %q should be omitted from a freshly constructed value", key)
+		}
+	})
+}
+
 func TestRequiredNullableRoundTripCraCheckReportIncomeInsightsGetOptions(t *testing.T) {
 	requiredNullableKeys := []string{
 		"income_insights_version",
@@ -26921,6 +27150,49 @@ func TestOptionalNullableRoundTripCraCheckReportCreateCashflowInsightsOptions(t 
 	t.Run("FreshValueOmits", func(t *testing.T) {
 		t.Parallel()
 		result := marshalToMap(t, &CraCheckReportCreateCashflowInsightsOptions{})
+		for _, key := range optionalNullableKeys {
+			assert.NotContains(t, result, key, "optional nullable field %q should be omitted from a freshly constructed value", key)
+		}
+	})
+}
+
+func TestOptionalNullableRoundTripCraCheckReportCreateIncomeInsightsOptions(t *testing.T) {
+	optionalNullableKeys := []string{
+		"income_insights_filter",
+	}
+	marshalToMap := func(t *testing.T, obj *CraCheckReportCreateIncomeInsightsOptions) map[string]json.RawMessage {
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		var result map[string]json.RawMessage
+		require.NoError(t, json.Unmarshal(data, &result), "marshaled data should be a JSON object")
+		return result
+	}
+
+	t.Run("NullPreserved", func(t *testing.T) {
+		t.Parallel()
+		var obj CraCheckReportCreateIncomeInsightsOptions
+		require.NoError(t, json.Unmarshal([]byte(`{"income_insights_filter":null}`), &obj))
+		result := marshalToMap(t, &obj)
+		for _, key := range optionalNullableKeys {
+			value, ok := result[key]
+			require.True(t, ok, "optional nullable field %q received as null should be present in the output", key)
+			assert.Equal(t, "null", string(value), "optional nullable field %q received as null should be null in the output", key)
+		}
+	})
+
+	t.Run("AbsentStaysAbsent", func(t *testing.T) {
+		t.Parallel()
+		var obj CraCheckReportCreateIncomeInsightsOptions
+		require.NoError(t, json.Unmarshal([]byte(`{}`), &obj))
+		result := marshalToMap(t, &obj)
+		for _, key := range optionalNullableKeys {
+			assert.NotContains(t, result, key, "optional nullable field %q absent from the input should be absent from the output", key)
+		}
+	})
+
+	t.Run("FreshValueOmits", func(t *testing.T) {
+		t.Parallel()
+		result := marshalToMap(t, &CraCheckReportCreateIncomeInsightsOptions{})
 		for _, key := range optionalNullableKeys {
 			assert.NotContains(t, result, key, "optional nullable field %q should be omitted from a freshly constructed value", key)
 		}
@@ -27943,6 +28215,22 @@ func TestStringCraCheckReportCreateCashflowInsightsOptions(t *testing.T) {
 	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *CraCheckReportCreateCashflowInsightsOptions
+		result := obj.String()
+		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
+	})
+}
+
+func TestStringCraCheckReportCreateIncomeInsightsOptions(t *testing.T) {
+	t.Run("StringMethod", func(t *testing.T) {
+		t.Parallel()
+		obj := &CraCheckReportCreateIncomeInsightsOptions{}
+		result := obj.String()
+		assert.NotEmpty(t, result, "String() should return a non-empty representation")
+	})
+
+	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CraCheckReportCreateIncomeInsightsOptions
 		result := obj.String()
 		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
 	})
@@ -29555,6 +29843,29 @@ func TestExtraPropertiesCraCheckReportCreateCashflowInsightsOptions(t *testing.T
 	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *CraCheckReportCreateCashflowInsightsOptions
+		extraProps := obj.GetExtraProperties()
+		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
+	})
+}
+
+func TestExtraPropertiesCraCheckReportCreateIncomeInsightsOptions(t *testing.T) {
+	t.Run("GetExtraProperties", func(t *testing.T) {
+		t.Parallel()
+		obj := &CraCheckReportCreateIncomeInsightsOptions{}
+		// Should not panic when calling GetExtraProperties()
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("GetExtraProperties() panicked: %v", r)
+			}
+		}()
+		extraProps := obj.GetExtraProperties()
+		// Result can be nil or an empty/non-empty map
+		_ = extraProps
+	})
+
+	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CraCheckReportCreateIncomeInsightsOptions
 		extraProps := obj.GetExtraProperties()
 		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
 	})
