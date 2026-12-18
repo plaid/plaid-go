@@ -20,7 +20,6 @@ go.mod
 go.sum
 README.md
 CHANGELOG.md
-.circleci/config.yml
 LICENSE
 changelog.md
 MIGRATION.md
