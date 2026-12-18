@@ -46,12 +46,12 @@ func TestMonitor(t *testing.T) {
 
 	// POST /watchlist_screening/individual/update
 	updateRequest := plaid.NewWatchlistScreeningIndividualUpdateRequest(createResponse.Id)
-	updateRequest.SetStatus(plaid.WatchlistScreeningStatus("pending_review"))
+	updateRequest.SetClientUserId(CLIENT_USER_ID)
 	updateResponse, _, err := testClient.PlaidApi.WatchlistScreeningIndividualUpdate(ctx).WatchlistScreeningIndividualUpdateRequest(
 		*updateRequest,
 	).Execute()
 	assert.NoError(t, err)
-	assert.Equal(t, plaid.WatchlistScreeningStatus("pending_review"), updateResponse.Status, "Request status should match response")
+	assert.Equal(t, CLIENT_USER_ID, *updateResponse.ClientUserId.Get(), "Request client_user_id should match response")
 
 	// POST /watchlist_screening/individual/list
 	listRequest := plaid.NewWatchlistScreeningIndividualListRequest(WATCHLIST_PROGRAM_ID)
