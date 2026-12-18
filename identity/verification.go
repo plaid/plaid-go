@@ -4,8 +4,8 @@ package identity
 
 import (
 	json "encoding/json"
-	v51 "github.com/plaid/plaid-go/v51"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	v52 "github.com/plaid/plaid-go/v52"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 )
 
@@ -21,15 +21,16 @@ var (
 )
 
 type IdentityVerificationCreateRequest struct {
-	ClientUserID *v51.ClientUserID `json:"client_user_id,omitempty" url:"-"`
-	UserID       *v51.PlaidUserID  `json:"user_id,omitempty" url:"-"`
+	// A unique ID that identifies the end user in your system. Either a `user_id` or the `client_user_id` must be provided. This ID can also be used to associate user-specific data from other Plaid products. Financial Account Matching requires this field and the `/link/token/create` `client_user_id` to be consistent. Personally identifiable information, such as an email address or phone number, should not be used in the `client_user_id`.
+	ClientUserID *v52.ClientUserID `json:"client_user_id,omitempty" url:"-"`
+	UserID       *v52.PlaidUserID  `json:"user_id,omitempty" url:"-"`
 	// A flag specifying whether you would like Plaid to expose a shareable URL for the verification being created.
 	IsShareable  bool                                       `json:"is_shareable" url:"-"`
-	TemplateID   v51.IdentityVerificationTemplateID         `json:"template_id" url:"-"`
-	Language     *v51.IdentityVerificationLanguage          `json:"language,omitempty" url:"-"`
-	GaveConsent  v51.IdentityVerificationConsent            `json:"gave_consent" url:"-"`
-	User         *v51.IdentityVerificationCreateRequestUser `json:"user,omitempty" url:"-"`
-	IsIdempotent v51.IdempotencyFlag                        `json:"is_idempotent,omitempty" url:"-"`
+	TemplateID   v52.IdentityVerificationTemplateID         `json:"template_id" url:"-"`
+	Language     *v52.IdentityVerificationLanguage          `json:"language,omitempty" url:"-"`
+	GaveConsent  v52.IdentityVerificationConsent            `json:"gave_consent" url:"-"`
+	User         *v52.IdentityVerificationCreateRequestUser `json:"user,omitempty" url:"-"`
+	IsIdempotent v52.IdempotencyFlag                        `json:"is_idempotent,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -46,14 +47,14 @@ func (i *IdentityVerificationCreateRequest) require(field *big.Int) {
 
 // SetClientUserID sets the ClientUserID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationCreateRequest) SetClientUserID(clientUserID *v51.ClientUserID) {
+func (i *IdentityVerificationCreateRequest) SetClientUserID(clientUserID *v52.ClientUserID) {
 	i.ClientUserID = clientUserID
 	i.require(identityVerificationCreateRequestFieldClientUserID)
 }
 
 // SetUserID sets the UserID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationCreateRequest) SetUserID(userID *v51.PlaidUserID) {
+func (i *IdentityVerificationCreateRequest) SetUserID(userID *v52.PlaidUserID) {
 	i.UserID = userID
 	i.require(identityVerificationCreateRequestFieldUserID)
 }
@@ -67,35 +68,35 @@ func (i *IdentityVerificationCreateRequest) SetIsShareable(isShareable bool) {
 
 // SetTemplateID sets the TemplateID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationCreateRequest) SetTemplateID(templateID v51.IdentityVerificationTemplateID) {
+func (i *IdentityVerificationCreateRequest) SetTemplateID(templateID v52.IdentityVerificationTemplateID) {
 	i.TemplateID = templateID
 	i.require(identityVerificationCreateRequestFieldTemplateID)
 }
 
 // SetLanguage sets the Language field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationCreateRequest) SetLanguage(language *v51.IdentityVerificationLanguage) {
+func (i *IdentityVerificationCreateRequest) SetLanguage(language *v52.IdentityVerificationLanguage) {
 	i.Language = language
 	i.require(identityVerificationCreateRequestFieldLanguage)
 }
 
 // SetGaveConsent sets the GaveConsent field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationCreateRequest) SetGaveConsent(gaveConsent v51.IdentityVerificationConsent) {
+func (i *IdentityVerificationCreateRequest) SetGaveConsent(gaveConsent v52.IdentityVerificationConsent) {
 	i.GaveConsent = gaveConsent
 	i.require(identityVerificationCreateRequestFieldGaveConsent)
 }
 
 // SetUser sets the User field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationCreateRequest) SetUser(user *v51.IdentityVerificationCreateRequestUser) {
+func (i *IdentityVerificationCreateRequest) SetUser(user *v52.IdentityVerificationCreateRequestUser) {
 	i.User = user
 	i.require(identityVerificationCreateRequestFieldUser)
 }
 
 // SetIsIdempotent sets the IsIdempotent field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationCreateRequest) SetIsIdempotent(isIdempotent v51.IdempotencyFlag) {
+func (i *IdentityVerificationCreateRequest) SetIsIdempotent(isIdempotent v52.IdempotencyFlag) {
 	i.IsIdempotent = isIdempotent
 	i.require(identityVerificationCreateRequestFieldIsIdempotent)
 }
@@ -126,7 +127,7 @@ var (
 )
 
 type IdentityVerificationAutofillCreateRequest struct {
-	IdentityVerificationID v51.IdentityVerificationID `json:"identity_verification_id" url:"-"`
+	IdentityVerificationID v52.IdentityVerificationID `json:"identity_verification_id" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -143,7 +144,7 @@ func (i *IdentityVerificationAutofillCreateRequest) require(field *big.Int) {
 
 // SetIdentityVerificationID sets the IdentityVerificationID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationAutofillCreateRequest) SetIdentityVerificationID(identityVerificationID v51.IdentityVerificationID) {
+func (i *IdentityVerificationAutofillCreateRequest) SetIdentityVerificationID(identityVerificationID v52.IdentityVerificationID) {
 	i.IdentityVerificationID = identityVerificationID
 	i.require(identityVerificationAutofillCreateRequestFieldIdentityVerificationID)
 }
@@ -174,7 +175,7 @@ var (
 )
 
 type IdentityVerificationGetRequest struct {
-	IdentityVerificationID v51.IdentityVerificationID `json:"identity_verification_id" url:"-"`
+	IdentityVerificationID v52.IdentityVerificationID `json:"identity_verification_id" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -191,7 +192,7 @@ func (i *IdentityVerificationGetRequest) require(field *big.Int) {
 
 // SetIdentityVerificationID sets the IdentityVerificationID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationGetRequest) SetIdentityVerificationID(identityVerificationID v51.IdentityVerificationID) {
+func (i *IdentityVerificationGetRequest) SetIdentityVerificationID(identityVerificationID v52.IdentityVerificationID) {
 	i.IdentityVerificationID = identityVerificationID
 	i.require(identityVerificationGetRequestFieldIdentityVerificationID)
 }
@@ -225,11 +226,11 @@ var (
 )
 
 type IdentityVerificationListRequest struct {
-	TemplateID   v51.IdentityVerificationTemplateID `json:"template_id" url:"-"`
-	ClientUserID *v51.ClientUserID                  `json:"client_user_id,omitempty" url:"-"`
+	TemplateID   v52.IdentityVerificationTemplateID `json:"template_id" url:"-"`
+	ClientUserID *v52.ClientUserID                  `json:"client_user_id,omitempty" url:"-"`
 	// A unique user identifier, created by calling `/user/create`. Either a `user_id` or the `client_user_id` must be provided. The `user_id` may only be used instead of the `client_user_id` if you were not a pre-existing user of `/user/create` as of December 10, 2025, or if you have since [migrated to the new User APIs](https://plaid.com/docs/api/users/migrate-to-new-user-apis); for more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). If both this field and the `client_user_id` are present in the request, the `user_id` must have been created from the provided `client_user_id`.
-	UserID *v51.PlaidUserID `json:"user_id,omitempty" url:"-"`
-	Cursor v51.Cursor       `json:"cursor,omitempty" url:"-"`
+	UserID *v52.PlaidUserID `json:"user_id,omitempty" url:"-"`
+	Cursor v52.Cursor       `json:"cursor,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -246,28 +247,28 @@ func (i *IdentityVerificationListRequest) require(field *big.Int) {
 
 // SetTemplateID sets the TemplateID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationListRequest) SetTemplateID(templateID v51.IdentityVerificationTemplateID) {
+func (i *IdentityVerificationListRequest) SetTemplateID(templateID v52.IdentityVerificationTemplateID) {
 	i.TemplateID = templateID
 	i.require(identityVerificationListRequestFieldTemplateID)
 }
 
 // SetClientUserID sets the ClientUserID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationListRequest) SetClientUserID(clientUserID *v51.ClientUserID) {
+func (i *IdentityVerificationListRequest) SetClientUserID(clientUserID *v52.ClientUserID) {
 	i.ClientUserID = clientUserID
 	i.require(identityVerificationListRequestFieldClientUserID)
 }
 
 // SetUserID sets the UserID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationListRequest) SetUserID(userID *v51.PlaidUserID) {
+func (i *IdentityVerificationListRequest) SetUserID(userID *v52.PlaidUserID) {
 	i.UserID = userID
 	i.require(identityVerificationListRequestFieldUserID)
 }
 
 // SetCursor sets the Cursor field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationListRequest) SetCursor(cursor v51.Cursor) {
+func (i *IdentityVerificationListRequest) SetCursor(cursor v52.Cursor) {
 	i.Cursor = cursor
 	i.require(identityVerificationListRequestFieldCursor)
 }
@@ -303,11 +304,11 @@ var (
 )
 
 type IdentityVerificationRetryRequest struct {
-	ClientUserID v51.ClientUserID                                 `json:"client_user_id" url:"-"`
-	TemplateID   v51.IdentityVerificationTemplateID               `json:"template_id" url:"-"`
-	Strategy     v51.Strategy                                     `json:"strategy" url:"-"`
-	User         *v51.IdentityVerificationRequestUser             `json:"user,omitempty" url:"-"`
-	Steps        *v51.IdentityVerificationRetryRequestStepsObject `json:"steps,omitempty" url:"-"`
+	ClientUserID v52.ClientUserID                                 `json:"client_user_id" url:"-"`
+	TemplateID   v52.IdentityVerificationTemplateID               `json:"template_id" url:"-"`
+	Strategy     v52.Strategy                                     `json:"strategy" url:"-"`
+	User         *v52.IdentityVerificationRequestUser             `json:"user,omitempty" url:"-"`
+	Steps        *v52.IdentityVerificationRetryRequestStepsObject `json:"steps,omitempty" url:"-"`
 	// A flag specifying whether you would like Plaid to expose a shareable URL for the verification being retried. If a value for this flag is not specified, the `is_shareable` setting from the original verification attempt will be used.
 	IsShareable *bool `json:"is_shareable,omitempty" url:"-"`
 
@@ -326,35 +327,35 @@ func (i *IdentityVerificationRetryRequest) require(field *big.Int) {
 
 // SetClientUserID sets the ClientUserID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationRetryRequest) SetClientUserID(clientUserID v51.ClientUserID) {
+func (i *IdentityVerificationRetryRequest) SetClientUserID(clientUserID v52.ClientUserID) {
 	i.ClientUserID = clientUserID
 	i.require(identityVerificationRetryRequestFieldClientUserID)
 }
 
 // SetTemplateID sets the TemplateID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationRetryRequest) SetTemplateID(templateID v51.IdentityVerificationTemplateID) {
+func (i *IdentityVerificationRetryRequest) SetTemplateID(templateID v52.IdentityVerificationTemplateID) {
 	i.TemplateID = templateID
 	i.require(identityVerificationRetryRequestFieldTemplateID)
 }
 
 // SetStrategy sets the Strategy field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationRetryRequest) SetStrategy(strategy v51.Strategy) {
+func (i *IdentityVerificationRetryRequest) SetStrategy(strategy v52.Strategy) {
 	i.Strategy = strategy
 	i.require(identityVerificationRetryRequestFieldStrategy)
 }
 
 // SetUser sets the User field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationRetryRequest) SetUser(user *v51.IdentityVerificationRequestUser) {
+func (i *IdentityVerificationRetryRequest) SetUser(user *v52.IdentityVerificationRequestUser) {
 	i.User = user
 	i.require(identityVerificationRetryRequestFieldUser)
 }
 
 // SetSteps sets the Steps field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IdentityVerificationRetryRequest) SetSteps(steps *v51.IdentityVerificationRetryRequestStepsObject) {
+func (i *IdentityVerificationRetryRequest) SetSteps(steps *v52.IdentityVerificationRetryRequestStepsObject) {
 	i.Steps = steps
 	i.require(identityVerificationRetryRequestFieldSteps)
 }

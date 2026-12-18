@@ -4,7 +4,7 @@ package user
 
 import (
 	json "encoding/json"
-	v51 "github.com/plaid/plaid-go/v51"
+	v52 "github.com/plaid/plaid-go/v52"
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 	testing "testing"
@@ -13,7 +13,7 @@ import (
 func TestSettersUserAccountSessionGetRequest(t *testing.T) {
 	t.Run("SetPublicToken", func(t *testing.T) {
 		obj := &UserAccountSessionGetRequest{}
-		var fernTestValuePublicToken string
+		var fernTestValuePublicToken *string
 		obj.SetPublicToken(fernTestValuePublicToken)
 		assert.Equal(t, fernTestValuePublicToken, obj.PublicToken)
 		assert.NotNil(t, obj.explicitFields)
@@ -26,7 +26,7 @@ func TestSettersMarkExplicitUserAccountSessionGetRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &UserAccountSessionGetRequest{}
-		var fernTestValuePublicToken string
+		var fernTestValuePublicToken *string
 
 		// Act
 		obj.SetPublicToken(fernTestValuePublicToken)
@@ -74,7 +74,7 @@ func TestSettersUserAccountSessionEventSendRequest(t *testing.T) {
 
 	t.Run("SetEvent", func(t *testing.T) {
 		obj := &UserAccountSessionEventSendRequest{}
-		var fernTestValueEvent *v51.UserAccountSessionEvent
+		var fernTestValueEvent *v52.UserAccountSessionEvent
 		obj.SetEvent(fernTestValueEvent)
 		assert.Equal(t, fernTestValueEvent, obj.Event)
 		assert.NotNil(t, obj.explicitFields)
@@ -149,7 +149,7 @@ func TestSettersMarkExplicitUserAccountSessionEventSendRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &UserAccountSessionEventSendRequest{}
-		var fernTestValueEvent *v51.UserAccountSessionEvent
+		var fernTestValueEvent *v52.UserAccountSessionEvent
 
 		// Act
 		obj.SetEvent(fernTestValueEvent)

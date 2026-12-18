@@ -4,7 +4,7 @@ package transfer
 
 import (
 	json "encoding/json"
-	v51 "github.com/plaid/plaid-go/v51"
+	v52 "github.com/plaid/plaid-go/v52"
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 	testing "testing"
@@ -21,7 +21,7 @@ func TestSettersTransferIntentCreateRequest(t *testing.T) {
 
 	t.Run("SetFundingAccountID", func(t *testing.T) {
 		obj := &TransferIntentCreateRequest{}
-		var fernTestValueFundingAccountID v51.TransferMigratedFundingAccountIDRequest
+		var fernTestValueFundingAccountID v52.TransferMigratedFundingAccountIDRequest
 		obj.SetFundingAccountID(fernTestValueFundingAccountID)
 		assert.Equal(t, fernTestValueFundingAccountID, obj.FundingAccountID)
 		assert.NotNil(t, obj.explicitFields)
@@ -29,7 +29,7 @@ func TestSettersTransferIntentCreateRequest(t *testing.T) {
 
 	t.Run("SetMode", func(t *testing.T) {
 		obj := &TransferIntentCreateRequest{}
-		var fernTestValueMode v51.TransferIntentCreateMode
+		var fernTestValueMode v52.TransferIntentCreateMode
 		obj.SetMode(fernTestValueMode)
 		assert.Equal(t, fernTestValueMode, obj.Mode)
 		assert.NotNil(t, obj.explicitFields)
@@ -37,7 +37,7 @@ func TestSettersTransferIntentCreateRequest(t *testing.T) {
 
 	t.Run("SetNetwork", func(t *testing.T) {
 		obj := &TransferIntentCreateRequest{}
-		var fernTestValueNetwork *v51.TransferIntentCreateNetwork
+		var fernTestValueNetwork *v52.TransferIntentCreateNetwork
 		obj.SetNetwork(fernTestValueNetwork)
 		assert.Equal(t, fernTestValueNetwork, obj.Network)
 		assert.NotNil(t, obj.explicitFields)
@@ -45,7 +45,7 @@ func TestSettersTransferIntentCreateRequest(t *testing.T) {
 
 	t.Run("SetAmount", func(t *testing.T) {
 		obj := &TransferIntentCreateRequest{}
-		var fernTestValueAmount v51.TransferAmount
+		var fernTestValueAmount v52.TransferAmount
 		obj.SetAmount(fernTestValueAmount)
 		assert.Equal(t, fernTestValueAmount, obj.Amount)
 		assert.NotNil(t, obj.explicitFields)
@@ -61,7 +61,7 @@ func TestSettersTransferIntentCreateRequest(t *testing.T) {
 
 	t.Run("SetAchClass", func(t *testing.T) {
 		obj := &TransferIntentCreateRequest{}
-		var fernTestValueAchClass *v51.AchClass
+		var fernTestValueAchClass *v52.AchClass
 		obj.SetAchClass(fernTestValueAchClass)
 		assert.Equal(t, fernTestValueAchClass, obj.AchClass)
 		assert.NotNil(t, obj.explicitFields)
@@ -77,7 +77,7 @@ func TestSettersTransferIntentCreateRequest(t *testing.T) {
 
 	t.Run("SetUser", func(t *testing.T) {
 		obj := &TransferIntentCreateRequest{}
-		var fernTestValueUser *v51.TransferUserInRequest
+		var fernTestValueUser *v52.TransferUserInRequest
 		obj.SetUser(fernTestValueUser)
 		assert.Equal(t, fernTestValueUser, obj.User)
 		assert.NotNil(t, obj.explicitFields)
@@ -85,7 +85,7 @@ func TestSettersTransferIntentCreateRequest(t *testing.T) {
 
 	t.Run("SetMetadata", func(t *testing.T) {
 		obj := &TransferIntentCreateRequest{}
-		var fernTestValueMetadata *v51.TransferMetadata
+		var fernTestValueMetadata *v52.TransferMetadata
 		obj.SetMetadata(fernTestValueMetadata)
 		assert.Equal(t, fernTestValueMetadata, obj.Metadata)
 		assert.NotNil(t, obj.explicitFields)
@@ -145,7 +145,7 @@ func TestSettersMarkExplicitTransferIntentCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferIntentCreateRequest{}
-		var fernTestValueFundingAccountID v51.TransferMigratedFundingAccountIDRequest
+		var fernTestValueFundingAccountID v52.TransferMigratedFundingAccountIDRequest
 
 		// Act
 		obj.SetFundingAccountID(fernTestValueFundingAccountID)
@@ -176,7 +176,7 @@ func TestSettersMarkExplicitTransferIntentCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferIntentCreateRequest{}
-		var fernTestValueMode v51.TransferIntentCreateMode
+		var fernTestValueMode v52.TransferIntentCreateMode
 
 		// Act
 		obj.SetMode(fernTestValueMode)
@@ -207,7 +207,7 @@ func TestSettersMarkExplicitTransferIntentCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferIntentCreateRequest{}
-		var fernTestValueNetwork *v51.TransferIntentCreateNetwork
+		var fernTestValueNetwork *v52.TransferIntentCreateNetwork
 
 		// Act
 		obj.SetNetwork(fernTestValueNetwork)
@@ -238,7 +238,7 @@ func TestSettersMarkExplicitTransferIntentCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferIntentCreateRequest{}
-		var fernTestValueAmount v51.TransferAmount
+		var fernTestValueAmount v52.TransferAmount
 
 		// Act
 		obj.SetAmount(fernTestValueAmount)
@@ -300,7 +300,7 @@ func TestSettersMarkExplicitTransferIntentCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferIntentCreateRequest{}
-		var fernTestValueAchClass *v51.AchClass
+		var fernTestValueAchClass *v52.AchClass
 
 		// Act
 		obj.SetAchClass(fernTestValueAchClass)
@@ -362,7 +362,7 @@ func TestSettersMarkExplicitTransferIntentCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferIntentCreateRequest{}
-		var fernTestValueUser *v51.TransferUserInRequest
+		var fernTestValueUser *v52.TransferUserInRequest
 
 		// Act
 		obj.SetUser(fernTestValueUser)
@@ -393,7 +393,7 @@ func TestSettersMarkExplicitTransferIntentCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferIntentCreateRequest{}
-		var fernTestValueMetadata *v51.TransferMetadata
+		var fernTestValueMetadata *v52.TransferMetadata
 
 		// Act
 		obj.SetMetadata(fernTestValueMetadata)

@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -364,7 +364,7 @@ type PaymentInitiationConsentPaymentExecuteRequest struct {
 	ConsentID      string                       `json:"consent_id" url:"-"`
 	Amount         *PaymentAmount               `json:"amount" url:"-"`
 	IdempotencyKey ConsentPaymentIdempotencyKey `json:"idempotency_key" url:"-"`
-	// A reference for the payment. This must be a string of at most 18 characters containing only letters, numbers, and spaces (since not all institutions support them).
+	// A reference for the payment. This must be a string of at most 18 characters containing only letters, numbers, and spaces (since not all institutions support them). Some UK banks accept only the consent's `reference` on payments made under the consent. At those banks, Plaid replaces this value with the consent's `reference` and returns the value it sent as `adjusted_reference` in `/payment_initiation/payment/get` and the `PAYMENT_STATUS_UPDATE` webhook.
 	// If not provided, Plaid will automatically fall back to the reference from consent. In order to track settlement via Payment Confirmation, each payment must have a unique reference. If the reference provided through the API is not unique, Plaid will adjust it.
 	// Some institutions may limit the reference to less than 18 characters. If necessary, Plaid will adjust the reference by truncating it to fit the institution's requirements.
 	// Both the originally provided and automatically adjusted references (if any) can be found in the `reference` and `adjusted_reference` fields, respectively.
@@ -748,7 +748,7 @@ type PaymentInitiationPaymentReverseRequest struct {
 	// The ID of the payment to reverse
 	PaymentID      string                          `json:"payment_id" url:"-"`
 	IdempotencyKey WalletTransactionIdempotencyKey `json:"idempotency_key" url:"-"`
-	// A reference for the refund. This must be a string of 6 to 18 characters containing only letters, numbers, and spaces.
+	// A reference for the refund. This must be a string of 6 to 18 characters containing only letters, numbers, and spaces. The characters must not all be the same.
 	Reference string                 `json:"reference" url:"-"`
 	Amount    *PaymentAmountToRefund `json:"amount,omitempty" url:"-"`
 	// The counterparty's birthdate, in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) (YYYY-MM-DD) format.
@@ -1333,7 +1333,6 @@ type ExternalPaymentScheduleGet struct {
 	// The start date sent to the bank after adjusting for holidays or weekends.  Will be provided in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format (YYYY-MM-DD). If the start date did not require adjustment, this field will be `null`.
 	AdjustedStartDate *time.Time `json:"adjusted_start_date,omitempty" url:"adjusted_start_date,omitempty" format:"date"`
 	// A date in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format (YYYY-MM-DD). Standing order payments will end on the last `interval_execution_day` on or before the `end_date`.
-	// If the only `interval_execution_day` between the start date and the end date (inclusive) is also the same day that `/payment_initiation/payment/create` was called, the bank *may* make a payment on that day, but it is not guaranteed to do so.
 	EndDate  *time.Time              `json:"end_date,omitempty" url:"end_date,omitempty" format:"date"`
 	Interval PaymentScheduleInterval `json:"interval" url:"interval"`
 	// The day of the interval on which to schedule the payment.
@@ -1342,9 +1341,7 @@ type ExternalPaymentScheduleGet struct {
 	//
 	// If the payment interval is monthly, `interval_execution_day` should be an integer indicating which day of the month to make the payment on. Integers from 1 to 28 can be used to make a payment on that day of the month. Negative integers from -1 to -5 can be used to make a payment relative to the end of the month. To make a payment on the last day of the month, use -1; to make the payment on the second-to-last day, use -2, and so on.
 	IntervalExecutionDay int `json:"interval_execution_day" url:"interval_execution_day"`
-	// A date in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format (YYYY-MM-DD). Standing order payments will begin on the first `interval_execution_day` on or after the `start_date`.
-	//
-	// If the first `interval_execution_day` on or after the start date is also the same day that `/payment_initiation/payment/create` was called, the bank *may* make the first payment on that day, but it is not guaranteed to do so.
+	// A date in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format (YYYY-MM-DD). Standing order payments will begin on the first `interval_execution_day` on or after the `start_date`. The `start_date` must be a future date (UTC).
 	StartDate time.Time `json:"start_date" url:"start_date" format:"date"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -1521,9 +1518,7 @@ var externalPaymentScheduleRequestNullableFields = map[string]*big.Int{
 
 // The schedule that the payment will be executed on. If a schedule is provided, the payment is automatically set up as a standing order. If no schedule is specified, the payment will be executed only once.
 type ExternalPaymentScheduleRequest struct {
-	// A date in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format (YYYY-MM-DD). Standing order payments will begin on the first `interval_execution_day` on or after the `start_date`.
-	//
-	// If the first `interval_execution_day` on or after the start date is also the same day that `/payment_initiation/payment/create` was called, the bank *may* make the first payment on that day, but it is not guaranteed to do so.
+	// A date in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format (YYYY-MM-DD). Standing order payments will begin on the first `interval_execution_day` on or after the `start_date`. The `start_date` must be a future date (UTC).
 	StartDate time.Time               `json:"start_date" url:"start_date" format:"date"`
 	Interval  PaymentScheduleInterval `json:"interval" url:"interval"`
 	// The day of the interval on which to schedule the payment.
@@ -1533,7 +1528,6 @@ type ExternalPaymentScheduleRequest struct {
 	// If the payment interval is monthly, `interval_execution_day` should be an integer indicating which day of the month to make the payment on. Integers from 1 to 28 can be used to make a payment on that day of the month. Negative integers from -1 to -5 can be used to make a payment relative to the end of the month. To make a payment on the last day of the month, use -1; to make the payment on the second-to-last day, use -2, and so on.
 	IntervalExecutionDay int `json:"interval_execution_day" url:"interval_execution_day"`
 	// A date in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format (YYYY-MM-DD). Standing order payments will end on the last `interval_execution_day` on or before the `end_date`.
-	// If the only `interval_execution_day` between the start date and the end date (inclusive) is also the same day that `/payment_initiation/payment/create` was called, the bank *may* make a payment on that day, but it is not guaranteed to do so.
 	EndDate *time.Time `json:"end_date,omitempty" url:"end_date,omitempty" format:"date"`
 	// The start date sent to the bank after adjusting for holidays or weekends.  Will be provided in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format (YYYY-MM-DD). If the start date did not require adjustment, this field will be `null`.
 	AdjustedStartDate *time.Time `json:"adjusted_start_date,omitempty" url:"adjusted_start_date,omitempty" format:"date"`
@@ -3688,7 +3682,7 @@ func (p *PaymentInitiationConsentPaymentExecuteResponse) String() string {
 	return fmt.Sprintf("%#v", p)
 }
 
-// Decides the mode under which the payment processing should be performed, using `IMMEDIATE` as default.
+// Decides the mode under which the payment processing should be performed. If omitted, defaults to `ASYNC`.
 //
 // `IMMEDIATE`: Will immediately execute the payment, waiting for a response from the ASPSP before returning the result of the payment initiation. This is ideal for user-present flows.
 //

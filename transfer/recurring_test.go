@@ -4,7 +4,7 @@ package transfer
 
 import (
 	json "encoding/json"
-	v51 "github.com/plaid/plaid-go/v51"
+	v52 "github.com/plaid/plaid-go/v52"
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 	testing "testing"
@@ -14,7 +14,7 @@ import (
 func TestSettersTransferRecurringCancelRequest(t *testing.T) {
 	t.Run("SetRecurringTransferID", func(t *testing.T) {
 		obj := &TransferRecurringCancelRequest{}
-		var fernTestValueRecurringTransferID v51.RecurringTransferID
+		var fernTestValueRecurringTransferID v52.RecurringTransferID
 		obj.SetRecurringTransferID(fernTestValueRecurringTransferID)
 		assert.Equal(t, fernTestValueRecurringTransferID, obj.RecurringTransferID)
 		assert.NotNil(t, obj.explicitFields)
@@ -27,7 +27,7 @@ func TestSettersMarkExplicitTransferRecurringCancelRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferRecurringCancelRequest{}
-		var fernTestValueRecurringTransferID v51.RecurringTransferID
+		var fernTestValueRecurringTransferID v52.RecurringTransferID
 
 		// Act
 		obj.SetRecurringTransferID(fernTestValueRecurringTransferID)
@@ -59,7 +59,7 @@ func TestSettersMarkExplicitTransferRecurringCancelRequest(t *testing.T) {
 func TestSettersTransferRecurringCreateRequest(t *testing.T) {
 	t.Run("SetAccessToken", func(t *testing.T) {
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueAccessToken v51.TransferAccessToken
+		var fernTestValueAccessToken v52.TransferAccessToken
 		obj.SetAccessToken(fernTestValueAccessToken)
 		assert.Equal(t, fernTestValueAccessToken, obj.AccessToken)
 		assert.NotNil(t, obj.explicitFields)
@@ -67,7 +67,7 @@ func TestSettersTransferRecurringCreateRequest(t *testing.T) {
 
 	t.Run("SetIdempotencyKey", func(t *testing.T) {
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueIdempotencyKey v51.TransferRecurringIdempotencyKey
+		var fernTestValueIdempotencyKey v52.TransferRecurringIdempotencyKey
 		obj.SetIdempotencyKey(fernTestValueIdempotencyKey)
 		assert.Equal(t, fernTestValueIdempotencyKey, obj.IdempotencyKey)
 		assert.NotNil(t, obj.explicitFields)
@@ -75,7 +75,7 @@ func TestSettersTransferRecurringCreateRequest(t *testing.T) {
 
 	t.Run("SetAccountID", func(t *testing.T) {
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueAccountID v51.TransferAccountID
+		var fernTestValueAccountID v52.TransferAccountID
 		obj.SetAccountID(fernTestValueAccountID)
 		assert.Equal(t, fernTestValueAccountID, obj.AccountID)
 		assert.NotNil(t, obj.explicitFields)
@@ -91,7 +91,7 @@ func TestSettersTransferRecurringCreateRequest(t *testing.T) {
 
 	t.Run("SetType", func(t *testing.T) {
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueType v51.TransferType
+		var fernTestValueType v52.TransferType
 		obj.SetType(fernTestValueType)
 		assert.Equal(t, fernTestValueType, obj.Type)
 		assert.NotNil(t, obj.explicitFields)
@@ -99,7 +99,7 @@ func TestSettersTransferRecurringCreateRequest(t *testing.T) {
 
 	t.Run("SetNetwork", func(t *testing.T) {
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueNetwork v51.TransferRecurringNetwork
+		var fernTestValueNetwork v52.TransferRecurringNetwork
 		obj.SetNetwork(fernTestValueNetwork)
 		assert.Equal(t, fernTestValueNetwork, obj.Network)
 		assert.NotNil(t, obj.explicitFields)
@@ -107,7 +107,7 @@ func TestSettersTransferRecurringCreateRequest(t *testing.T) {
 
 	t.Run("SetAchClass", func(t *testing.T) {
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueAchClass *v51.AchClass
+		var fernTestValueAchClass *v52.AchClass
 		obj.SetAchClass(fernTestValueAchClass)
 		assert.Equal(t, fernTestValueAchClass, obj.AchClass)
 		assert.NotNil(t, obj.explicitFields)
@@ -115,7 +115,7 @@ func TestSettersTransferRecurringCreateRequest(t *testing.T) {
 
 	t.Run("SetAmount", func(t *testing.T) {
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueAmount v51.TransferAmount
+		var fernTestValueAmount v52.TransferAmount
 		obj.SetAmount(fernTestValueAmount)
 		assert.Equal(t, fernTestValueAmount, obj.Amount)
 		assert.NotNil(t, obj.explicitFields)
@@ -155,7 +155,7 @@ func TestSettersTransferRecurringCreateRequest(t *testing.T) {
 
 	t.Run("SetSchedule", func(t *testing.T) {
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueSchedule *v51.TransferRecurringSchedule
+		var fernTestValueSchedule *v52.TransferRecurringSchedule
 		obj.SetSchedule(fernTestValueSchedule)
 		assert.Equal(t, fernTestValueSchedule, obj.Schedule)
 		assert.NotNil(t, obj.explicitFields)
@@ -163,7 +163,7 @@ func TestSettersTransferRecurringCreateRequest(t *testing.T) {
 
 	t.Run("SetUser", func(t *testing.T) {
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueUser *v51.TransferUserInRequest
+		var fernTestValueUser *v52.TransferUserInRequest
 		obj.SetUser(fernTestValueUser)
 		assert.Equal(t, fernTestValueUser, obj.User)
 		assert.NotNil(t, obj.explicitFields)
@@ -171,7 +171,7 @@ func TestSettersTransferRecurringCreateRequest(t *testing.T) {
 
 	t.Run("SetDevice", func(t *testing.T) {
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueDevice *v51.TransferDevice
+		var fernTestValueDevice *v52.TransferDevice
 		obj.SetDevice(fernTestValueDevice)
 		assert.Equal(t, fernTestValueDevice, obj.Device)
 		assert.NotNil(t, obj.explicitFields)
@@ -184,7 +184,7 @@ func TestSettersMarkExplicitTransferRecurringCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueAccessToken v51.TransferAccessToken
+		var fernTestValueAccessToken v52.TransferAccessToken
 
 		// Act
 		obj.SetAccessToken(fernTestValueAccessToken)
@@ -215,7 +215,7 @@ func TestSettersMarkExplicitTransferRecurringCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueIdempotencyKey v51.TransferRecurringIdempotencyKey
+		var fernTestValueIdempotencyKey v52.TransferRecurringIdempotencyKey
 
 		// Act
 		obj.SetIdempotencyKey(fernTestValueIdempotencyKey)
@@ -246,7 +246,7 @@ func TestSettersMarkExplicitTransferRecurringCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueAccountID v51.TransferAccountID
+		var fernTestValueAccountID v52.TransferAccountID
 
 		// Act
 		obj.SetAccountID(fernTestValueAccountID)
@@ -308,7 +308,7 @@ func TestSettersMarkExplicitTransferRecurringCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueType v51.TransferType
+		var fernTestValueType v52.TransferType
 
 		// Act
 		obj.SetType(fernTestValueType)
@@ -339,7 +339,7 @@ func TestSettersMarkExplicitTransferRecurringCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueNetwork v51.TransferRecurringNetwork
+		var fernTestValueNetwork v52.TransferRecurringNetwork
 
 		// Act
 		obj.SetNetwork(fernTestValueNetwork)
@@ -370,7 +370,7 @@ func TestSettersMarkExplicitTransferRecurringCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueAchClass *v51.AchClass
+		var fernTestValueAchClass *v52.AchClass
 
 		// Act
 		obj.SetAchClass(fernTestValueAchClass)
@@ -401,7 +401,7 @@ func TestSettersMarkExplicitTransferRecurringCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueAmount v51.TransferAmount
+		var fernTestValueAmount v52.TransferAmount
 
 		// Act
 		obj.SetAmount(fernTestValueAmount)
@@ -556,7 +556,7 @@ func TestSettersMarkExplicitTransferRecurringCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueSchedule *v51.TransferRecurringSchedule
+		var fernTestValueSchedule *v52.TransferRecurringSchedule
 
 		// Act
 		obj.SetSchedule(fernTestValueSchedule)
@@ -587,7 +587,7 @@ func TestSettersMarkExplicitTransferRecurringCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueUser *v51.TransferUserInRequest
+		var fernTestValueUser *v52.TransferUserInRequest
 
 		// Act
 		obj.SetUser(fernTestValueUser)
@@ -618,7 +618,7 @@ func TestSettersMarkExplicitTransferRecurringCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferRecurringCreateRequest{}
-		var fernTestValueDevice *v51.TransferDevice
+		var fernTestValueDevice *v52.TransferDevice
 
 		// Act
 		obj.SetDevice(fernTestValueDevice)
@@ -650,7 +650,7 @@ func TestSettersMarkExplicitTransferRecurringCreateRequest(t *testing.T) {
 func TestSettersTransferRecurringGetRequest(t *testing.T) {
 	t.Run("SetRecurringTransferID", func(t *testing.T) {
 		obj := &TransferRecurringGetRequest{}
-		var fernTestValueRecurringTransferID v51.RecurringTransferID
+		var fernTestValueRecurringTransferID v52.RecurringTransferID
 		obj.SetRecurringTransferID(fernTestValueRecurringTransferID)
 		assert.Equal(t, fernTestValueRecurringTransferID, obj.RecurringTransferID)
 		assert.NotNil(t, obj.explicitFields)
@@ -663,7 +663,7 @@ func TestSettersMarkExplicitTransferRecurringGetRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TransferRecurringGetRequest{}
-		var fernTestValueRecurringTransferID v51.RecurringTransferID
+		var fernTestValueRecurringTransferID v52.RecurringTransferID
 
 		// Act
 		obj.SetRecurringTransferID(fernTestValueRecurringTransferID)

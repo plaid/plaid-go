@@ -10,9 +10,9 @@ import (
 	os "os"
 	testing "testing"
 
-	banktransfer "github.com/plaid/plaid-go/v51/banktransfer"
-	client "github.com/plaid/plaid-go/v51/client"
-	option "github.com/plaid/plaid-go/v51/option"
+	banktransfer "github.com/plaid/plaid-go/v52/banktransfer"
+	client "github.com/plaid/plaid-go/v52/client"
+	option "github.com/plaid/plaid-go/v52/option"
 	require "github.com/stretchr/testify/require"
 )
 

@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	plaid "github.com/plaid/plaid-go/v51"
-	"github.com/plaid/plaid-go/v51/client"
-	"github.com/plaid/plaid-go/v51/option"
-	"github.com/plaid/plaid-go/v51/transfer"
+	plaid "github.com/plaid/plaid-go/v52"
+	"github.com/plaid/plaid-go/v52/client"
+	"github.com/plaid/plaid-go/v52/option"
+	"github.com/plaid/plaid-go/v52/transfer"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

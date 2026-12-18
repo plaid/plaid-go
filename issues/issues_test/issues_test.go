@@ -10,9 +10,9 @@ import (
 	os "os"
 	testing "testing"
 
-	plaid "github.com/plaid/plaid-go/v51"
-	client "github.com/plaid/plaid-go/v51/client"
-	option "github.com/plaid/plaid-go/v51/option"
+	plaid "github.com/plaid/plaid-go/v52"
+	client "github.com/plaid/plaid-go/v52/client"
+	option "github.com/plaid/plaid-go/v52/option"
 	require "github.com/stretchr/testify/require"
 )
 
@@ -131,6 +131,34 @@ func TestIssuesListV1WithWireMock(
 
 	require.NoError(t, invocationErr, "Client method call should succeed")
 	VerifyRequestCount(t, "TestIssuesListV1WithWireMock", "POST", "/beta/issues/v1/list", nil, 1)
+}
+
+func TestIssuesGetIncidentsV1WithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	wireMockClientID := "wiremock-client-id"
+	client := client.NewClient(
+		option.WithCustomEndpoint(WireMockBaseURL, nil),
+		option.WithClientID(&wireMockClientID),
+		option.WithSecret("wiremock-secret"),
+	)
+	request := &plaid.BetaIncidentsV1GetRequest{
+		IncidentID: "incident_id",
+	}
+	_, invocationErr := client.Issues.GetIncidentsV1(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestIssuesGetIncidentsV1WithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestIssuesGetIncidentsV1WithWireMock", "POST", "/beta/incidents/v1/get", nil, 1)
 }
 
 func TestIssuesMatchV1WithWireMock(

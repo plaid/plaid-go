@@ -10,10 +10,10 @@ import (
 	os "os"
 	testing "testing"
 
-	plaid "github.com/plaid/plaid-go/v51"
-	client "github.com/plaid/plaid-go/v51/client"
-	option "github.com/plaid/plaid-go/v51/option"
-	transfer "github.com/plaid/plaid-go/v51/transfer"
+	plaid "github.com/plaid/plaid-go/v52"
+	client "github.com/plaid/plaid-go/v52/client"
+	option "github.com/plaid/plaid-go/v52/option"
+	transfer "github.com/plaid/plaid-go/v52/transfer"
 	require "github.com/stretchr/testify/require"
 )
 

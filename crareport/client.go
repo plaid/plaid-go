@@ -6,10 +6,10 @@ import (
 	context "context"
 	os "os"
 
-	plaid "github.com/plaid/plaid-go/v51"
-	core "github.com/plaid/plaid-go/v51/core"
-	internal "github.com/plaid/plaid-go/v51/internal"
-	option "github.com/plaid/plaid-go/v51/option"
+	plaid "github.com/plaid/plaid-go/v52"
+	core "github.com/plaid/plaid-go/v52/core"
+	internal "github.com/plaid/plaid-go/v52/internal"
+	option "github.com/plaid/plaid-go/v52/option"
 )
 
 type Client struct {
@@ -69,7 +69,6 @@ func NewClient(options *core.RequestOptions) *Client {
 //	    },
 //	    Scope: plaid.CraReportCreateRequestScopePlaidNetwork,
 //	    DecisionStage: plaid.CraReportDecisionStagePrequalification,
-//	    ConsumerReportPermissiblePurpose: plaid.CraReportCreateRequestConsumerReportPermissiblePurposeAccountReviewCredit,
 //	}
 //	client.CraReport.Create(
 //	    context.TODO(),
@@ -104,8 +103,7 @@ func (c *Client) Create(
 //	            },
 //	        },
 //	    },
-//	    DecisionStage: plaid.CraReportDecisionStagePrequalification,
-//	    ConsumerReportPermissiblePurpose: plaid.CraReportGetRequestConsumerReportPermissiblePurposeAccountReviewCredit,
+//	    DecisionStage: plaid.CraReportGetRequestDecisionStagePrequalification,
 //	}
 //	client.CraReport.Get(
 //	    context.TODO(),

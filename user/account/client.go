@@ -6,11 +6,11 @@ import (
 	context "context"
 	os "os"
 
-	plaid "github.com/plaid/plaid-go/v51"
-	core "github.com/plaid/plaid-go/v51/core"
-	internal "github.com/plaid/plaid-go/v51/internal"
-	option "github.com/plaid/plaid-go/v51/option"
-	user "github.com/plaid/plaid-go/v51/user"
+	plaid "github.com/plaid/plaid-go/v52"
+	core "github.com/plaid/plaid-go/v52/core"
+	internal "github.com/plaid/plaid-go/v52/internal"
+	option "github.com/plaid/plaid-go/v52/option"
+	user "github.com/plaid/plaid-go/v52/user"
 )
 
 type Client struct {
@@ -57,9 +57,7 @@ func NewClient(options *core.RequestOptions) *Client {
 //
 // Example:
 //
-//	request := &user.UserAccountSessionGetRequest{
-//	    PublicToken: "public_token",
-//	}
+//	request := &user.UserAccountSessionGetRequest{}
 //	client.User.Account.GetSession(
 //	    context.TODO(),
 //	    request,

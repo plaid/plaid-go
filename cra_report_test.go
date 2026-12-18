@@ -45,7 +45,7 @@ func TestSettersCraReportCreateRequest(t *testing.T) {
 
 	t.Run("SetConsumerReportPermissiblePurpose", func(t *testing.T) {
 		obj := &CraReportCreateRequest{}
-		var fernTestValueConsumerReportPermissiblePurpose CraReportCreateRequestConsumerReportPermissiblePurpose
+		var fernTestValueConsumerReportPermissiblePurpose *CraReportCreateRequestConsumerReportPermissiblePurpose
 		obj.SetConsumerReportPermissiblePurpose(fernTestValueConsumerReportPermissiblePurpose)
 		assert.Equal(t, fernTestValueConsumerReportPermissiblePurpose, obj.ConsumerReportPermissiblePurpose)
 		assert.NotNil(t, obj.explicitFields)
@@ -230,7 +230,7 @@ func TestSettersMarkExplicitCraReportCreateRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CraReportCreateRequest{}
-		var fernTestValueConsumerReportPermissiblePurpose CraReportCreateRequestConsumerReportPermissiblePurpose
+		var fernTestValueConsumerReportPermissiblePurpose *CraReportCreateRequestConsumerReportPermissiblePurpose
 
 		// Act
 		obj.SetConsumerReportPermissiblePurpose(fernTestValueConsumerReportPermissiblePurpose)
@@ -472,7 +472,7 @@ func TestSettersCraReportGetRequest(t *testing.T) {
 
 	t.Run("SetDecisionStage", func(t *testing.T) {
 		obj := &CraReportGetRequest{}
-		var fernTestValueDecisionStage CraReportDecisionStage
+		var fernTestValueDecisionStage CraReportGetRequestDecisionStage
 		obj.SetDecisionStage(fernTestValueDecisionStage)
 		assert.Equal(t, fernTestValueDecisionStage, obj.DecisionStage)
 		assert.NotNil(t, obj.explicitFields)
@@ -480,7 +480,7 @@ func TestSettersCraReportGetRequest(t *testing.T) {
 
 	t.Run("SetConsumerReportPermissiblePurpose", func(t *testing.T) {
 		obj := &CraReportGetRequest{}
-		var fernTestValueConsumerReportPermissiblePurpose CraReportGetRequestConsumerReportPermissiblePurpose
+		var fernTestValueConsumerReportPermissiblePurpose *CraReportGetRequestConsumerReportPermissiblePurpose
 		obj.SetConsumerReportPermissiblePurpose(fernTestValueConsumerReportPermissiblePurpose)
 		assert.Equal(t, fernTestValueConsumerReportPermissiblePurpose, obj.ConsumerReportPermissiblePurpose)
 		assert.NotNil(t, obj.explicitFields)
@@ -594,7 +594,7 @@ func TestSettersMarkExplicitCraReportGetRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CraReportGetRequest{}
-		var fernTestValueDecisionStage CraReportDecisionStage
+		var fernTestValueDecisionStage CraReportGetRequestDecisionStage
 
 		// Act
 		obj.SetDecisionStage(fernTestValueDecisionStage)
@@ -625,7 +625,7 @@ func TestSettersMarkExplicitCraReportGetRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CraReportGetRequest{}
-		var fernTestValueConsumerReportPermissiblePurpose CraReportGetRequestConsumerReportPermissiblePurpose
+		var fernTestValueConsumerReportPermissiblePurpose *CraReportGetRequestConsumerReportPermissiblePurpose
 
 		// Act
 		obj.SetConsumerReportPermissiblePurpose(fernTestValueConsumerReportPermissiblePurpose)
@@ -798,6 +798,77 @@ func TestSettersMarkExplicitCraCashflowInsightsProduct(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CraCashflowInsightsProduct{}
+		var fernTestValueVersion CraProductVersion
+
+		// Act
+		obj.SetVersion(fernTestValueVersion)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
+func TestSettersCraHomeLendingInsightsProduct(t *testing.T) {
+	t.Run("SetVersion", func(t *testing.T) {
+		obj := &CraHomeLendingInsightsProduct{}
+		var fernTestValueVersion CraProductVersion
+		obj.SetVersion(fernTestValueVersion)
+		assert.Equal(t, fernTestValueVersion, obj.Version)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestGettersCraHomeLendingInsightsProduct(t *testing.T) {
+	t.Run("GetVersion", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraHomeLendingInsightsProduct{}
+		var expected CraProductVersion
+		obj.Version = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetVersion(), "getter should return the property value")
+	})
+
+	t.Run("GetVersion_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CraHomeLendingInsightsProduct
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetVersion() // Should return zero value
+	})
+
+}
+
+func TestSettersMarkExplicitCraHomeLendingInsightsProduct(t *testing.T) {
+	t.Run("SetVersion_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraHomeLendingInsightsProduct{}
 		var fernTestValueVersion CraProductVersion
 
 		// Act
@@ -12993,6 +13064,365 @@ func TestSettersMarkExplicitCraReportGetHomeLendingIncomeSources(t *testing.T) {
 
 }
 
+func TestSettersCraReportGetHomeLendingInsightsResponseProduct(t *testing.T) {
+	t.Run("SetVersion", func(t *testing.T) {
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		var fernTestValueVersion CraProductVersion
+		obj.SetVersion(fernTestValueVersion)
+		assert.Equal(t, fernTestValueVersion, obj.Version)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetMetadata", func(t *testing.T) {
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		var fernTestValueMetadata *CraReportGetHomeLendingMetadata
+		obj.SetMetadata(fernTestValueMetadata)
+		assert.Equal(t, fernTestValueMetadata, obj.Metadata)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetAttributes", func(t *testing.T) {
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		var fernTestValueAttributes *CraReportGetHomeLendingAttributes
+		obj.SetAttributes(fernTestValueAttributes)
+		assert.Equal(t, fernTestValueAttributes, obj.Attributes)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetItems", func(t *testing.T) {
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		var fernTestValueItems []*CraReportGetHomeLendingItem
+		obj.SetItems(fernTestValueItems)
+		assert.Equal(t, fernTestValueItems, obj.Items)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetErrors", func(t *testing.T) {
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		var fernTestValueErrors []*PlaidError
+		obj.SetErrors(fernTestValueErrors)
+		assert.Equal(t, fernTestValueErrors, obj.Errors)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestGettersCraReportGetHomeLendingInsightsResponseProduct(t *testing.T) {
+	t.Run("GetVersion", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		var expected CraProductVersion
+		obj.Version = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetVersion(), "getter should return the property value")
+	})
+
+	t.Run("GetVersion_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CraReportGetHomeLendingInsightsResponseProduct
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetVersion() // Should return zero value
+	})
+
+	t.Run("GetMetadata", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		var expected *CraReportGetHomeLendingMetadata
+		obj.Metadata = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetMetadata(), "getter should return the property value")
+	})
+
+	t.Run("GetMetadata_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		obj.Metadata = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetMetadata(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetMetadata_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CraReportGetHomeLendingInsightsResponseProduct
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetMetadata() // Should return zero value
+	})
+
+	t.Run("GetAttributes", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		var expected *CraReportGetHomeLendingAttributes
+		obj.Attributes = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetAttributes(), "getter should return the property value")
+	})
+
+	t.Run("GetAttributes_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		obj.Attributes = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetAttributes(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetAttributes_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CraReportGetHomeLendingInsightsResponseProduct
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetAttributes() // Should return zero value
+	})
+
+	t.Run("GetItems", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		var expected []*CraReportGetHomeLendingItem
+		obj.Items = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetItems(), "getter should return the property value")
+	})
+
+	t.Run("GetItems_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		obj.Items = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetItems(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetItems_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CraReportGetHomeLendingInsightsResponseProduct
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetItems() // Should return zero value
+	})
+
+	t.Run("GetErrors", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		var expected []*PlaidError
+		obj.Errors = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetErrors(), "getter should return the property value")
+	})
+
+	t.Run("GetErrors_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		obj.Errors = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetErrors(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetErrors_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CraReportGetHomeLendingInsightsResponseProduct
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetErrors() // Should return zero value
+	})
+
+}
+
+func TestSettersMarkExplicitCraReportGetHomeLendingInsightsResponseProduct(t *testing.T) {
+	t.Run("SetVersion_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		var fernTestValueVersion CraProductVersion
+
+		// Act
+		obj.SetVersion(fernTestValueVersion)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetMetadata_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		var fernTestValueMetadata *CraReportGetHomeLendingMetadata
+
+		// Act
+		obj.SetMetadata(fernTestValueMetadata)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetAttributes_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		var fernTestValueAttributes *CraReportGetHomeLendingAttributes
+
+		// Act
+		obj.SetAttributes(fernTestValueAttributes)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetItems_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		var fernTestValueItems []*CraReportGetHomeLendingItem
+
+		// Act
+		obj.SetItems(fernTestValueItems)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetErrors_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		var fernTestValueErrors []*PlaidError
+
+		// Act
+		obj.SetErrors(fernTestValueErrors)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
 func TestSettersCraReportGetHomeLendingItem(t *testing.T) {
 	t.Run("SetInstitutionID", func(t *testing.T) {
 		obj := &CraReportGetHomeLendingItem{}
@@ -23304,6 +23734,14 @@ func TestSettersCraReportGetIncomeInsightsStream(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetTransactionCount", func(t *testing.T) {
+		obj := &CraReportGetIncomeInsightsStream{}
+		var fernTestValueTransactionCount int
+		obj.SetTransactionCount(fernTestValueTransactionCount)
+		assert.Equal(t, fernTestValueTransactionCount, obj.TransactionCount)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 }
 
 func TestGettersCraReportGetIncomeInsightsStream(t *testing.T) {
@@ -23528,6 +23966,29 @@ func TestGettersCraReportGetIncomeInsightsStream(t *testing.T) {
 		_ = obj.GetTransactions() // Should return zero value
 	})
 
+	t.Run("GetTransactionCount", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetIncomeInsightsStream{}
+		var expected int
+		obj.TransactionCount = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetTransactionCount(), "getter should return the property value")
+	})
+
+	t.Run("GetTransactionCount_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CraReportGetIncomeInsightsStream
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetTransactionCount() // Should return zero value
+	})
+
 }
 
 func TestSettersMarkExplicitCraReportGetIncomeInsightsStream(t *testing.T) {
@@ -23725,6 +24186,37 @@ func TestSettersMarkExplicitCraReportGetIncomeInsightsStream(t *testing.T) {
 
 		// Act
 		obj.SetTransactions(fernTestValueTransactions)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetTransactionCount_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetIncomeInsightsStream{}
+		var fernTestValueTransactionCount int
+
+		// Act
+		obj.SetTransactionCount(fernTestValueTransactionCount)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -32842,7 +33334,7 @@ func TestSettersCraReportGetReport(t *testing.T) {
 
 	t.Run("SetConsumerReportPermissiblePurpose", func(t *testing.T) {
 		obj := &CraReportGetReport{}
-		var fernTestValueConsumerReportPermissiblePurpose CraReportGetReportConsumerReportPermissiblePurpose
+		var fernTestValueConsumerReportPermissiblePurpose *CraReportGetReportConsumerReportPermissiblePurpose
 		obj.SetConsumerReportPermissiblePurpose(fernTestValueConsumerReportPermissiblePurpose)
 		assert.Equal(t, fernTestValueConsumerReportPermissiblePurpose, obj.ConsumerReportPermissiblePurpose)
 		assert.NotNil(t, obj.explicitFields)
@@ -32998,11 +33490,21 @@ func TestGettersCraReportGetReport(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CraReportGetReport{}
-		var expected CraReportGetReportConsumerReportPermissiblePurpose
+		var expected *CraReportGetReportConsumerReportPermissiblePurpose
 		obj.ConsumerReportPermissiblePurpose = expected
 
 		// Act & Assert
 		assert.Equal(t, expected, obj.GetConsumerReportPermissiblePurpose(), "getter should return the property value")
+	})
+
+	t.Run("GetConsumerReportPermissiblePurpose_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetReport{}
+		obj.ConsumerReportPermissiblePurpose = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetConsumerReportPermissiblePurpose(), "getter should return nil when property is nil")
 	})
 
 	t.Run("GetConsumerReportPermissiblePurpose_NilReceiver", func(t *testing.T) {
@@ -33212,7 +33714,7 @@ func TestSettersMarkExplicitCraReportGetReport(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CraReportGetReport{}
-		var fernTestValueConsumerReportPermissiblePurpose CraReportGetReportConsumerReportPermissiblePurpose
+		var fernTestValueConsumerReportPermissiblePurpose *CraReportGetReportConsumerReportPermissiblePurpose
 
 		// Act
 		obj.SetConsumerReportPermissiblePurpose(fernTestValueConsumerReportPermissiblePurpose)
@@ -33690,6 +34192,39 @@ func TestGettersCraReportGetRequestProduct(t *testing.T) {
 			}
 		}()
 		_ = obj.GetCraUltrafico() // Should return zero value
+	})
+
+	t.Run("GetCraHomeLendingInsights", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetRequestProduct{}
+		var expected *CraHomeLendingInsightsProduct
+		obj.CraHomeLendingInsights = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetCraHomeLendingInsights(), "getter should return the property value")
+	})
+
+	t.Run("GetCraHomeLendingInsights_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetRequestProduct{}
+		obj.CraHomeLendingInsights = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetCraHomeLendingInsights(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetCraHomeLendingInsights_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CraReportGetRequestProduct
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetCraHomeLendingInsights() // Should return zero value
 	})
 
 }
@@ -34461,6 +34996,39 @@ func TestGettersCraReportGetResponseProduct(t *testing.T) {
 			}
 		}()
 		_ = obj.GetCraUltrafico() // Should return zero value
+	})
+
+	t.Run("GetCraHomeLendingInsights", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetResponseProduct{}
+		var expected *CraReportGetHomeLendingInsightsResponseProduct
+		obj.CraHomeLendingInsights = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetCraHomeLendingInsights(), "getter should return the property value")
+	})
+
+	t.Run("GetCraHomeLendingInsights_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetResponseProduct{}
+		obj.CraHomeLendingInsights = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetCraHomeLendingInsights(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetCraHomeLendingInsights_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CraReportGetResponseProduct
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetCraHomeLendingInsights() // Should return zero value
 	})
 
 }
@@ -39164,6 +39732,39 @@ func TestJSONMarshalingCraCashflowInsightsProduct(t *testing.T) {
 	})
 }
 
+func TestJSONMarshalingCraHomeLendingInsightsProduct(t *testing.T) {
+	t.Run("MarshalUnmarshal", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraHomeLendingInsightsProduct{}
+
+		// Act - Marshal to JSON
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		assert.NotNil(t, data, "marshaled data should not be nil")
+		assert.NotEmpty(t, data, "marshaled data should not be empty")
+
+		// Unmarshal back and verify round-trip
+		var unmarshaled CraHomeLendingInsightsProduct
+		err = json.Unmarshal(data, &unmarshaled)
+		assert.NoError(t, err, "round-trip unmarshal should succeed")
+	})
+
+	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
+		t.Parallel()
+		var obj CraHomeLendingInsightsProduct
+		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
+		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
+	})
+
+	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
+		t.Parallel()
+		var obj CraHomeLendingInsightsProduct
+		err := json.Unmarshal([]byte(`{}`), &obj)
+		assert.NoError(t, err, "unmarshaling empty object should succeed")
+	})
+}
+
 func TestJSONMarshalingCraHomeLendingProduct(t *testing.T) {
 	t.Run("MarshalUnmarshal", func(t *testing.T) {
 		t.Parallel()
@@ -40215,6 +40816,39 @@ func TestJSONMarshalingCraReportGetHomeLendingIncomeSources(t *testing.T) {
 	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
 		t.Parallel()
 		var obj CraReportGetHomeLendingIncomeSources
+		err := json.Unmarshal([]byte(`{}`), &obj)
+		assert.NoError(t, err, "unmarshaling empty object should succeed")
+	})
+}
+
+func TestJSONMarshalingCraReportGetHomeLendingInsightsResponseProduct(t *testing.T) {
+	t.Run("MarshalUnmarshal", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+
+		// Act - Marshal to JSON
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		assert.NotNil(t, data, "marshaled data should not be nil")
+		assert.NotEmpty(t, data, "marshaled data should not be empty")
+
+		// Unmarshal back and verify round-trip
+		var unmarshaled CraReportGetHomeLendingInsightsResponseProduct
+		err = json.Unmarshal(data, &unmarshaled)
+		assert.NoError(t, err, "round-trip unmarshal should succeed")
+	})
+
+	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
+		t.Parallel()
+		var obj CraReportGetHomeLendingInsightsResponseProduct
+		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
+		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
+	})
+
+	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
+		t.Parallel()
+		var obj CraReportGetHomeLendingInsightsResponseProduct
 		err := json.Unmarshal([]byte(`{}`), &obj)
 		assert.NoError(t, err, "unmarshaling empty object should succeed")
 	})
@@ -42839,6 +43473,50 @@ func TestRequiredNullableRoundTripCraReportGetHomeLendingIncomeMetrics(t *testin
 	t.Run("FreshValueOmits", func(t *testing.T) {
 		t.Parallel()
 		result := marshalToMap(t, &CraReportGetHomeLendingIncomeMetrics{})
+		for _, key := range requiredNullableKeys {
+			assert.NotContains(t, result, key, "required nullable field %q should be omitted from a freshly constructed value", key)
+		}
+	})
+}
+
+func TestRequiredNullableRoundTripCraReportGetHomeLendingInsightsResponseProduct(t *testing.T) {
+	requiredNullableKeys := []string{
+		"metadata",
+		"attributes",
+	}
+	marshalToMap := func(t *testing.T, obj *CraReportGetHomeLendingInsightsResponseProduct) map[string]json.RawMessage {
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		var result map[string]json.RawMessage
+		require.NoError(t, json.Unmarshal(data, &result), "marshaled data should be a JSON object")
+		return result
+	}
+
+	t.Run("NullPreserved", func(t *testing.T) {
+		t.Parallel()
+		var obj CraReportGetHomeLendingInsightsResponseProduct
+		require.NoError(t, json.Unmarshal([]byte(`{"metadata":null,"attributes":null}`), &obj))
+		result := marshalToMap(t, &obj)
+		for _, key := range requiredNullableKeys {
+			value, ok := result[key]
+			require.True(t, ok, "required nullable field %q received as null should be present in the output", key)
+			assert.Equal(t, "null", string(value), "required nullable field %q received as null should be null in the output", key)
+		}
+	})
+
+	t.Run("AbsentStaysAbsent", func(t *testing.T) {
+		t.Parallel()
+		var obj CraReportGetHomeLendingInsightsResponseProduct
+		require.NoError(t, json.Unmarshal([]byte(`{}`), &obj))
+		result := marshalToMap(t, &obj)
+		for _, key := range requiredNullableKeys {
+			assert.NotContains(t, result, key, "required nullable field %q absent from the input should be absent from the output", key)
+		}
+	})
+
+	t.Run("FreshValueOmits", func(t *testing.T) {
+		t.Parallel()
+		result := marshalToMap(t, &CraReportGetHomeLendingInsightsResponseProduct{})
 		for _, key := range requiredNullableKeys {
 			assert.NotContains(t, result, key, "required nullable field %q should be omitted from a freshly constructed value", key)
 		}
@@ -45493,6 +46171,22 @@ func TestStringCraCashflowInsightsProduct(t *testing.T) {
 	})
 }
 
+func TestStringCraHomeLendingInsightsProduct(t *testing.T) {
+	t.Run("StringMethod", func(t *testing.T) {
+		t.Parallel()
+		obj := &CraHomeLendingInsightsProduct{}
+		result := obj.String()
+		assert.NotEmpty(t, result, "String() should return a non-empty representation")
+	})
+
+	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CraHomeLendingInsightsProduct
+		result := obj.String()
+		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
+	})
+}
+
 func TestStringCraHomeLendingProduct(t *testing.T) {
 	t.Run("StringMethod", func(t *testing.T) {
 		t.Parallel()
@@ -46000,6 +46694,22 @@ func TestStringCraReportGetHomeLendingIncomeSources(t *testing.T) {
 	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *CraReportGetHomeLendingIncomeSources
+		result := obj.String()
+		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
+	})
+}
+
+func TestStringCraReportGetHomeLendingInsightsResponseProduct(t *testing.T) {
+	t.Run("StringMethod", func(t *testing.T) {
+		t.Parallel()
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		result := obj.String()
+		assert.NotEmpty(t, result, "String() should return a non-empty representation")
+	})
+
+	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CraReportGetHomeLendingInsightsResponseProduct
 		result := obj.String()
 		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
 	})
@@ -47049,6 +47759,13 @@ func TestEnumCraReportCreateRequestScope(t *testing.T) {
 		assert.Equal(t, CraReportCreateRequestScope("CLIENT_USER"), val, "enum value should match expected wire value")
 	})
 
+	t.Run("NewFromString_ON_US", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewCraReportCreateRequestScopeFromString("ON_US")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, CraReportCreateRequestScope("ON_US"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_Invalid", func(t *testing.T) {
 		_, err := NewCraReportCreateRequestScopeFromString("invalid_value_that_does_not_exist")
 		assert.Error(t, err)
@@ -47305,6 +48022,42 @@ func TestEnumCraReportGetRequestConsumerReportPermissiblePurpose(t *testing.T) {
 	})
 }
 
+func TestEnumCraReportGetRequestDecisionStage(t *testing.T) {
+	t.Run("NewFromString_PREQUALIFICATION", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewCraReportGetRequestDecisionStageFromString("PREQUALIFICATION")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, CraReportGetRequestDecisionStage("PREQUALIFICATION"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_DECISIONING", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewCraReportGetRequestDecisionStageFromString("DECISIONING")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, CraReportGetRequestDecisionStage("DECISIONING"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_SERVICING", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewCraReportGetRequestDecisionStageFromString("SERVICING")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, CraReportGetRequestDecisionStage("SERVICING"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_Invalid", func(t *testing.T) {
+		_, err := NewCraReportGetRequestDecisionStageFromString("invalid_value_that_does_not_exist")
+		assert.Error(t, err)
+	})
+
+	t.Run("Ptr", func(t *testing.T) {
+		val, err := NewCraReportGetRequestDecisionStageFromString("PREQUALIFICATION")
+		assert.NoError(t, err)
+		ptr := val.Ptr()
+		assert.NotNil(t, ptr)
+		assert.Equal(t, val, *ptr)
+	})
+}
+
 func TestExtraPropertiesCraBaseReportProduct(t *testing.T) {
 	t.Run("GetExtraProperties", func(t *testing.T) {
 		t.Parallel()
@@ -47346,6 +48099,29 @@ func TestExtraPropertiesCraCashflowInsightsProduct(t *testing.T) {
 	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *CraCashflowInsightsProduct
+		extraProps := obj.GetExtraProperties()
+		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
+	})
+}
+
+func TestExtraPropertiesCraHomeLendingInsightsProduct(t *testing.T) {
+	t.Run("GetExtraProperties", func(t *testing.T) {
+		t.Parallel()
+		obj := &CraHomeLendingInsightsProduct{}
+		// Should not panic when calling GetExtraProperties()
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("GetExtraProperties() panicked: %v", r)
+			}
+		}()
+		extraProps := obj.GetExtraProperties()
+		// Result can be nil or an empty/non-empty map
+		_ = extraProps
+	})
+
+	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CraHomeLendingInsightsProduct
 		extraProps := obj.GetExtraProperties()
 		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
 	})
@@ -48082,6 +48858,29 @@ func TestExtraPropertiesCraReportGetHomeLendingIncomeSources(t *testing.T) {
 	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *CraReportGetHomeLendingIncomeSources
+		extraProps := obj.GetExtraProperties()
+		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
+	})
+}
+
+func TestExtraPropertiesCraReportGetHomeLendingInsightsResponseProduct(t *testing.T) {
+	t.Run("GetExtraProperties", func(t *testing.T) {
+		t.Parallel()
+		obj := &CraReportGetHomeLendingInsightsResponseProduct{}
+		// Should not panic when calling GetExtraProperties()
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("GetExtraProperties() panicked: %v", r)
+			}
+		}()
+		extraProps := obj.GetExtraProperties()
+		// Result can be nil or an empty/non-empty map
+		_ = extraProps
+	})
+
+	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CraReportGetHomeLendingInsightsResponseProduct
 		extraProps := obj.GetExtraProperties()
 		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
 	})

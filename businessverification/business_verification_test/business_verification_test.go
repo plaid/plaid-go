@@ -10,9 +10,9 @@ import (
 	os "os"
 	testing "testing"
 
-	plaid "github.com/plaid/plaid-go/v51"
-	client "github.com/plaid/plaid-go/v51/client"
-	option "github.com/plaid/plaid-go/v51/option"
+	plaid "github.com/plaid/plaid-go/v52"
+	client "github.com/plaid/plaid-go/v52/client"
+	option "github.com/plaid/plaid-go/v52/option"
 	require "github.com/stretchr/testify/require"
 )
 
@@ -119,6 +119,7 @@ func TestBusinessVerificationCreateWithWireMock(
 		option.WithSecret("wiremock-secret"),
 	)
 	request := &plaid.BusinessVerificationCreateRequest{
+		TemplateID:   "busvtmp_4FrXJvfQU3zGUR",
 		ClientUserID: "your-db-id-3b24110",
 		Business: &plaid.BusinessVerificationCreateRequestBusiness{
 			Name: "Acme Corporation",

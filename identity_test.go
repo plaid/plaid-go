@@ -5499,6 +5499,7 @@ func TestRequiredNullableRoundTripAccountIdentityDocumentUpload(t *testing.T) {
 		"mask",
 		"official_name",
 		"subtype",
+		"documents",
 	}
 	marshalToMap := func(t *testing.T, obj *AccountIdentityDocumentUpload) map[string]json.RawMessage {
 		data, err := json.Marshal(obj)
@@ -5511,7 +5512,7 @@ func TestRequiredNullableRoundTripAccountIdentityDocumentUpload(t *testing.T) {
 	t.Run("NullPreserved", func(t *testing.T) {
 		t.Parallel()
 		var obj AccountIdentityDocumentUpload
-		require.NoError(t, json.Unmarshal([]byte(`{"mask":null,"official_name":null,"subtype":null}`), &obj))
+		require.NoError(t, json.Unmarshal([]byte(`{"mask":null,"official_name":null,"subtype":null,"documents":null}`), &obj))
 		result := marshalToMap(t, &obj)
 		for _, key := range requiredNullableKeys {
 			value, ok := result[key]
@@ -5533,6 +5534,49 @@ func TestRequiredNullableRoundTripAccountIdentityDocumentUpload(t *testing.T) {
 	t.Run("FreshValueOmits", func(t *testing.T) {
 		t.Parallel()
 		result := marshalToMap(t, &AccountIdentityDocumentUpload{})
+		for _, key := range requiredNullableKeys {
+			assert.NotContains(t, result, key, "required nullable field %q should be omitted from a freshly constructed value", key)
+		}
+	})
+}
+
+func TestRequiredNullableRoundTripIdentityDocumentUploadRiskInsights(t *testing.T) {
+	requiredNullableKeys := []string{
+		"risk_signals",
+	}
+	marshalToMap := func(t *testing.T, obj *IdentityDocumentUploadRiskInsights) map[string]json.RawMessage {
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		var result map[string]json.RawMessage
+		require.NoError(t, json.Unmarshal(data, &result), "marshaled data should be a JSON object")
+		return result
+	}
+
+	t.Run("NullPreserved", func(t *testing.T) {
+		t.Parallel()
+		var obj IdentityDocumentUploadRiskInsights
+		require.NoError(t, json.Unmarshal([]byte(`{"risk_signals":null}`), &obj))
+		result := marshalToMap(t, &obj)
+		for _, key := range requiredNullableKeys {
+			value, ok := result[key]
+			require.True(t, ok, "required nullable field %q received as null should be present in the output", key)
+			assert.Equal(t, "null", string(value), "required nullable field %q received as null should be null in the output", key)
+		}
+	})
+
+	t.Run("AbsentStaysAbsent", func(t *testing.T) {
+		t.Parallel()
+		var obj IdentityDocumentUploadRiskInsights
+		require.NoError(t, json.Unmarshal([]byte(`{}`), &obj))
+		result := marshalToMap(t, &obj)
+		for _, key := range requiredNullableKeys {
+			assert.NotContains(t, result, key, "required nullable field %q absent from the input should be absent from the output", key)
+		}
+	})
+
+	t.Run("FreshValueOmits", func(t *testing.T) {
+		t.Parallel()
+		result := marshalToMap(t, &IdentityDocumentUploadRiskInsights{})
 		for _, key := range requiredNullableKeys {
 			assert.NotContains(t, result, key, "required nullable field %q should be omitted from a freshly constructed value", key)
 		}
@@ -5675,7 +5719,6 @@ func TestOptionalNullableRoundTripAccountIdentityDocumentUpload(t *testing.T) {
 		"apy",
 		"holder_category",
 		"paired_account_id",
-		"documents",
 	}
 	marshalToMap := func(t *testing.T, obj *AccountIdentityDocumentUpload) map[string]json.RawMessage {
 		data, err := json.Marshal(obj)
@@ -5688,7 +5731,7 @@ func TestOptionalNullableRoundTripAccountIdentityDocumentUpload(t *testing.T) {
 	t.Run("NullPreserved", func(t *testing.T) {
 		t.Parallel()
 		var obj AccountIdentityDocumentUpload
-		require.NoError(t, json.Unmarshal([]byte(`{"verification_insights":null,"apy":null,"holder_category":null,"paired_account_id":null,"documents":null}`), &obj))
+		require.NoError(t, json.Unmarshal([]byte(`{"verification_insights":null,"apy":null,"holder_category":null,"paired_account_id":null}`), &obj))
 		result := marshalToMap(t, &obj)
 		for _, key := range optionalNullableKeys {
 			value, ok := result[key]

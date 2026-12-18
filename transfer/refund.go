@@ -4,8 +4,8 @@ package transfer
 
 import (
 	json "encoding/json"
-	v51 "github.com/plaid/plaid-go/v51"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	v52 "github.com/plaid/plaid-go/v52"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 )
 
@@ -14,7 +14,7 @@ var (
 )
 
 type TransferRefundCancelRequest struct {
-	RefundID v51.TransferRefundID `json:"refund_id" url:"-"`
+	RefundID v52.TransferRefundID `json:"refund_id" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -31,7 +31,7 @@ func (t *TransferRefundCancelRequest) require(field *big.Int) {
 
 // SetRefundID sets the RefundID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferRefundCancelRequest) SetRefundID(refundID v51.TransferRefundID) {
+func (t *TransferRefundCancelRequest) SetRefundID(refundID v52.TransferRefundID) {
 	t.RefundID = refundID
 	t.require(transferRefundCancelRequestFieldRefundID)
 }
@@ -64,9 +64,9 @@ var (
 )
 
 type TransferRefundCreateRequest struct {
-	TransferID     v51.TransferIDForRefund          `json:"transfer_id" url:"-"`
-	Amount         v51.TransferRefundAmount         `json:"amount" url:"-"`
-	IdempotencyKey v51.TransferRefundIdempotencyKey `json:"idempotency_key" url:"-"`
+	TransferID     v52.TransferIDForRefund          `json:"transfer_id" url:"-"`
+	Amount         v52.TransferRefundAmount         `json:"amount" url:"-"`
+	IdempotencyKey v52.TransferRefundIdempotencyKey `json:"idempotency_key" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -83,21 +83,21 @@ func (t *TransferRefundCreateRequest) require(field *big.Int) {
 
 // SetTransferID sets the TransferID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferRefundCreateRequest) SetTransferID(transferID v51.TransferIDForRefund) {
+func (t *TransferRefundCreateRequest) SetTransferID(transferID v52.TransferIDForRefund) {
 	t.TransferID = transferID
 	t.require(transferRefundCreateRequestFieldTransferID)
 }
 
 // SetAmount sets the Amount field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferRefundCreateRequest) SetAmount(amount v51.TransferRefundAmount) {
+func (t *TransferRefundCreateRequest) SetAmount(amount v52.TransferRefundAmount) {
 	t.Amount = amount
 	t.require(transferRefundCreateRequestFieldAmount)
 }
 
 // SetIdempotencyKey sets the IdempotencyKey field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferRefundCreateRequest) SetIdempotencyKey(idempotencyKey v51.TransferRefundIdempotencyKey) {
+func (t *TransferRefundCreateRequest) SetIdempotencyKey(idempotencyKey v52.TransferRefundIdempotencyKey) {
 	t.IdempotencyKey = idempotencyKey
 	t.require(transferRefundCreateRequestFieldIdempotencyKey)
 }
@@ -128,7 +128,7 @@ var (
 )
 
 type TransferRefundGetRequest struct {
-	RefundID v51.TransferRefundID `json:"refund_id" url:"-"`
+	RefundID v52.TransferRefundID `json:"refund_id" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -145,7 +145,7 @@ func (t *TransferRefundGetRequest) require(field *big.Int) {
 
 // SetRefundID sets the RefundID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransferRefundGetRequest) SetRefundID(refundID v51.TransferRefundID) {
+func (t *TransferRefundGetRequest) SetRefundID(refundID v52.TransferRefundID) {
 	t.RefundID = refundID
 	t.require(transferRefundGetRequestFieldRefundID)
 }

@@ -4170,6 +4170,14 @@ func TestSettersEntityWatchlistScreeningHit(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetAdverseMedia", func(t *testing.T) {
+		obj := &EntityWatchlistScreeningHit{}
+		var fernTestValueAdverseMedia *ScreeningHitAdverseMedia
+		obj.SetAdverseMedia(fernTestValueAdverseMedia)
+		assert.Equal(t, fernTestValueAdverseMedia, obj.AdverseMedia)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 }
 
 func TestGettersEntityWatchlistScreeningHit(t *testing.T) {
@@ -4454,6 +4462,39 @@ func TestGettersEntityWatchlistScreeningHit(t *testing.T) {
 			}
 		}()
 		_ = obj.GetData() // Should return zero value
+	})
+
+	t.Run("GetAdverseMedia", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &EntityWatchlistScreeningHit{}
+		var expected *ScreeningHitAdverseMedia
+		obj.AdverseMedia = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetAdverseMedia(), "getter should return the property value")
+	})
+
+	t.Run("GetAdverseMedia_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &EntityWatchlistScreeningHit{}
+		obj.AdverseMedia = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetAdverseMedia(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetAdverseMedia_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *EntityWatchlistScreeningHit
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetAdverseMedia() // Should return zero value
 	})
 
 }
@@ -4777,6 +4818,37 @@ func TestSettersMarkExplicitEntityWatchlistScreeningHit(t *testing.T) {
 
 		// Act
 		obj.SetData(fernTestValueData)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetAdverseMedia_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &EntityWatchlistScreeningHit{}
+		var fernTestValueAdverseMedia *ScreeningHitAdverseMedia
+
+		// Act
+		obj.SetAdverseMedia(fernTestValueAdverseMedia)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -10041,7 +10113,7 @@ func TestSettersWatchlistScreeningEntityUpdateRequest(t *testing.T) {
 
 	t.Run("SetStatus", func(t *testing.T) {
 		obj := &WatchlistScreeningEntityUpdateRequest{}
-		var fernTestValueStatus *WatchlistScreeningStatus
+		var fernTestValueStatus *UpdateWatchlistScreeningStatus
 		obj.SetStatus(fernTestValueStatus)
 		assert.Equal(t, fernTestValueStatus, obj.Status)
 		assert.NotNil(t, obj.explicitFields)
@@ -10163,7 +10235,7 @@ func TestSettersMarkExplicitWatchlistScreeningEntityUpdateRequest(t *testing.T) 
 		t.Parallel()
 		// Arrange
 		obj := &WatchlistScreeningEntityUpdateRequest{}
-		var fernTestValueStatus *WatchlistScreeningStatus
+		var fernTestValueStatus *UpdateWatchlistScreeningStatus
 
 		// Act
 		obj.SetStatus(fernTestValueStatus)
@@ -11780,6 +11852,49 @@ func TestRequiredNullableRoundTripWatchlistScreeningEntityUpdateResponse(t *test
 	})
 }
 
+func TestOptionalNullableRoundTripEntityWatchlistScreeningHit(t *testing.T) {
+	optionalNullableKeys := []string{
+		"adverse_media",
+	}
+	marshalToMap := func(t *testing.T, obj *EntityWatchlistScreeningHit) map[string]json.RawMessage {
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		var result map[string]json.RawMessage
+		require.NoError(t, json.Unmarshal(data, &result), "marshaled data should be a JSON object")
+		return result
+	}
+
+	t.Run("NullPreserved", func(t *testing.T) {
+		t.Parallel()
+		var obj EntityWatchlistScreeningHit
+		require.NoError(t, json.Unmarshal([]byte(`{"adverse_media":null}`), &obj))
+		result := marshalToMap(t, &obj)
+		for _, key := range optionalNullableKeys {
+			value, ok := result[key]
+			require.True(t, ok, "optional nullable field %q received as null should be present in the output", key)
+			assert.Equal(t, "null", string(value), "optional nullable field %q received as null should be null in the output", key)
+		}
+	})
+
+	t.Run("AbsentStaysAbsent", func(t *testing.T) {
+		t.Parallel()
+		var obj EntityWatchlistScreeningHit
+		require.NoError(t, json.Unmarshal([]byte(`{}`), &obj))
+		result := marshalToMap(t, &obj)
+		for _, key := range optionalNullableKeys {
+			assert.NotContains(t, result, key, "optional nullable field %q absent from the input should be absent from the output", key)
+		}
+	})
+
+	t.Run("FreshValueOmits", func(t *testing.T) {
+		t.Parallel()
+		result := marshalToMap(t, &EntityWatchlistScreeningHit{})
+		for _, key := range optionalNullableKeys {
+			assert.NotContains(t, result, key, "optional nullable field %q should be omitted from a freshly constructed value", key)
+		}
+	})
+}
+
 func TestOptionalNullableRoundTripEntityWatchlistSearchTerms(t *testing.T) {
 	optionalNullableKeys := []string{
 		"document_number",
@@ -12459,6 +12574,13 @@ func TestEnumEntityWatchlistCode(t *testing.T) {
 		val, err := NewEntityWatchlistCodeFromString("UK_HMC")
 		assert.NoError(t, err, "valid enum value should not return error")
 		assert.Equal(t, EntityWatchlistCode("UK_HMC"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_ADVERSE_MEDIA", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewEntityWatchlistCodeFromString("ADVERSE_MEDIA")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, EntityWatchlistCode("ADVERSE_MEDIA"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_Invalid", func(t *testing.T) {

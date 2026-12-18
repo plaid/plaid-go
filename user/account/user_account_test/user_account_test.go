@@ -10,10 +10,10 @@ import (
 	os "os"
 	testing "testing"
 
-	plaid "github.com/plaid/plaid-go/v51"
-	client "github.com/plaid/plaid-go/v51/client"
-	option "github.com/plaid/plaid-go/v51/option"
-	user "github.com/plaid/plaid-go/v51/user"
+	plaid "github.com/plaid/plaid-go/v52"
+	client "github.com/plaid/plaid-go/v52/client"
+	option "github.com/plaid/plaid-go/v52/option"
+	user "github.com/plaid/plaid-go/v52/user"
 	require "github.com/stretchr/testify/require"
 )
 
@@ -91,9 +91,7 @@ func TestUserAccountGetSessionWithWireMock(
 		option.WithClientID(&wireMockClientID),
 		option.WithSecret("wiremock-secret"),
 	)
-	request := &user.UserAccountSessionGetRequest{
-		PublicToken: "public_token",
-	}
+	request := &user.UserAccountSessionGetRequest{}
 	_, invocationErr := client.User.Account.GetSession(
 		context.TODO(),
 		request,

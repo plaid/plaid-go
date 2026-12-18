@@ -2,10 +2,10 @@
   "cliVersion": "5.193.2",
   "generatorName": "fernapi/fern-go-sdk",
   "generatorVersion": "1.70.3",
-  "sdkVersion": "v51.2.0",
-  "originGitCommit": "2da9016c964c788e25c3ca8e0e5e5dbe9b7f5679",
+  "sdkVersion": "v52.0.0",
+  "originGitCommit": "92608f27be925d4ca7e22544db7a91348cb2732d",
   "originGitCommitIsDirty": false,
   "invokedBy": "ci",
   "ciProvider": "github",
-  "requestedVersion": "v51.2.0"
+  "requestedVersion": "v52.0.0"
 }

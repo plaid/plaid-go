@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -2732,7 +2732,7 @@ func (s *SandboxCraCashflowUpdatesUpdateResponse) String() string {
 	return fmt.Sprintf("%#v", s)
 }
 
-// If set, skip report generation and instead fire a `CRA_REPORT_UPDATED` error webhook carrying this code. The accepted values depend on the `scope` of the subscription being simulated, since a simulation can only fire a webhook that scope would send in Production. A `CLIENT_USER` subscription accepts `USER_NOT_FOUND` and `PRODUCT_GENERATION_FAILED`; a `PLAID_NETWORK` subscription accepts `UNMATCH`, `DATA_UNAVAILABLE`, `NO_ELIGIBLE_ITEMS_ON_PROFILE`, and `PRODUCT_GENERATION_FAILED`. Supplying a code that does not match the subscription's scope returns an `INVALID_FIELD` error.
+// If set, skip report generation and instead fire a `CRA_REPORT_UPDATED` error webhook carrying this code. The accepted values depend on the subscription's `scope`. A `CLIENT_USER` subscription accepts `USER_NOT_FOUND` and `PRODUCT_GENERATION_FAILED`. A `PLAID_NETWORK` subscription accepts `USER_NOT_FOUND`, `UNMATCH`, `NO_ELIGIBLE_ITEMS_ON_PROFILE`, and `PRODUCT_GENERATION_FAILED`. Supplying a code the subscription's scope does not accept returns an `INVALID_FIELD` error.
 type SandboxCraServicingSimulateErrorWebhookCode string
 
 const (
@@ -2901,7 +2901,7 @@ var sandboxCraServicingSimulateResponseNullableFields = map[string]*big.Int{
 
 // SandboxCraServicingSimulateResponse defines the response schema for `/sandbox/cra/servicing/simulate`
 type SandboxCraServicingSimulateResponse struct {
-	// The `cra-report` token for the seeded snapshot. Pin as `report_id` on `/cra/check_report/base_report/get` or `/cra/check_report/income_insights/get`. Omitted when `error_webhook_code` was used.
+	// The `cra-report` token for the seeded snapshot. Pass as `report_id` to `/cra/report/get` with `decision_stage` set to `SERVICING`. Omitted when `error_webhook_code` was used.
 	ReportID  *string   `json:"report_id,omitempty" url:"report_id,omitempty"`
 	RequestID RequestID `json:"request_id" url:"request_id"`
 
@@ -4303,12 +4303,13 @@ func (s *SandboxPublicTokenCreateRequestIncomeVerificationBankIncome) String() s
 }
 
 var (
-	sandboxPublicTokenCreateRequestOptionsFieldWebhook            = big.NewInt(1 << 0)
-	sandboxPublicTokenCreateRequestOptionsFieldOverrideUsername   = big.NewInt(1 << 1)
-	sandboxPublicTokenCreateRequestOptionsFieldOverridePassword   = big.NewInt(1 << 2)
-	sandboxPublicTokenCreateRequestOptionsFieldTransactions       = big.NewInt(1 << 3)
-	sandboxPublicTokenCreateRequestOptionsFieldStatements         = big.NewInt(1 << 4)
-	sandboxPublicTokenCreateRequestOptionsFieldIncomeVerification = big.NewInt(1 << 5)
+	sandboxPublicTokenCreateRequestOptionsFieldWebhook                     = big.NewInt(1 << 0)
+	sandboxPublicTokenCreateRequestOptionsFieldOverrideUsername            = big.NewInt(1 << 1)
+	sandboxPublicTokenCreateRequestOptionsFieldOverridePassword            = big.NewInt(1 << 2)
+	sandboxPublicTokenCreateRequestOptionsFieldTransactions                = big.NewInt(1 << 3)
+	sandboxPublicTokenCreateRequestOptionsFieldStatements                  = big.NewInt(1 << 4)
+	sandboxPublicTokenCreateRequestOptionsFieldIncomeVerification          = big.NewInt(1 << 5)
+	sandboxPublicTokenCreateRequestOptionsFieldAdditionalConsentedProducts = big.NewInt(1 << 6)
 )
 
 // sandboxPublicTokenCreateRequestOptionsNullableFields maps the wire names of SandboxPublicTokenCreateRequestOptions's nullable fields (required or optional) to their field bits.
@@ -4328,6 +4329,10 @@ type SandboxPublicTokenCreateRequestOptions struct {
 	Transactions       *SandboxPublicTokenCreateRequestOptionsTransactions       `json:"transactions,omitempty" url:"transactions,omitempty"`
 	Statements         *SandboxPublicTokenCreateRequestOptionsStatements         `json:"statements,omitempty" url:"statements,omitempty"`
 	IncomeVerification *SandboxPublicTokenCreateRequestOptionsIncomeVerification `json:"income_verification,omitempty" url:"income_verification,omitempty"`
+	// Additional Plaid products the Item consents to, matching [`additional_consented_products`](https://plaid.com/docs/api/link/#link-token-create-request-additional-consented-products) on `/link/token/create`. If you omit this field, the Item gets the consent a Link session with the same `initial_products` would give, so calling another product's endpoint later can return `ADDITIONAL_CONSENT_REQUIRED`, as it would for an Item created through Link.
+	//
+	// Applies only when Link would show Data Transparency Messaging for the session.
+	AdditionalConsentedProducts []Products `json:"additional_consented_products,omitempty" url:"additional_consented_products,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -4376,6 +4381,13 @@ func (s *SandboxPublicTokenCreateRequestOptions) GetIncomeVerification() *Sandbo
 		return nil
 	}
 	return s.IncomeVerification
+}
+
+func (s *SandboxPublicTokenCreateRequestOptions) GetAdditionalConsentedProducts() []Products {
+	if s == nil {
+		return nil
+	}
+	return s.AdditionalConsentedProducts
 }
 
 func (s *SandboxPublicTokenCreateRequestOptions) GetExtraProperties() map[string]interface{} {
@@ -4434,6 +4446,13 @@ func (s *SandboxPublicTokenCreateRequestOptions) SetStatements(statements *Sandb
 func (s *SandboxPublicTokenCreateRequestOptions) SetIncomeVerification(incomeVerification *SandboxPublicTokenCreateRequestOptionsIncomeVerification) {
 	s.IncomeVerification = incomeVerification
 	s.require(sandboxPublicTokenCreateRequestOptionsFieldIncomeVerification)
+}
+
+// SetAdditionalConsentedProducts sets the AdditionalConsentedProducts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SandboxPublicTokenCreateRequestOptions) SetAdditionalConsentedProducts(additionalConsentedProducts []Products) {
+	s.AdditionalConsentedProducts = additionalConsentedProducts
+	s.require(sandboxPublicTokenCreateRequestOptionsFieldAdditionalConsentedProducts)
 }
 
 func (s *SandboxPublicTokenCreateRequestOptions) UnmarshalJSON(data []byte) error {
@@ -6934,6 +6953,7 @@ type SandboxItemFireWebhookRequestWebhookCode string
 
 const (
 	SandboxItemFireWebhookRequestWebhookCodeDefaultUpdate                SandboxItemFireWebhookRequestWebhookCode = "DEFAULT_UPDATE"
+	SandboxItemFireWebhookRequestWebhookCodeHistoricalUpdate             SandboxItemFireWebhookRequestWebhookCode = "HISTORICAL_UPDATE"
 	SandboxItemFireWebhookRequestWebhookCodeNewAccountsAvailable         SandboxItemFireWebhookRequestWebhookCode = "NEW_ACCOUNTS_AVAILABLE"
 	SandboxItemFireWebhookRequestWebhookCodeSmsMicrodepositsVerification SandboxItemFireWebhookRequestWebhookCode = "SMS_MICRODEPOSITS_VERIFICATION"
 	SandboxItemFireWebhookRequestWebhookCodeAuthorizationGranted         SandboxItemFireWebhookRequestWebhookCode = "AUTHORIZATION_GRANTED"
@@ -6953,6 +6973,8 @@ func NewSandboxItemFireWebhookRequestWebhookCodeFromString(s string) (SandboxIte
 	switch s {
 	case "DEFAULT_UPDATE":
 		return SandboxItemFireWebhookRequestWebhookCodeDefaultUpdate, nil
+	case "HISTORICAL_UPDATE":
+		return SandboxItemFireWebhookRequestWebhookCodeHistoricalUpdate, nil
 	case "NEW_ACCOUNTS_AVAILABLE":
 		return SandboxItemFireWebhookRequestWebhookCodeNewAccountsAvailable, nil
 	case "SMS_MICRODEPOSITS_VERIFICATION":

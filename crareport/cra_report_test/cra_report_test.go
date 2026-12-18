@@ -10,9 +10,9 @@ import (
 	os "os"
 	testing "testing"
 
-	plaid "github.com/plaid/plaid-go/v51"
-	client "github.com/plaid/plaid-go/v51/client"
-	option "github.com/plaid/plaid-go/v51/option"
+	plaid "github.com/plaid/plaid-go/v52"
+	client "github.com/plaid/plaid-go/v52/client"
+	option "github.com/plaid/plaid-go/v52/option"
 	require "github.com/stretchr/testify/require"
 )
 
@@ -99,9 +99,8 @@ func TestCraReportCreateWithWireMock(
 				},
 			},
 		},
-		Scope:                            plaid.CraReportCreateRequestScopePlaidNetwork,
-		DecisionStage:                    plaid.CraReportDecisionStagePrequalification,
-		ConsumerReportPermissiblePurpose: plaid.CraReportCreateRequestConsumerReportPermissiblePurposeAccountReviewCredit,
+		Scope:         plaid.CraReportCreateRequestScopePlaidNetwork,
+		DecisionStage: plaid.CraReportDecisionStagePrequalification,
 	}
 	_, invocationErr := client.CraReport.Create(
 		context.TODO(),
@@ -137,8 +136,7 @@ func TestCraReportGetWithWireMock(
 				},
 			},
 		},
-		DecisionStage:                    plaid.CraReportDecisionStagePrequalification,
-		ConsumerReportPermissiblePurpose: plaid.CraReportGetRequestConsumerReportPermissiblePurposeAccountReviewCredit,
+		DecisionStage: plaid.CraReportGetRequestDecisionStagePrequalification,
 	}
 	_, invocationErr := client.CraReport.Get(
 		context.TODO(),

@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/plaid/plaid-go/v51/core"
+	"github.com/plaid/plaid-go/v52/core"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

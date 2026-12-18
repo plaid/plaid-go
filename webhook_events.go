@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -27,11 +27,11 @@ type BetaWebhookEventsListRequest struct {
 	StartTime *time.Time `json:"start_time,omitempty" url:"-"`
 	// The maximum number of webhook events to return. Fewer events may be returned even when more are available; use `has_more` to determine whether to request another page.
 	Count *int `json:"count,omitempty" url:"-"`
-	// Return only events with these webhook types, for example `ITEM`. Case-sensitive.
+	// Return only events with these webhook types, for example `ITEM`. Case-sensitive. Up to 10 values.
 	WebhookTypes []string `json:"webhook_types,omitempty" url:"-"`
-	// Return only events with these webhook codes, for example `ERROR`. Case-sensitive.
+	// Return only events with these webhook codes, for example `ERROR`. Case-sensitive. Up to 10 values.
 	WebhookCodes []string `json:"webhook_codes,omitempty" url:"-"`
-	// Return only events for these Items.
+	// Return only events for these Items. Up to 100 Item IDs.
 	ItemIDs []string `json:"item_ids,omitempty" url:"-"`
 	// Return only events with these delivery statuses.
 	DeliveryStatuses []WebhookEventDeliveryStatus `json:"delivery_statuses,omitempty" url:"-"`

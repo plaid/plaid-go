@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -378,9 +378,11 @@ type AccountIdentityDocumentUpload struct {
 	// The name of the account, either assigned by the user or by the financial institution itself
 	Name string `json:"name" url:"name"`
 	// The official name of the account as given by the financial institution
-	OfficialName *string         `json:"official_name,omitempty" url:"official_name,omitempty"`
-	Type         AccountType     `json:"type" url:"type"`
-	Subtype      *AccountSubtype `json:"subtype,omitempty" url:"subtype,omitempty"`
+	OfficialName *string `json:"official_name,omitempty" url:"official_name,omitempty"`
+	// Plaid updates this value each time it refreshes the account's data, so it can change after the account is first linked. Read it from each response instead of storing the value from the initial Link session. Plaid doesn't send a webhook when this value changes.
+	Type AccountType `json:"type" url:"type"`
+	// Plaid updates this value each time it refreshes the account's data, so it can change after the account is first linked. Read it from each response instead of storing the value from the initial Link session. Plaid doesn't send a webhook when this value changes.
+	Subtype *AccountSubtype `json:"subtype,omitempty" url:"subtype,omitempty"`
 	// Indicates an Item's micro-deposit-based verification or database verification status. This field is only populated when using Auth and falling back to micro-deposit or database verification. Possible values are:
 	//
 	// `pending_automatic_verification`: The Item is pending automatic verification.
@@ -410,7 +412,7 @@ type AccountIdentityDocumentUpload struct {
 	// The account holder name that was used for micro-deposit and/or database verification. Only returned for Auth Items created via micro-deposit or database verification. This name was manually-entered by the user during Link, unless it was otherwise provided via the `user.legal_name` request field in `/link/token/create` for the Link session that created the Item.
 	VerificationName     *string                      `json:"verification_name,omitempty" url:"verification_name,omitempty"`
 	VerificationInsights *AccountVerificationInsights `json:"verification_insights,omitempty" url:"verification_insights,omitempty"`
-	// A unique and persistent identifier for accounts that can be used to trace multiple instances of the same account across different Items for depository accounts. This field is currently supported only for Items at institutions that use Tokenized Account Numbers (i.e., Chase, PNC, and US Bank). Because these accounts have a different account number each time they are linked, this field may be used instead of the account number to uniquely identify an account across multiple Items for payments use cases, helping to reduce duplicate Items or attempted fraud. In Sandbox, this field is populated for TAN-based institutions (`ins_56`, `ins_13`, `ins_127990`) as well as the OAuth Sandbox institution (`ins_127287`); in Production, it will only be populated for accounts at applicable institutions.
+	// A unique and persistent identifier for depository accounts that can be used to trace multiple instances of the same account across different Items. This field is currently supported only for Items at institutions that use Tokenized Account Numbers (Chase, PNC, and US Bank). Because these accounts have a different account number each time they are linked, this field may be used instead of the account number to uniquely identify an account across multiple Items for payments use cases, helping to reduce duplicate Items or attempted fraud. In Sandbox, this field is populated at Chase (`ins_56`), PNC (`ins_13`), US Bank (`ins_127990`), and Platypus OAuth Bank (`ins_127287`).
 	PersistentAccountID *string `json:"persistent_account_id,omitempty" url:"persistent_account_id,omitempty"`
 	// The annual percentage yield (APY) on an interest-bearing deposit account, expressed as a percentage (e.g. `4.25` means 4.25%). In the event that the APY is not provided by the financial institution, Plaid will return a value of `null`.
 	Apy            *float64               `json:"apy,omitempty" url:"apy,omitempty"`
@@ -1026,6 +1028,11 @@ var (
 	identityDocumentUploadRiskInsightsFieldRiskSignals = big.NewInt(1 << 1)
 )
 
+// identityDocumentUploadRiskInsightsNullableFields maps the wire names of IdentityDocumentUploadRiskInsights's nullable fields (required or optional) to their field bits.
+var identityDocumentUploadRiskInsightsNullableFields = map[string]*big.Int{
+	"risk_signals": identityDocumentUploadRiskInsightsFieldRiskSignals,
+}
+
 // Object representing fraud risk data of the uploaded document. Only provided when using Identity Document Upload with Fraud Risk enabled.
 type IdentityDocumentUploadRiskInsights struct {
 	RiskSummary *IdentityDocumentUploadRiskSummary `json:"risk_summary,omitempty" url:"risk_summary,omitempty"`
@@ -1100,6 +1107,13 @@ func (i *IdentityDocumentUploadRiskInsights) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	i.ExtraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, identityDocumentUploadRiskInsightsNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		i.require(presentFields)
+	}
 	i.rawJSON = json.RawMessage(data)
 	return nil
 }

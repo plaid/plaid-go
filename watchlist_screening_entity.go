@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -2059,22 +2059,23 @@ func (e *EntityScreeningHitsPhoneNumberItems) String() string {
 type EntityWatchlistCode string
 
 const (
-	EntityWatchlistCodeCaCon EntityWatchlistCode = "CA_CON"
-	EntityWatchlistCodeEuCon EntityWatchlistCode = "EU_CON"
-	EntityWatchlistCodeIzSoe EntityWatchlistCode = "IZ_SOE"
-	EntityWatchlistCodeIzUnc EntityWatchlistCode = "IZ_UNC"
-	EntityWatchlistCodeIzWbk EntityWatchlistCode = "IZ_WBK"
-	EntityWatchlistCodeUsCap EntityWatchlistCode = "US_CAP"
-	EntityWatchlistCodeUsFse EntityWatchlistCode = "US_FSE"
-	EntityWatchlistCodeUsMbs EntityWatchlistCode = "US_MBS"
-	EntityWatchlistCodeUsSdn EntityWatchlistCode = "US_SDN"
-	EntityWatchlistCodeUsSsi EntityWatchlistCode = "US_SSI"
-	EntityWatchlistCodeUsCmc EntityWatchlistCode = "US_CMC"
-	EntityWatchlistCodeUsUvl EntityWatchlistCode = "US_UVL"
-	EntityWatchlistCodeUsSam EntityWatchlistCode = "US_SAM"
-	EntityWatchlistCodeUsTel EntityWatchlistCode = "US_TEL"
-	EntityWatchlistCodeAuCon EntityWatchlistCode = "AU_CON"
-	EntityWatchlistCodeUkHmc EntityWatchlistCode = "UK_HMC"
+	EntityWatchlistCodeCaCon        EntityWatchlistCode = "CA_CON"
+	EntityWatchlistCodeEuCon        EntityWatchlistCode = "EU_CON"
+	EntityWatchlistCodeIzSoe        EntityWatchlistCode = "IZ_SOE"
+	EntityWatchlistCodeIzUnc        EntityWatchlistCode = "IZ_UNC"
+	EntityWatchlistCodeIzWbk        EntityWatchlistCode = "IZ_WBK"
+	EntityWatchlistCodeUsCap        EntityWatchlistCode = "US_CAP"
+	EntityWatchlistCodeUsFse        EntityWatchlistCode = "US_FSE"
+	EntityWatchlistCodeUsMbs        EntityWatchlistCode = "US_MBS"
+	EntityWatchlistCodeUsSdn        EntityWatchlistCode = "US_SDN"
+	EntityWatchlistCodeUsSsi        EntityWatchlistCode = "US_SSI"
+	EntityWatchlistCodeUsCmc        EntityWatchlistCode = "US_CMC"
+	EntityWatchlistCodeUsUvl        EntityWatchlistCode = "US_UVL"
+	EntityWatchlistCodeUsSam        EntityWatchlistCode = "US_SAM"
+	EntityWatchlistCodeUsTel        EntityWatchlistCode = "US_TEL"
+	EntityWatchlistCodeAuCon        EntityWatchlistCode = "AU_CON"
+	EntityWatchlistCodeUkHmc        EntityWatchlistCode = "UK_HMC"
+	EntityWatchlistCodeAdverseMedia EntityWatchlistCode = "ADVERSE_MEDIA"
 )
 
 func NewEntityWatchlistCodeFromString(s string) (EntityWatchlistCode, error) {
@@ -2111,6 +2112,8 @@ func NewEntityWatchlistCodeFromString(s string) (EntityWatchlistCode, error) {
 		return EntityWatchlistCodeAuCon, nil
 	case "UK_HMC":
 		return EntityWatchlistCodeUkHmc, nil
+	case "ADVERSE_MEDIA":
+		return EntityWatchlistCodeAdverseMedia, nil
 	}
 	var t EntityWatchlistCode
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -2530,6 +2533,7 @@ var (
 	entityWatchlistScreeningHitFieldSubPrograms     = big.NewInt(1 << 8)
 	entityWatchlistScreeningHitFieldAnalysis        = big.NewInt(1 << 9)
 	entityWatchlistScreeningHitFieldData            = big.NewInt(1 << 10)
+	entityWatchlistScreeningHitFieldAdverseMedia    = big.NewInt(1 << 11)
 )
 
 // entityWatchlistScreeningHitNullableFields maps the wire names of EntityWatchlistScreeningHit's nullable fields (required or optional) to their field bits.
@@ -2537,9 +2541,10 @@ var entityWatchlistScreeningHitNullableFields = map[string]*big.Int{
 	"inactive_since":   entityWatchlistScreeningHitFieldInactiveSince,
 	"historical_since": entityWatchlistScreeningHitFieldHistoricalSince,
 	"source_uid":       entityWatchlistScreeningHitFieldSourceUID,
+	"adverse_media":    entityWatchlistScreeningHitFieldAdverseMedia,
 }
 
-// Data from a government watchlist that has been attached to the screening.
+// Data from a government watchlist or adverse media coverage that has been attached to the screening.
 type EntityWatchlistScreeningHit struct {
 	ID              EntityWatchlistScreeningHitID `json:"id" url:"id"`
 	ReviewStatus    WatchlistScreeningHitStatus   `json:"review_status" url:"review_status"`
@@ -2554,9 +2559,10 @@ type EntityWatchlistScreeningHit struct {
 	// Designated Global Terrorists, `SDNTK` for Specially Designated Narcotics Trafficking Kingpins,
 	// `IRAN`, `RUSSIA-EO14024`). New codes are added by sanctioning authorities without prior notice,
 	// so callers should treat unknown values as opaque strings rather than enum members.
-	SubPrograms []string                    `json:"sub_programs" url:"sub_programs"`
-	Analysis    *EntityScreeningHitAnalysis `json:"analysis,omitempty" url:"analysis,omitempty"`
-	Data        *EntityScreeningHitData     `json:"data,omitempty" url:"data,omitempty"`
+	SubPrograms  []string                    `json:"sub_programs" url:"sub_programs"`
+	Analysis     *EntityScreeningHitAnalysis `json:"analysis,omitempty" url:"analysis,omitempty"`
+	Data         *EntityScreeningHitData     `json:"data,omitempty" url:"data,omitempty"`
+	AdverseMedia *ScreeningHitAdverseMedia   `json:"adverse_media,omitempty" url:"adverse_media,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2641,6 +2647,13 @@ func (e *EntityWatchlistScreeningHit) GetData() *EntityScreeningHitData {
 		return nil
 	}
 	return e.Data
+}
+
+func (e *EntityWatchlistScreeningHit) GetAdverseMedia() *ScreeningHitAdverseMedia {
+	if e == nil {
+		return nil
+	}
+	return e.AdverseMedia
 }
 
 func (e *EntityWatchlistScreeningHit) GetExtraProperties() map[string]interface{} {
@@ -2736,6 +2749,13 @@ func (e *EntityWatchlistScreeningHit) SetData(data *EntityScreeningHitData) {
 	e.require(entityWatchlistScreeningHitFieldData)
 }
 
+// SetAdverseMedia sets the AdverseMedia field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EntityWatchlistScreeningHit) SetAdverseMedia(adverseMedia *ScreeningHitAdverseMedia) {
+	e.AdverseMedia = adverseMedia
+	e.require(entityWatchlistScreeningHitFieldAdverseMedia)
+}
+
 func (e *EntityWatchlistScreeningHit) UnmarshalJSON(data []byte) error {
 	type embed EntityWatchlistScreeningHit
 	var unmarshaler = struct {
@@ -2803,9 +2823,6 @@ func (e *EntityWatchlistScreeningHit) String() string {
 
 // ID of the associated entity screening hit.
 type EntityWatchlistScreeningHitID = string
-
-// ID of the associated entity screening.
-type EntityWatchlistScreeningID = string
 
 // The name of the organization being screened. Must have at least one alphabetical character, have a maximum length of 100 characters, and not include leading or trailing spaces.
 type EntityWatchlistScreeningName = string
@@ -5356,7 +5373,7 @@ type WatchlistScreeningEntityUpdateRequest struct {
 	EntityWatchlistScreeningID EntityWatchlistScreeningID                                `json:"entity_watchlist_screening_id" url:"-"`
 	SearchTerms                *UpdateEntityScreeningRequestSearchTerms                  `json:"search_terms,omitempty" url:"-"`
 	Assignee                   *DashboardUserID                                          `json:"assignee,omitempty" url:"-"`
-	Status                     *WatchlistScreeningStatus                                 `json:"status,omitempty" url:"-"`
+	Status                     *UpdateWatchlistScreeningStatus                           `json:"status,omitempty" url:"-"`
 	ClientUserID               *ClientUserID                                             `json:"client_user_id,omitempty" url:"-"`
 	ResetFields                *WatchlistScreeningEntityUpdateRequestResettableFieldList `json:"reset_fields,omitempty" url:"-"`
 
@@ -5396,7 +5413,7 @@ func (w *WatchlistScreeningEntityUpdateRequest) SetAssignee(assignee *DashboardU
 
 // SetStatus sets the Status field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (w *WatchlistScreeningEntityUpdateRequest) SetStatus(status *WatchlistScreeningStatus) {
+func (w *WatchlistScreeningEntityUpdateRequest) SetStatus(status *UpdateWatchlistScreeningStatus) {
 	w.Status = status
 	w.require(watchlistScreeningEntityUpdateRequestFieldStatus)
 }

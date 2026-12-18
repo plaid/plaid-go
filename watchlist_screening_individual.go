@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -839,31 +839,32 @@ func (i *IndividualScreeningHitNames) String() string {
 type IndividualWatchlistCode string
 
 const (
-	IndividualWatchlistCodeAuCon IndividualWatchlistCode = "AU_CON"
-	IndividualWatchlistCodeCaCon IndividualWatchlistCode = "CA_CON"
-	IndividualWatchlistCodeEuCon IndividualWatchlistCode = "EU_CON"
-	IndividualWatchlistCodeIzCia IndividualWatchlistCode = "IZ_CIA"
-	IndividualWatchlistCodeIzIpl IndividualWatchlistCode = "IZ_IPL"
-	IndividualWatchlistCodeIzPep IndividualWatchlistCode = "IZ_PEP"
-	IndividualWatchlistCodeIzUnc IndividualWatchlistCode = "IZ_UNC"
-	IndividualWatchlistCodeIzWbk IndividualWatchlistCode = "IZ_WBK"
-	IndividualWatchlistCodeUkHmc IndividualWatchlistCode = "UK_HMC"
-	IndividualWatchlistCodeUsDpl IndividualWatchlistCode = "US_DPL"
-	IndividualWatchlistCodeUsDtc IndividualWatchlistCode = "US_DTC"
-	IndividualWatchlistCodeUsFbi IndividualWatchlistCode = "US_FBI"
-	IndividualWatchlistCodeUsFse IndividualWatchlistCode = "US_FSE"
-	IndividualWatchlistCodeUsIsn IndividualWatchlistCode = "US_ISN"
-	IndividualWatchlistCodeUsMbs IndividualWatchlistCode = "US_MBS"
-	IndividualWatchlistCodeUsPlc IndividualWatchlistCode = "US_PLC"
-	IndividualWatchlistCodeUsSam IndividualWatchlistCode = "US_SAM"
-	IndividualWatchlistCodeUsSdn IndividualWatchlistCode = "US_SDN"
-	IndividualWatchlistCodeUsSsi IndividualWatchlistCode = "US_SSI"
-	IndividualWatchlistCodeSgSof IndividualWatchlistCode = "SG_SOF"
-	IndividualWatchlistCodeTrTwl IndividualWatchlistCode = "TR_TWL"
-	IndividualWatchlistCodeTrDfd IndividualWatchlistCode = "TR_DFD"
-	IndividualWatchlistCodeTrFor IndividualWatchlistCode = "TR_FOR"
-	IndividualWatchlistCodeTrWmd IndividualWatchlistCode = "TR_WMD"
-	IndividualWatchlistCodeTrCmb IndividualWatchlistCode = "TR_CMB"
+	IndividualWatchlistCodeAuCon        IndividualWatchlistCode = "AU_CON"
+	IndividualWatchlistCodeCaCon        IndividualWatchlistCode = "CA_CON"
+	IndividualWatchlistCodeEuCon        IndividualWatchlistCode = "EU_CON"
+	IndividualWatchlistCodeIzCia        IndividualWatchlistCode = "IZ_CIA"
+	IndividualWatchlistCodeIzIpl        IndividualWatchlistCode = "IZ_IPL"
+	IndividualWatchlistCodeIzPep        IndividualWatchlistCode = "IZ_PEP"
+	IndividualWatchlistCodeIzUnc        IndividualWatchlistCode = "IZ_UNC"
+	IndividualWatchlistCodeIzWbk        IndividualWatchlistCode = "IZ_WBK"
+	IndividualWatchlistCodeUkHmc        IndividualWatchlistCode = "UK_HMC"
+	IndividualWatchlistCodeUsDpl        IndividualWatchlistCode = "US_DPL"
+	IndividualWatchlistCodeUsDtc        IndividualWatchlistCode = "US_DTC"
+	IndividualWatchlistCodeUsFbi        IndividualWatchlistCode = "US_FBI"
+	IndividualWatchlistCodeUsFse        IndividualWatchlistCode = "US_FSE"
+	IndividualWatchlistCodeUsIsn        IndividualWatchlistCode = "US_ISN"
+	IndividualWatchlistCodeUsMbs        IndividualWatchlistCode = "US_MBS"
+	IndividualWatchlistCodeUsPlc        IndividualWatchlistCode = "US_PLC"
+	IndividualWatchlistCodeUsSam        IndividualWatchlistCode = "US_SAM"
+	IndividualWatchlistCodeUsSdn        IndividualWatchlistCode = "US_SDN"
+	IndividualWatchlistCodeUsSsi        IndividualWatchlistCode = "US_SSI"
+	IndividualWatchlistCodeSgSof        IndividualWatchlistCode = "SG_SOF"
+	IndividualWatchlistCodeTrTwl        IndividualWatchlistCode = "TR_TWL"
+	IndividualWatchlistCodeTrDfd        IndividualWatchlistCode = "TR_DFD"
+	IndividualWatchlistCodeTrFor        IndividualWatchlistCode = "TR_FOR"
+	IndividualWatchlistCodeTrWmd        IndividualWatchlistCode = "TR_WMD"
+	IndividualWatchlistCodeTrCmb        IndividualWatchlistCode = "TR_CMB"
+	IndividualWatchlistCodeAdverseMedia IndividualWatchlistCode = "ADVERSE_MEDIA"
 )
 
 func NewIndividualWatchlistCodeFromString(s string) (IndividualWatchlistCode, error) {
@@ -918,6 +919,8 @@ func NewIndividualWatchlistCodeFromString(s string) (IndividualWatchlistCode, er
 		return IndividualWatchlistCodeTrWmd, nil
 	case "TR_CMB":
 		return IndividualWatchlistCodeTrCmb, nil
+	case "ADVERSE_MEDIA":
+		return IndividualWatchlistCodeAdverseMedia, nil
 	}
 	var t IndividualWatchlistCode
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -2129,6 +2132,7 @@ var (
 	watchlistScreeningHitFieldSubPrograms     = big.NewInt(1 << 8)
 	watchlistScreeningHitFieldAnalysis        = big.NewInt(1 << 9)
 	watchlistScreeningHitFieldData            = big.NewInt(1 << 10)
+	watchlistScreeningHitFieldAdverseMedia    = big.NewInt(1 << 11)
 )
 
 // watchlistScreeningHitNullableFields maps the wire names of WatchlistScreeningHit's nullable fields (required or optional) to their field bits.
@@ -2136,9 +2140,10 @@ var watchlistScreeningHitNullableFields = map[string]*big.Int{
 	"inactive_since":   watchlistScreeningHitFieldInactiveSince,
 	"historical_since": watchlistScreeningHitFieldHistoricalSince,
 	"source_uid":       watchlistScreeningHitFieldSourceUID,
+	"adverse_media":    watchlistScreeningHitFieldAdverseMedia,
 }
 
-// Data from a government watchlist or PEP list that has been attached to the screening.
+// Data from a government watchlist, PEP list, or adverse media coverage that has been attached to the screening.
 type WatchlistScreeningHit struct {
 	ID              WatchlistScreeningHitID     `json:"id" url:"id"`
 	ReviewStatus    WatchlistScreeningHitStatus `json:"review_status" url:"review_status"`
@@ -2153,9 +2158,10 @@ type WatchlistScreeningHit struct {
 	// Designated Global Terrorists, `SDNTK` for Specially Designated Narcotics Trafficking Kingpins,
 	// `IRAN`, `RUSSIA-EO14024`). New codes are added by sanctioning authorities without prior notice,
 	// so callers should treat unknown values as opaque strings rather than enum members.
-	SubPrograms []string              `json:"sub_programs" url:"sub_programs"`
-	Analysis    *ScreeningHitAnalysis `json:"analysis,omitempty" url:"analysis,omitempty"`
-	Data        *ScreeningHitData     `json:"data,omitempty" url:"data,omitempty"`
+	SubPrograms  []string                  `json:"sub_programs" url:"sub_programs"`
+	Analysis     *ScreeningHitAnalysis     `json:"analysis,omitempty" url:"analysis,omitempty"`
+	Data         *ScreeningHitData         `json:"data,omitempty" url:"data,omitempty"`
+	AdverseMedia *ScreeningHitAdverseMedia `json:"adverse_media,omitempty" url:"adverse_media,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2240,6 +2246,13 @@ func (w *WatchlistScreeningHit) GetData() *ScreeningHitData {
 		return nil
 	}
 	return w.Data
+}
+
+func (w *WatchlistScreeningHit) GetAdverseMedia() *ScreeningHitAdverseMedia {
+	if w == nil {
+		return nil
+	}
+	return w.AdverseMedia
 }
 
 func (w *WatchlistScreeningHit) GetExtraProperties() map[string]interface{} {
@@ -2333,6 +2346,13 @@ func (w *WatchlistScreeningHit) SetAnalysis(analysis *ScreeningHitAnalysis) {
 func (w *WatchlistScreeningHit) SetData(data *ScreeningHitData) {
 	w.Data = data
 	w.require(watchlistScreeningHitFieldData)
+}
+
+// SetAdverseMedia sets the AdverseMedia field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WatchlistScreeningHit) SetAdverseMedia(adverseMedia *ScreeningHitAdverseMedia) {
+	w.AdverseMedia = adverseMedia
+	w.require(watchlistScreeningHitFieldAdverseMedia)
 }
 
 func (w *WatchlistScreeningHit) UnmarshalJSON(data []byte) error {
@@ -4855,7 +4875,7 @@ type WatchlistScreeningIndividualUpdateRequest struct {
 	WatchlistScreeningID WatchlistScreeningIndividualID                                `json:"watchlist_screening_id" url:"-"`
 	SearchTerms          *UpdateIndividualScreeningRequestSearchTerms                  `json:"search_terms,omitempty" url:"-"`
 	Assignee             *DashboardUserID                                              `json:"assignee,omitempty" url:"-"`
-	Status               *WatchlistScreeningStatus                                     `json:"status,omitempty" url:"-"`
+	Status               *UpdateWatchlistScreeningStatus                               `json:"status,omitempty" url:"-"`
 	ClientUserID         *ClientUserID                                                 `json:"client_user_id,omitempty" url:"-"`
 	ResetFields          *WatchlistScreeningIndividualUpdateRequestResettableFieldList `json:"reset_fields,omitempty" url:"-"`
 
@@ -4895,7 +4915,7 @@ func (w *WatchlistScreeningIndividualUpdateRequest) SetAssignee(assignee *Dashbo
 
 // SetStatus sets the Status field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (w *WatchlistScreeningIndividualUpdateRequest) SetStatus(status *WatchlistScreeningStatus) {
+func (w *WatchlistScreeningIndividualUpdateRequest) SetStatus(status *UpdateWatchlistScreeningStatus) {
 	w.Status = status
 	w.require(watchlistScreeningIndividualUpdateRequestFieldStatus)
 }

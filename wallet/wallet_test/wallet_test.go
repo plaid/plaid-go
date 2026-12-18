@@ -10,9 +10,9 @@ import (
 	os "os"
 	testing "testing"
 
-	plaid "github.com/plaid/plaid-go/v51"
-	client "github.com/plaid/plaid-go/v51/client"
-	option "github.com/plaid/plaid-go/v51/option"
+	plaid "github.com/plaid/plaid-go/v52"
+	client "github.com/plaid/plaid-go/v52/client"
+	option "github.com/plaid/plaid-go/v52/option"
 	require "github.com/stretchr/testify/require"
 )
 
@@ -251,4 +251,65 @@ func TestWalletListTransactionsWithWireMock(
 
 	require.NoError(t, invocationErr, "Client method call should succeed")
 	VerifyRequestCount(t, "TestWalletListTransactionsWithWireMock", "POST", "/wallet/transaction/list", nil, 1)
+}
+
+func TestWalletCreatePayeeVerificationWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	wireMockClientID := "wiremock-client-id"
+	client := client.NewClient(
+		option.WithCustomEndpoint(WireMockBaseURL, nil),
+		option.WithClientID(&wireMockClientID),
+		option.WithSecret("wiremock-secret"),
+	)
+	request := &plaid.WalletPayeeVerificationCreateRequest{
+		IdempotencyKey: "idempotency_key",
+		WalletID:       "wallet_id",
+		Counterparty: &plaid.WalletPayeeVerificationCreateCounterparty{
+			Name:    "name",
+			Numbers: &plaid.WalletTransactionCounterpartyNumbers{},
+		},
+	}
+	_, invocationErr := client.Wallet.CreatePayeeVerification(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestWalletCreatePayeeVerificationWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestWalletCreatePayeeVerificationWithWireMock", "POST", "/wallet/payee/verification/create", nil, 1)
+}
+
+func TestWalletGetPayeeVerificationWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	wireMockClientID := "wiremock-client-id"
+	client := client.NewClient(
+		option.WithCustomEndpoint(WireMockBaseURL, nil),
+		option.WithClientID(&wireMockClientID),
+		option.WithSecret("wiremock-secret"),
+	)
+	request := &plaid.WalletPayeeVerificationGetRequest{
+		PayeeVerificationID: "payee_verification_id",
+	}
+	_, invocationErr := client.Wallet.GetPayeeVerification(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestWalletGetPayeeVerificationWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestWalletGetPayeeVerificationWithWireMock", "POST", "/wallet/payee/verification/get", nil, 1)
 }

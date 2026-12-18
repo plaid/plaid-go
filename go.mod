@@ -1,4 +1,4 @@
-module github.com/plaid/plaid-go/v51
+module github.com/plaid/plaid-go/v52
 
 go 1.21
 

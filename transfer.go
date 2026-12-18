@@ -5,7 +5,7 @@ package plaid
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/plaid/plaid-go/v51/internal"
+	internal "github.com/plaid/plaid-go/v52/internal"
 	big "math/big"
 	time "time"
 )
@@ -778,7 +778,7 @@ type Transfer struct {
 	UnauthorizedReturnWindow *time.Time `json:"unauthorized_return_window,omitempty" url:"unauthorized_return_window,omitempty" format:"date"`
 	// Deprecated for Plaid Ledger clients, use `expected_funds_available_date` instead.
 	ExpectedSettlementDate *time.Time `json:"expected_settlement_date,omitempty" url:"expected_settlement_date,omitempty" format:"date"`
-	// The expected date when funds from a transfer will be made available and can be withdrawn from the associated ledger balance, assuming the debit does not return before this date. If the transfer does return before this date, this field will be null. Only applies to debit transfers. This will be of the form YYYY-MM-DD.
+	// The expected date when funds from a transfer will be made available and can be withdrawn from the associated ledger balance, assuming the debit does not return before this date. If the transfer returns before this date, this field is null, unless Plaid guaranteed the transfer. Only applies to debit transfers. This will be of the form YYYY-MM-DD.
 	ExpectedFundsAvailableDate *time.Time `json:"expected_funds_available_date,omitempty" url:"expected_funds_available_date,omitempty" format:"date"`
 	// The Plaid client ID that is the originator of this transfer. Only present if created on behalf of another client as a [Platform customer](https://plaid.com/docs/transfer/application/#originators-vs-platforms).
 	OriginatorClientID *string `json:"originator_client_id,omitempty" url:"originator_client_id,omitempty"`
@@ -2283,7 +2283,7 @@ func (t *TransferMigrateAccountResponse) String() string {
 	return fmt.Sprintf("%#v", t)
 }
 
-// The amount being recovered (decimal string with two digits of precision e.g. "10.00"). The sum of recovered amounts across calls cannot exceed the guaranteed amount of the original transfer.
+// The amount being recovered (decimal string with two digits of precision e.g. "10.00"). If this amount would bring the total recovered past the guaranteed amount of the original transfer, only the remaining amount will be debited.
 type TransferReturnRecoverAmount = string
 
 // A random key provided by the client, per unique recovery. Maximum of 50 characters.

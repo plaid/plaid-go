@@ -363,6 +363,14 @@ func TestSettersLinkTokenCreateRequest(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetNativePasskeySupported", func(t *testing.T) {
+		obj := &LinkTokenCreateRequest{}
+		var fernTestValueNativePasskeySupported *bool
+		obj.SetNativePasskeySupported(fernTestValueNativePasskeySupported)
+		assert.Equal(t, fernTestValueNativePasskeySupported, obj.NativePasskeySupported)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetEnableMultiItemLink", func(t *testing.T) {
 		obj := &LinkTokenCreateRequest{}
 		var fernTestValueEnableMultiItemLink *bool
@@ -1723,6 +1731,37 @@ func TestSettersMarkExplicitLinkTokenCreateRequest(t *testing.T) {
 
 		// Act
 		obj.SetFinancekitSupported(fernTestValueFinancekitSupported)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetNativePasskeySupported_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &LinkTokenCreateRequest{}
+		var fernTestValueNativePasskeySupported *bool
+
+		// Act
+		obj.SetNativePasskeySupported(fernTestValueNativePasskeySupported)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -11612,6 +11651,14 @@ func TestSettersLinkTokenCreateRequestCraReportParameter(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetIsEmbeddedCraConsent", func(t *testing.T) {
+		obj := &LinkTokenCreateRequestCraReportParameter{}
+		var fernTestValueIsEmbeddedCraConsent *bool
+		obj.SetIsEmbeddedCraConsent(fernTestValueIsEmbeddedCraConsent)
+		assert.Equal(t, fernTestValueIsEmbeddedCraConsent, obj.IsEmbeddedCraConsent)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetProducts", func(t *testing.T) {
 		obj := &LinkTokenCreateRequestCraReportParameter{}
 		var fernTestValueProducts []*CraReportProduct
@@ -11832,6 +11879,39 @@ func TestGettersLinkTokenCreateRequestCraReportParameter(t *testing.T) {
 			}
 		}()
 		_ = obj.GetIncludeIdentityMatch() // Should return zero value
+	})
+
+	t.Run("GetIsEmbeddedCraConsent", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &LinkTokenCreateRequestCraReportParameter{}
+		var expected *bool
+		obj.IsEmbeddedCraConsent = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetIsEmbeddedCraConsent(), "getter should return the property value")
+	})
+
+	t.Run("GetIsEmbeddedCraConsent_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &LinkTokenCreateRequestCraReportParameter{}
+		obj.IsEmbeddedCraConsent = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetIsEmbeddedCraConsent(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetIsEmbeddedCraConsent_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *LinkTokenCreateRequestCraReportParameter
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetIsEmbeddedCraConsent() // Should return zero value
 	})
 
 	t.Run("GetProducts", func(t *testing.T) {
@@ -12064,6 +12144,37 @@ func TestSettersMarkExplicitLinkTokenCreateRequestCraReportParameter(t *testing.
 
 		// Act
 		obj.SetIncludeIdentityMatch(fernTestValueIncludeIdentityMatch)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetIsEmbeddedCraConsent_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &LinkTokenCreateRequestCraReportParameter{}
+		var fernTestValueIsEmbeddedCraConsent *bool
+
+		// Act
+		obj.SetIsEmbeddedCraConsent(fernTestValueIsEmbeddedCraConsent)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -22597,6 +22708,7 @@ func TestOptionalNullableRoundTripLinkTokenCreateRequestCraReportParameter(t *te
 		"days_required",
 		"include_investments",
 		"include_identity_match",
+		"is_embedded_cra_consent",
 	}
 	marshalToMap := func(t *testing.T, obj *LinkTokenCreateRequestCraReportParameter) map[string]json.RawMessage {
 		data, err := json.Marshal(obj)
@@ -22609,7 +22721,7 @@ func TestOptionalNullableRoundTripLinkTokenCreateRequestCraReportParameter(t *te
 	t.Run("NullPreserved", func(t *testing.T) {
 		t.Parallel()
 		var obj LinkTokenCreateRequestCraReportParameter
-		require.NoError(t, json.Unmarshal([]byte(`{"client_report_id":null,"days_requested":null,"days_required":null,"include_investments":null,"include_identity_match":null}`), &obj))
+		require.NoError(t, json.Unmarshal([]byte(`{"client_report_id":null,"days_requested":null,"days_required":null,"include_investments":null,"include_identity_match":null,"is_embedded_cra_consent":null}`), &obj))
 		result := marshalToMap(t, &obj)
 		for _, key := range optionalNullableKeys {
 			value, ok := result[key]
@@ -24890,6 +25002,13 @@ func TestEnumLinkTokenCreateRequestCraReportParameterScope(t *testing.T) {
 		assert.Equal(t, LinkTokenCreateRequestCraReportParameterScope("CLIENT_USER"), val, "enum value should match expected wire value")
 	})
 
+	t.Run("NewFromString_ON_US", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewLinkTokenCreateRequestCraReportParameterScopeFromString("ON_US")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, LinkTokenCreateRequestCraReportParameterScope("ON_US"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_Invalid", func(t *testing.T) {
 		_, err := NewLinkTokenCreateRequestCraReportParameterScopeFromString("invalid_value_that_does_not_exist")
 		assert.Error(t, err)
@@ -24917,6 +25036,13 @@ func TestEnumLoanAccountSubtype(t *testing.T) {
 		val, err := NewLoanAccountSubtypeFromString("business")
 		assert.NoError(t, err, "valid enum value should not return error")
 		assert.Equal(t, LoanAccountSubtype("business"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_buy_now_pay_later", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewLoanAccountSubtypeFromString("buy now pay later")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, LoanAccountSubtype("buy now pay later"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_commercial", func(t *testing.T) {
