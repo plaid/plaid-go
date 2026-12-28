@@ -1,4 +1,4 @@
-# plaid-go [![GoDoc](https://godoc.org/github.com/plaid/plaid-go?status.svg)](https://godoc.org/github.com/plaid/plaid-go/plaid)
+# plaid-go [![Go Reference](https://pkg.go.dev/badge/github.com/plaid/plaid-go/v52.svg)](https://pkg.go.dev/github.com/plaid/plaid-go/v52)
 
 The official Go client library for the [Plaid API](https://plaid.com/docs), generated from our [OpenAPI schema](https://github.com/plaid/plaid-openapi).
 
@@ -67,9 +67,9 @@ Each endpoint will require an appropriate request model, and will return either 
 
 ### Dates
 
-Dates and datetimes in requests, which are represented as strings in the APIs, are represented in this version of the Go client library as `time.Time` types. For more information, see the [Go documentation on the `time` package](https://pkg.go.dev/time).
+Datetimes in requests, which are represented as strings in the APIs, are represented in this version of the Go client library as `time.Time` types. Dates are represented as strings in `YYYY-MM-DD` format. For more information, see the [Go documentation on the `time` package](https://pkg.go.dev/time).
 
-Time zone information is required for request fields that accept datetimes. Failing to include time zone information (or specifying a string, instead of an instance of the `time` package) will result in an error.
+Time zone information is required for request fields that accept datetimes. Failing to include time zone information will result in an error.
 
 If the API reference documentation for a request field specifies `format: date`, the following is acceptable:
 
@@ -273,9 +273,9 @@ import (
 )
 
 client, err := plaid.NewClient(plaid.ClientOptions{
-  os.Getenv("PLAID_CLIENT_ID"),
-  os.Getenv("PLAID_SECRET"),
-  plaid.Sandbox,
+  ClientID:    os.Getenv("PLAID_CLIENT_ID"),
+  Secret:      os.Getenv("PLAID_SECRET"),
+  Environment: plaid.Sandbox,
 })
 
 ```

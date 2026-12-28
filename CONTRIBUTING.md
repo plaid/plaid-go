@@ -1,8 +1,8 @@
 # Contributing
 
-Instructions for contributing to [plaid-go][1]. A go client library for the [Plaid API][2]. This library is fully generated from the [Plaid OpenAPI spec][3]. 
+Instructions for contributing to [plaid-go][1]. A go client library for the [Plaid API][2]. This library is generated from the [Plaid OpenAPI spec][3].
 
-This library cannot directly accept PRs from the public as it is generated from internal Plaid sources on the internal Plaid GitHub instance and any changes made directly to this repo will be overwritten. If you submit a PR and it is accepted, a member of Plaid engineering will copy and paste your change into the upstream, internal version of this repo rather than merging your PR. Plaid employees should make any changes on the internal Plaid GitHub and not on the public repo. 
+The previous SDK in `legacy/` is generated from Plaid's internal sources. Changes to generated code in this repo are overwritten the next time the SDK is generated, so to report a problem with it, open an issue. Documentation files such as `README.md` and `MIGRATION.md` are maintained in this repo.
 
 ## Running Tests
 
